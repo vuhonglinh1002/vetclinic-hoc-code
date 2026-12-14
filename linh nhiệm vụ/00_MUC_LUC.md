@@ -42,6 +42,7 @@ Kế hoạch và bảng tổng hợp ghi frontend dùng **Vite + TypeScript + Ta
 | 10 | [10_UX_GIAO_DIEN_TRIEN_KHAI_KIEM_THU.md](10_UX_GIAO_DIEN_TRIEN_KHAI_KIEM_THU.md) | Màu trạng thái, theme sáng/tối, responsive, in, accessibility, Docker + nginx, test | ★★★★ |
 | 11 | [11_CAU_HOI_BAO_VE.md](11_CAU_HOI_BAO_VE.md) | Câu hỏi hội đồng hay hỏi về frontend + gợi ý trả lời | ★★★★★ |
 | 12 | [12_LO_TRINH_HOC_VA_KICH_BAN_DEMO.md](12_LO_TRINH_HOC_VA_KICH_BAN_DEMO.md) | **Lộ trình học 14 ngày + 5 ngày** và **kịch bản demo từng cú click** | ★★★★★ |
+| – | [hoc-theo-use-case/README.md](hoc-theo-use-case/README.md) | **Học theo use case**: 28 file (UC-01…UC-15, UC-P01…UC-P13), mỗi bước của đặc tả ↔ file, hàm, dòng code | ★★★★★ |
 
 ---
 
