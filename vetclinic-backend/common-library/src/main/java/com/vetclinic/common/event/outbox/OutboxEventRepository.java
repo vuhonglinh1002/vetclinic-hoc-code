@@ -26,7 +26,7 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, Long> 
     List<OutboxEvent> lockNextBatch(@Param("now") Instant now, @Param("limit") int limit);
 
     /**
-     * Dựng lại báo cáo (Task 4.5.4): các dòng từ {@code since} có routing key trong danh sách, MỌI trạng thái (PENDING / FAILED cũng là sự thật nghiệp vụ),
+     * Dựng lại báo cáo: các dòng từ {@code since} có routing key trong danh sách, MỌI trạng thái (PENDING / FAILED cũng là sự thật nghiệp vụ),
      * theo khóa tăng dần, phân trang bằng {@code afterId}.
      */
     @Query("SELECT e FROM OutboxEvent e WHERE e.id > :afterId AND e.createdAt >= :since AND e.routingKey IN :routingKeys ORDER BY e.id")
@@ -37,7 +37,7 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, Long> 
 
     long countByStatus(OutboxStatus status);
 
-    /** Dọn các dòng đã gửi quá hạn giữ (Kiến trúc v4.0 mục 5.3: 7 ngày). */
+    /** Dọn các dòng đã gửi quá hạn giữ (7 ngày). */
     @Modifying
     @Query("DELETE FROM OutboxEvent e WHERE e.status = :status AND e.publishedAt < :before")
     int deleteByStatusAndPublishedAtBefore(@Param("status") OutboxStatus status, @Param("before") Instant before);

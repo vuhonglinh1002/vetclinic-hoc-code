@@ -10,7 +10,7 @@ import com.vetclinic.common.security.RoleCode;
 
 import java.util.UUID;
 
-/** Quản lý NHÂN SỰ (FR-01, FR-02): tài khoản + hồ sơ cá nhân + hồ sơ nhân sự + hồ sơ chuyên môn Bác sĩ. Chỉ Admin. */
+/** Quản lý NHÂN SỰ (UC-P07, FR-04, FR-05): tài khoản + hồ sơ cá nhân + hồ sơ nhân sự + hồ sơ chuyên môn Bác sĩ. Chỉ Admin. */
 public interface StaffService {
 
     /**

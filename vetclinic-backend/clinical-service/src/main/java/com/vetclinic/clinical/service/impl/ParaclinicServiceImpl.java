@@ -228,7 +228,7 @@ public class ParaclinicServiceImpl implements ParaclinicService {
     }
 
     /**
-     * EX-09 / FR-36: huy hiệu liên phòng trên hàng đợi CĐHA. SAMPLING nếu có dịch vụ Lab của ca đang lấy mẫu; SAMPLE_COLLECTED nếu
+     * EX-09 / FR-40: huy hiệu liên phòng trên hàng đợi CĐHA. SAMPLING nếu có dịch vụ Lab của ca đang lấy mẫu; SAMPLE_COLLECTED nếu
      * các dịch vụ Lab đang làm đều đã lấy mẫu xong (sẵn sàng chụp); null nếu không có dịch vụ Lab IN_PROGRESS.
      */
     static String determineLabBadge(List<VisitServiceDetail> siblings, Map<UUID, ServiceDetailAction> latestAction) {
@@ -305,7 +305,7 @@ public class ParaclinicServiceImpl implements ParaclinicService {
         }
         boolean refund = category.isParaclinical() && REASON_CLINIC.equals(resolveReasonType(reasonType));
         setStatus(c.detail(), ServiceDetailStatus.CANCELLED, ServiceDetailAction.CANCELLED, actor, reason.trim());
-        // BR-33 / EX-08: chưa thu -> CANCELLED; đã thu + lỗi phòng khám -> REFUNDED; đã thu + khách tự hủy -> giữ PAID
+        // BR-18, BR-19 / EX-08: chưa thu -> CANCELLED; đã thu + lỗi phòng khám -> REFUNDED; đã thu + khách tự hủy -> giữ PAID
         support.settleInvoiceOfCancelled(c.detail(), refund);
         queue.refreshRoomTicketOf(c.visit().getId(), detailId);   // phiếu phòng không còn dịch vụ chờ -> đóng
         // EX-08: dịch vụ này là dịch vụ cuối còn dở dang thì ca chuyển sang RESULTS_READY với kết quả đã có
@@ -343,7 +343,7 @@ public class ParaclinicServiceImpl implements ParaclinicService {
                 .filter(i -> configured.isEmpty() || configured.contains(i.getId())).toList();
         Map<Short, List<ReferenceRangeResponse>> ranges = items.isEmpty() ? Map.of()
                 : rangeRepository.findByLabTestItemIdIn(items.stream().map(LabTestItem::getId).toList()).stream()
-                .filter(r -> r.getSpecies().getId().equals(speciesId))   // BR-23: chỉ khoảng của loài thú cưng này
+                .filter(r -> r.getSpecies().getId().equals(speciesId))   // BR-12: chỉ khoảng của loài thú cưng này
                 .collect(Collectors.groupingBy(r -> r.getLabTestItem().getId(), Collectors.mapping(
                         r -> new ReferenceRangeResponse(r.getSpecies().getId(), r.getSpecies().getCode(), r.getMinValue(),
                                 r.getMaxValue()), Collectors.toList())));
@@ -383,7 +383,7 @@ public class ParaclinicServiceImpl implements ParaclinicService {
                 .collect(Collectors.toMap(LabTestItem::getId, i -> i));
         // Chỉ nhập các chỉ số thuộc dịch vụ này (chưa cấu hình dòng nào = mọi chỉ số đều được)
         Set<Short> allowed = new HashSet<>(serviceLabItemRepository.findItemIdsByServiceId(c.detail().getService().getId()));
-        // BR-23: khoảng tham chiếu phụ thuộc loài của thú cưng
+        // BR-12: khoảng tham chiếu phụ thuộc loài của thú cưng
         Short speciesId = c.visit().getPet().getSpecies().getId();
 
         List<LabTestResult> results = new ArrayList<>();
@@ -403,7 +403,7 @@ public class ParaclinicServiceImpl implements ParaclinicService {
                     .visitServiceDetailId(detailId)
                     .labTestItem(labItem)
                     .resultValue(item.resultValue())
-                    // BR-24: snapshot khoảng tham chiếu để kết quả cũ không đổi nếu Admin chỉnh cấu hình về sau
+                    // BR-13: snapshot khoảng tham chiếu để kết quả cũ không đổi nếu Admin chỉnh cấu hình về sau
                     .minValueSnapshot(range.getMinValue())
                     .maxValueSnapshot(range.getMaxValue())
                     .performedBy(actor)

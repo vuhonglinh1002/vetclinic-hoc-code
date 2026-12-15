@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 
 /**
- * API báo cáo (FR-69, FR-70): chỉ ĐỌC, chỉ {@code ADMIN}. Không có API ghi: dữ liệu vào bằng listener sự kiện RabbitMQ.
+ * API báo cáo (UC-15; FR-65, FR-66): chỉ ĐỌC, chỉ {@code ADMIN}. Không có API ghi: dữ liệu vào bằng listener sự kiện RabbitMQ.
  * Ngày theo giờ phòng khám; khoảng mặc định 30 ngày gần nhất, tối đa 366 ngày.
  */
 @RestController
@@ -55,7 +55,7 @@ public class ReportController {
         return ResponseEntity.ok(ApiResponse.success(reports.getDoctorPerformance(from, to)));
     }
 
-    /** Tổng hợp ca khám (FR-70): {@code date=} (một ngày) hoặc {@code from}/{@code to}. */
+    /** Tổng hợp ca khám (UC-15 / FR-66): {@code date=} (một ngày) hoặc {@code from}/{@code to}. */
     @GetMapping("/visits/summary")
     public ResponseEntity<ApiResponse<VisitSummaryResponse>> getVisitSummary(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,

@@ -15,7 +15,7 @@ import com.vetclinic.common.dto.PageResponse;
 import java.util.List;
 import java.util.UUID;
 
-/** Danh mục thuốc, bảng giá có lịch sử và tồn kho (UC-37, docs v4.0: thuốc tách giá / tồn kho khỏi thông tin). */
+/** Danh mục thuốc, bảng giá có lịch sử và tồn kho (UC-P10, UC-P11: thuốc tách giá / tồn kho khỏi thông tin). */
 public interface MedicineService {
 
     /** Admin thấy cả thuốc đã ngừng kinh doanh; các vai trò khác chỉ thấy thuốc đang kinh doanh. */
@@ -30,13 +30,13 @@ public interface MedicineService {
     /** Lịch sử giá, mới nhất trước (Admin). */
     List<MedicinePriceResponse> listPrices(UUID id);
 
-    /** Đặt giá bán mới: đóng dòng giá đang mở + thêm dòng mới (BR-38). Hóa đơn đã lập giữ giá cũ. */
+    /** Đặt giá bán mới: đóng dòng giá đang mở + thêm dòng mới (UC-P10, BR-28). Hóa đơn đã lập giữ giá cũ. */
     MedicinePriceResponse changePrice(UUID id, ChangePriceRequest request);
 
-    /** FR-66: nhập kho, tăng tồn kho và ghi IMPORT (quantity dương, kèm giá nhập nếu có) vào nhật ký. */
+    /** UC-P11 / FR-61: nhập kho, tăng tồn kho và ghi IMPORT (quantity dương, kèm giá nhập nếu có) vào nhật ký. */
     MedicineResponse importStock(UUID id, InventoryImportRequest request);
 
-    /** FR-66: cân chỉnh sau kiểm kê (tăng hoặc giảm), ghi ADJUSTMENT (quantity có dấu) vào nhật ký. Không cho tồn kho âm. */
+    /** UC-P11 / FR-61: cân chỉnh sau kiểm kê (tăng hoặc giảm), ghi ADJUSTMENT (quantity có dấu) vào nhật ký. Không cho tồn kho âm. */
     MedicineResponse adjustStock(UUID id, InventoryAdjustRequest request);
 
     PageResponse<InventoryTransactionResponse> listTransactions(UUID id, int page, int size);

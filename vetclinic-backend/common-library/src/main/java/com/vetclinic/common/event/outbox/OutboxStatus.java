@@ -1,6 +1,6 @@
 package com.vetclinic.common.event.outbox;
 
-/** {@code outbox_events.status} (enum Java lưu VARCHAR, DANH_SACH_KIEU_ENUM_HE_THONG.md v4.0 #16). */
+/** {@code outbox_events.status} (enum Java lưu VARCHAR). */
 public enum OutboxStatus {
     /** Chưa gửi được (hoặc chờ gửi lại tới {@code next_attempt_at}). */
     PENDING,

@@ -7,7 +7,7 @@ import java.util.UUID;
  * clinical-service -> notification-service, appointment-service.
  * appointment-service dùng sự kiện này để chuyển lịch hẹn sang CHECKED_IN (idempotent), vì
  * check-in không được ghi chéo sang DB của service khác trong cùng một transaction.
- * reporting-service (bước 7.1) dựng {@code visit_facts} từ sự kiện này nên payload mang đủ tên thú cưng / loài / chủ nuôi / Bác sĩ (snapshot lúc tiếp đón);
+ * reporting-service dựng {@code visit_facts} từ sự kiện này nên payload mang đủ tên thú cưng / loài / chủ nuôi / Bác sĩ (snapshot lúc tiếp đón);
  * các trường thêm sau có thể null với tin nhắn phát trước khi mở rộng.
  */
 public record VisitCheckedInEvent(
@@ -27,7 +27,7 @@ public record VisitCheckedInEvent(
         String doctorName     // null khi chưa có Bác sĩ
 ) implements DomainEvent {
 
-    /** Dạng cũ trước bước 7.1 (chưa có thông tin cho báo cáo); giữ để các nơi dựng sự kiện không cần thông tin đó vẫn biên dịch. */
+    /** Hàm dựng không có thông tin cho báo cáo; giữ để các nơi dựng sự kiện không cần thông tin đó vẫn biên dịch. */
     public VisitCheckedInEvent(UUID eventId, Instant occurredAt, UUID actorUserId, UUID visitId, String visitCode, UUID petId, UUID appointmentId,
                                boolean emergency, UUID doctorId) {
         this(eventId, occurredAt, actorUserId, visitId, visitCode, petId, appointmentId, emergency, doctorId, null, null, null, null, null);

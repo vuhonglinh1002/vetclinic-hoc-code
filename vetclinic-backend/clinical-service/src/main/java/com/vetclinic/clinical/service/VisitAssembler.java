@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 /**
  * Dựng VisitResponse. Phải gọi bên trong transaction (hoặc với entity đã nạp kèm pet và loài) vì open-in-view đã tắt.
  * <p>
- * Lược đồ v3.0 bỏ nhiều cột khỏi pet_visits / visit_service_details / lab_test_results; hình dạng response giữ nguyên bằng
+ * Lược đồ bỏ nhiều cột khỏi pet_visits / visit_service_details / lab_test_results; hình dạng response giữ nguyên bằng
  * cách SUY RA: mốc thời gian và lý do hủy từ lịch sử trạng thái ({@link VisitTimeline}), đơn giá / VAT từ hóa đơn dịch vụ,
  * nhãn đánh giá xét nghiệm từ giá trị so với khoảng tham chiếu đã snapshot. Số phòng do VisitEnricher gắn ở tầng controller.
  */

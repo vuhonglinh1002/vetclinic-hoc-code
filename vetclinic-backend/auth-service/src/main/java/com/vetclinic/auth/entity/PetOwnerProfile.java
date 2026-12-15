@@ -22,7 +22,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Hồ sơ khách hàng / chủ nuôi (docs v4.0 mục 7), quan hệ 1-1 với {@link User}. */
+/** Hồ sơ khách hàng / chủ nuôi, quan hệ 1-1 với {@link User}. */
 @Entity
 @Table(name = "pet_owner_profiles")
 @Getter

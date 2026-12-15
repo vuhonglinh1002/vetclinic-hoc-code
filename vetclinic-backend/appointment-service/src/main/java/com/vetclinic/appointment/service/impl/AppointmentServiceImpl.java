@@ -102,7 +102,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     private record Booking(UUID ownerId, BookingChannel channel, AppointmentStatus status) {
     }
 
-    // ================================================================== tạo lịch hẹn (UC-14, UC-16)
+    // ================================================================== tạo lịch hẹn (UC-01, UC-02)
 
     /**
      * KHÔNG đánh dấu @Transactional: các lời gọi OpenFeign phải nằm ngoài transaction (quy chuẩn §9.1), và khóa
@@ -243,9 +243,9 @@ public class AppointmentServiceImpl implements AppointmentService {
         return toResponse(findById(id));
     }
 
-    // ================================================================== chuyển trạng thái (UC-15, UC-17)
+    // ================================================================== chuyển trạng thái (UC-P03, UC-03)
     //
-    // Từ v4.0 lịch hẹn có sẵn owner_id nên không còn phải tra chủ nuôi qua clinical-service: các thao tác chỉ ghi dữ liệu của chính service này
+    // Lịch hẹn có sẵn owner_id nên không phải tra chủ nuôi qua clinical-service: các thao tác chỉ ghi dữ liệu của chính service này
     // (khóa dòng + khóa lạc quan @Version) và chạy trọn trong một @Transactional.
 
     @Override
@@ -413,8 +413,8 @@ public class AppointmentServiceImpl implements AppointmentService {
             case CHECKED_IN -> log.debug("Lịch hẹn {} đã CHECKED_IN, bỏ qua sự kiện trùng", appointmentId);
             case CONFIRMED -> transition(appointment, AppointmentStatus.CHECKED_IN, actorUserId,
                     "Khách đã tiếp nhận tại quầy, đợt khám " + visitCode, null);
-            // FR-18: khách đến trễ sau khi đã bị NO_SHOW được tiếp nhận như khách vãng lai; lịch GIỮ NGUYÊN NO_SHOW (ghi nhận lịch sử uy tín)
-            case NO_SHOW -> log.warn("Lịch hẹn {} đã NO_SHOW nhưng khách vẫn được tiếp nhận (đợt khám {}): giữ nguyên NO_SHOW (FR-18)",
+            // FR-25 (UC-04): khách đến trễ sau khi đã bị NO_SHOW được tiếp nhận như khách vãng lai; lịch GIỮ NGUYÊN NO_SHOW (ghi nhận lịch sử uy tín)
+            case NO_SHOW -> log.warn("Lịch hẹn {} đã NO_SHOW nhưng khách vẫn được tiếp nhận (đợt khám {}): giữ nguyên NO_SHOW (FR-25)",
                     appointmentId, visitCode);
             default -> log.warn("Bỏ qua sự kiện check-in của lịch hẹn {} đang ở trạng thái {} (đợt khám {})",
                     appointmentId, appointment.getStatus(), visitCode);
@@ -454,8 +454,8 @@ public class AppointmentServiceImpl implements AppointmentService {
     }
 
     /**
-     * EX-01 / FR-17: lịch CONFIRMED quá {@code appointment_date + start_time + 30 phút} mà chưa check-in là vắng mặt. Mốc tính từ giờ
-     * BẮT ĐẦU khung (không phải giờ kết thúc khung như v2).
+     * EX-01 / UC-P12 / FR-22: lịch CONFIRMED quá {@code appointment_date + start_time + 30 phút} mà chưa check-in là vắng mặt. Mốc tính từ giờ
+     * BẮT ĐẦU khung.
      */
     private boolean isNoShowDue(Appointment appointment) {
         LocalDateTime start = LocalDateTime.of(appointment.getAppointmentDate(), appointment.getStartTime());

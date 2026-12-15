@@ -47,7 +47,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Phát phiếu từ sự kiện (Quy chuẩn v4.0 mục 9.3): trạng thái ca đọc lại từ MySQL, không tin payload; chống phát trùng nằm ở khóa dedupe của Lua. */
+/** Phát phiếu từ sự kiện: trạng thái ca đọc lại từ MySQL, không tin payload; chống phát trùng nằm ở khóa dedupe của Lua. */
 @ExtendWith(MockitoExtension.class)
 class QueueIssuerListenerTest {
 

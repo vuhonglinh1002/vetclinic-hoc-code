@@ -43,7 +43,7 @@ public class AppointmentController {
     private final AppointmentEnricher enricher;
     private final AppointmentReportService reportService;
 
-    /** Tình trạng 14 khung giờ của một ngày (Còn N chỗ / Đã kín lịch). CÔNG KHAI: không cần đăng nhập (Portal, FR-13). */
+    /** Tình trạng 14 khung giờ của một ngày (Còn N chỗ / Đã kín lịch). CÔNG KHAI: không cần đăng nhập (Portal, FR-16). */
     @GetMapping("/slots")
     @PreAuthorize("permitAll()")
     public ResponseEntity<ApiResponse<List<SlotAvailabilityResponse>>> getSlots(
@@ -51,7 +51,7 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.success(slotService.getSlots(date)));
     }
 
-    /** UC-14 (chủ nuôi -> PENDING) và UC-16 (lễ tân -> CONFIRMED). */
+    /** UC-01 (chủ nuôi đặt trực tuyến -> PENDING) và UC-02 (lễ tân đặt hộ khách -> CONFIRMED). */
     @PostMapping
     @PreAuthorize("hasAnyRole('PET_OWNER','RECEPTIONIST')")
     public ResponseEntity<ApiResponse<AppointmentResponse>> create(@Valid @RequestBody CreateAppointmentRequest request) {
@@ -61,7 +61,7 @@ public class AppointmentController {
 
     /**
      * Chủ nuôi: chỉ thấy lịch của mình. Lễ tân / Admin: lọc theo ngày, trạng thái, mã, chủ nuôi, thú cưng.
-     * Hàng chờ duyệt (UC-17): status=PENDING&amp;sortBy=createdAt&amp;ascending=true.
+     * Hàng chờ duyệt (UC-03): status=PENDING&amp;sortBy=createdAt&amp;ascending=true.
      */
     @GetMapping
     @PreAuthorize("hasAnyRole('PET_OWNER','RECEPTIONIST','ADMIN')")
@@ -97,14 +97,14 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.success(appointmentService.getHistory(id)));
     }
 
-    /** UC-17: duyệt lịch hẹn trực tuyến. */
+    /** UC-03: duyệt (xác nhận) lịch hẹn trực tuyến. */
     @PostMapping("/{id}/confirm")
     @PreAuthorize("hasRole('RECEPTIONIST')")
     public ResponseEntity<ApiResponse<AppointmentResponse>> confirm(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success("Đã xác nhận lịch hẹn", enricher.enrich(appointmentService.confirm(id))));
     }
 
-    /** UC-15 (chủ nuôi tự hủy) và UC-17 (lễ tân từ chối / hủy). Bắt buộc có lý do. */
+    /** UC-P03 (chủ nuôi / lễ tân hủy lịch) và UC-03 (lễ tân từ chối lịch chờ duyệt). Bắt buộc có lý do. */
     @PostMapping("/{id}/cancel")
     @PreAuthorize("hasAnyRole('PET_OWNER','RECEPTIONIST')")
     public ResponseEntity<ApiResponse<AppointmentResponse>> cancel(@PathVariable UUID id,
@@ -112,7 +112,7 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.success("Đã hủy lịch hẹn", enricher.enrich(appointmentService.cancel(id, request))));
     }
 
-    /** UC-15: đổi ngày / khung giờ. */
+    /** UC-P03: đổi ngày / khung giờ. */
     @PostMapping("/{id}/reschedule")
     @PreAuthorize("hasAnyRole('PET_OWNER','RECEPTIONIST')")
     public ResponseEntity<ApiResponse<AppointmentResponse>> reschedule(@PathVariable UUID id,
@@ -127,7 +127,7 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.success("Đã đánh dấu khách vắng mặt", enricher.enrich(appointmentService.markNoShow(id))));
     }
 
-    /** FR-70: thống kê lịch hẹn theo trạng thái và kênh đặt, tỉ lệ bỏ hẹn (NO_SHOW) và tỉ lệ hủy. */
+    /** UC-15 / FR-66: thống kê lịch hẹn theo trạng thái và kênh đặt, tỉ lệ bỏ hẹn (NO_SHOW) và tỉ lệ hủy. */
     @GetMapping("/reports/summary")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<AppointmentReportResponse>> getReport(

@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Hóa đơn thuốc (SM-06, docs v4.0 mục 43): NHÁP tự tạo từ {@code PrescriptionCreatedEvent} khi Bác sĩ chốt ca, tối đa một hóa đơn cho mỗi đơn
+ * Hóa đơn thuốc (SM-06): NHÁP tự tạo từ {@code PrescriptionCreatedEvent} khi Bác sĩ chốt ca, tối đa một hóa đơn cho mỗi đơn
  * thuốc ({@code prescription_id UNIQUE}, kể cả hóa đơn đã hủy). Khách mua thì Thu ngân sửa số lượng rồi thu; khách mua ngoài thì hủy. Thông tin
  * khách / thú cưng / Bác sĩ chụp từ sự kiện để in hóa đơn mà không gọi clinical / auth. Số tiền KHÔNG lưu:
  * {@code SUM(qty * unit_price * (1 + vat_rate)) - discount_amount} (VIEW v_medicine_invoice_amounts,

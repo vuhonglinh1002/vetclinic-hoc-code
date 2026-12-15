@@ -50,7 +50,7 @@ public class ParaclinicController {
         return ResponseEntity.ok(ApiResponse.success("Đã ghi nhận lấy mẫu", paraclinicService.markSampleCollected(id)));
     }
 
-    /** FR-30: Bác sĩ ghi nhận dịch vụ tại phòng "Đã thực hiện" (tiêm phòng, tẩy giun, thủ thuật...). */
+    /** UC-06 / FR-35: Bác sĩ ghi nhận dịch vụ tại phòng "Đã thực hiện" (tiêm phòng, tẩy giun, thủ thuật...). */
     @PostMapping("/service-details/{id}/perform")
     @PreAuthorize("hasRole('VETERINARIAN')")
     public ResponseEntity<ApiResponse<ServiceDetailResponse>> completeInRoomService(@PathVariable UUID id) {
@@ -84,8 +84,8 @@ public class ParaclinicController {
     }
 
     /**
-     * UC-25: nhập chỉ số xét nghiệm; hệ thống tự đối chiếu khoảng tham chiếu của loài. Body {@code {"results":[{"labTestItemId","resultValue"}]}}.
-     * Đường dẫn cũ {@code /service-details/{id}/lab-results} còn giữ tạm cho tới khi FE đổi (Phase 6).
+     * UC-07 / FR-41: nhập chỉ số xét nghiệm; hệ thống tự đối chiếu khoảng tham chiếu của loài. Body {@code {"results":[{"labTestItemId","resultValue"}]}}.
+     * Đường dẫn cũ {@code /service-details/{id}/lab-results} còn giữ tạm cho tới khi FE đổi.
      */
     @PostMapping({"/lab-results/{id}", "/service-details/{id}/lab-results"})
     @PreAuthorize("hasRole('LAB_TECHNICIAN')")
@@ -94,7 +94,7 @@ public class ParaclinicController {
         return ResponseEntity.ok(ApiResponse.success("Đã lưu kết quả xét nghiệm", paraclinicService.submitLabResults(id, request)));
     }
 
-    /** UC-26: multipart/form-data gồm description, conclusion và một hoặc nhiều tệp ảnh trong phần "files". */
+    /** UC-08 / FR-43: multipart/form-data gồm description, conclusion và một hoặc nhiều tệp ảnh trong phần "files". */
     @PostMapping(path = {"/imaging-results/{id}", "/service-details/{id}/imaging-result"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('IMAGING_TECHNICIAN')")
     public ResponseEntity<ApiResponse<ServiceDetailResponse>> submitImagingResult(

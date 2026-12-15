@@ -6,8 +6,8 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 /**
- * appointment-service -> notification-service: gửi thông báo / email mã đặt lịch cho chủ nuôi (v3.0, thay AppointmentCreatedEvent).
- * Routing key {@code appointment.booked}. Kiến trúc v3.0 §5.2.
+ * appointment-service -> notification-service: gửi thông báo / email mã đặt lịch cho chủ nuôi.
+ * Routing key {@code appointment.booked}.
  */
 public record AppointmentBookedEvent(
         UUID eventId,

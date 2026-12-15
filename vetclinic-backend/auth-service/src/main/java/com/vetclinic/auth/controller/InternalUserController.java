@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Endpoint cho các service khác gọi qua OpenFeign (appointment đếm bác sĩ để tính sức chứa slot,
- * clinical lấy tên bác sĩ / chủ nuôi...). Đường dẫn theo Kiến trúc v4.0 mục 5.1 ({@code /internal/users/...}).
+ * clinical lấy tên bác sĩ / chủ nuôi...). Đường dẫn {@code /internal/users/...}.
  * Nằm dưới /internal/**: CommonSecurityConfig cho phép không cần header người dùng (consumer RabbitMQ, scheduler cũng gọi được)
  * và Gateway không định tuyến path này ra ngoài, nên chỉ truy cập được từ bên trong mạng Docker.
  * Không bao giờ publish port của service ra host.
@@ -29,7 +29,7 @@ public class InternalUserController {
 
     private final UserService userService;
 
-    /** MAX_APPOINTMENTS_PER_SLOT = số bác sĩ ACTIVE × 2 (TAI_LIEU_MO_TA_NGHIEP_VU §5.3). */
+    /** MAX_APPOINTMENTS_PER_SLOT = số bác sĩ ACTIVE × 2 (BR-03, UC-01, UC-02). */
     @GetMapping("/active-doctors/count")
     public ResponseEntity<ApiResponse<Long>> countActiveDoctors() {
         return ResponseEntity.ok(ApiResponse.success(userService.countActiveDoctors()));

@@ -23,8 +23,8 @@ function DoctorPick({ value, onChange }) {
 }
 
 /**
- * Kết quả tiếp đón (17/11/2026): hệ thống đã lập phí khám. Khách nộp phí khám xong mới được phát phiếu số thứ tự và vào hàng đợi
- * bác sĩ (BR-35); ca cấp cứu có phiếu ngay, thu phí sau.
+ * Kết quả tiếp đón: hệ thống đã lập phí khám. Khách nộp phí khám xong mới được phát phiếu số thứ tự và vào hàng đợi
+ * bác sĩ (BR-16); ca cấp cứu có phiếu ngay, thu phí sau.
  */
 function CheckedIn({ visit, onAnother }) {
   const ticketed = Boolean(visit.ticket);

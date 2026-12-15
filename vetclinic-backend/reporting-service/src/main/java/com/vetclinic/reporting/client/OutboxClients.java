@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 
 /**
- * CHỈ dùng cho job dựng lại báo cáo (Task 4.5.4): đọc outbox của service nguồn qua endpoint nội bộ {@code GET /internal/outbox/events}
+ * CHỈ dùng cho job dựng lại báo cáo: đọc outbox của service nguồn qua endpoint nội bộ {@code GET /internal/outbox/events}
  * (Gateway không định tuyến /internal/**). Lúc chạy bình thường reporting KHÔNG gọi service nào, chỉ nhận sự kiện RabbitMQ.
  * Mỗi service nguồn một interface vì Feign gắn tên service vào interface (không dùng interface cha chung: Feign chỉ hỗ trợ kế thừa hạn chế). Mỗi lời gọi trả MỘT trang: các dòng có {@code id > afterId} và {@code created_at >= since}, theo thứ tự phát sinh.
  */

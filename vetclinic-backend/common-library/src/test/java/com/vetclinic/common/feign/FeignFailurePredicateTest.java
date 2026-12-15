@@ -9,7 +9,7 @@ import java.util.concurrent.ExecutionException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Điều kiện tính thất bại của Circuit Breaker (bước 8.1): chỉ lỗi hạ tầng và 5xx; lỗi nghiệp vụ 4xx của service con thì không. */
+/** Điều kiện tính thất bại của Circuit Breaker: chỉ lỗi hạ tầng và 5xx; lỗi nghiệp vụ 4xx của service con thì không. */
 class FeignFailurePredicateTest {
 
     private final FeignFailurePredicate predicate = new FeignFailurePredicate();

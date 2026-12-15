@@ -33,8 +33,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Danh mục: loài (UC-07), nhóm dịch vụ và dịch vụ kèm bảng giá có lịch sử (UC-03, {@code /api/v1/catalog/**}), chỉ số xét nghiệm và
- * khoảng tham chiếu (UC-05, UC-06).
+ * Danh mục: loài (UC-P08), nhóm dịch vụ và dịch vụ kèm bảng giá có lịch sử (UC-P08; bảng giá UC-14; {@code /api/v1/catalog/**}), chỉ số xét nghiệm và
+ * khoảng tham chiếu (UC-P09).
  */
 @RestController
 @RequiredArgsConstructor
@@ -138,7 +138,7 @@ public class CatalogController {
 
     // ------------------------------------------------------------------ chỉ số xét nghiệm
 
-    /** UC-05 (+UC-06): thêm chỉ số xét nghiệm kèm khoảng tham chiếu theo loài. */
+    /** UC-P09 (FR-09, FR-10): thêm chỉ số xét nghiệm kèm khoảng tham chiếu theo loài. */
     @PostMapping("/api/v1/clinical/lab-test-items")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<LabTestItemResponse>> createLabTestItem(@Valid @RequestBody LabTestItemRequest request) {
@@ -153,7 +153,7 @@ public class CatalogController {
         return ResponseEntity.ok(ApiResponse.success("Cập nhật chỉ số thành công", catalogService.updateLabTestItem(id, request)));
     }
 
-    /** UC-06: đặt (thêm hoặc sửa) khoảng tham chiếu của chỉ số cho một loài. Kết quả cũ giữ snapshot khoảng cũ. */
+    /** UC-P09 (FR-10, BR-12): đặt (thêm hoặc sửa) khoảng tham chiếu của chỉ số cho một loài. Kết quả cũ giữ snapshot khoảng cũ. */
     @PutMapping("/api/v1/clinical/lab-test-items/{id}/ranges/{speciesId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<LabTestItemResponse>> saveReferenceRange(@PathVariable Short id, @PathVariable Short speciesId,

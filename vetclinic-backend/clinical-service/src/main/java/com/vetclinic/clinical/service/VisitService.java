@@ -26,7 +26,7 @@ import java.util.List;
 /** Vòng đời một đợt khám ngoại trú hai pha (SM-01). */
 public interface VisitService {
 
-    /** UC-19: tiếp nhận khách có hẹn (appointmentId) hoặc vãng lai (petId). Tạo đợt khám WAITING. */
+    /** UC-04: tiếp nhận khách có hẹn (appointmentId) hoặc vãng lai (petId). Tạo đợt khám WAITING. */
     VisitResponse checkIn(CheckInRequest request);
 
     /**
@@ -41,17 +41,17 @@ public interface VisitService {
     List<VisitHistoryResponse> getHistory(UUID id);
 
     /**
-     * UC-21, FR-24: Lễ tân xếp ca WAITING vào hàng đợi của Bác sĩ ACTIVE BẤT KỲ, bất cứ lúc nào, KHÔNG cần Bác sĩ rảnh. Gọi lại với
+     * UC-05, FR-29: Lễ tân xếp ca WAITING vào hàng đợi của Bác sĩ ACTIVE BẤT KỲ, bất cứ lúc nào, KHÔNG cần Bác sĩ rảnh. Gọi lại với
      * Bác sĩ khác = chuyển hàng đợi. Giữ nguyên queue_order (ca đến trước vẫn đứng trước), không đổi trạng thái nên không ghi lịch sử.
-     * Chống xung đột (FR-25): Bác sĩ vừa bấm "Bắt đầu khám" ca này thì ca không còn WAITING nên bị từ chối.
+     * Chống xung đột (FR-29): Bác sĩ vừa bấm "Bắt đầu khám" ca này thì ca không còn WAITING nên bị từ chối.
      */
     VisitResponse assignDoctor(UUID id, AssignDoctorRequest request);
 
-    /** UC-21 Luồng 5c: gỡ phân công (doctor_id = NULL), ca về danh sách chờ phân công; giữ nguyên queue_order. */
+    /** UC-05 (luồng 3.b): gỡ phân công (doctor_id = NULL), ca về danh sách chờ phân công; giữ nguyên queue_order. */
     VisitResponse unassignDoctor(UUID id);
 
     /**
-     * T02, UC-22: Bác sĩ bắt đầu khám giai đoạn 1 (WAITING -> IN_PROGRESS). Chỉ Bác sĩ được gán (CLIN_1311) và không có ca
+     * T02, UC-06: Bác sĩ bắt đầu khám giai đoạn 1 (WAITING -> IN_PROGRESS). Chỉ Bác sĩ được gán (CLIN_1311) và không có ca
      * IN_PROGRESS khác (CLIN_1302). Tự tạo MỘT dòng dịch vụ khám (EXAM_GEN, IN_PROGRESS) kèm hóa đơn PENDING. Sinh hiệu tùy chọn.
      */
     VisitResponse startExam(UUID id, StartExamRequest request);
@@ -66,14 +66,14 @@ public interface VisitService {
     MedicalRecordResponse updateMedicalRecord(UUID id, UpdateMedicalRecordRequest request);
 
     /**
-     * T04, UC-23: chỉ định cận lâm sàng (chỉ LABORATORY / IMAGING). Yêu cầu đã có cân nặng và thân nhiệt (CLIN_1308), không còn
+     * T04, UC-06: chỉ định cận lâm sàng (chỉ LABORATORY / IMAGING). Yêu cầu đã có cân nặng và thân nhiệt (CLIN_1308), không còn
      * dịch vụ tại phòng dang dở (CLIN_1309), và đang ở Giai đoạn 1. Mỗi dịch vụ: dòng chỉ định PENDING (tự vào hàng đợi Lab / CĐHA)
      * + hóa đơn PENDING, cùng giao dịch; dịch vụ khám hoàn tất; ca IN_PROGRESS -> WAITING_RESULTS, Bác sĩ được giải phóng.
      */
     VisitResponse orderParaclinicalServices(UUID id, ParaclinicalOrderRequest request);
 
     /**
-     * FR-30: chỉ định dịch vụ tại phòng (tiêm, tẩy giun, thủ thuật...). Mỗi dịch vụ một dòng PENDING + một hóa đơn PENDING; ca vẫn
+     * UC-06 / FR-35: chỉ định dịch vụ tại phòng (tiêm, tẩy giun, thủ thuật...). Mỗi dịch vụ một dòng PENDING + một hóa đơn PENDING; ca vẫn
      * IN_PROGRESS. Bác sĩ bấm "Đã thực hiện" (POST /service-details/{id}/perform) để hoàn tất.
      */
     VisitResponse orderInRoomServices(UUID id, OrderServicesRequest request);
@@ -85,7 +85,7 @@ public interface VisitService {
     VisitResponse startPhase2(UUID id);
 
     /**
-     * T05 / T09 (UC-33): chốt chuyên môn, khóa hồ sơ. IN_PROGRESS -> WAITING_PAYMENT. Cần chẩn đoán (CLIN_1307), cân nặng + thân nhiệt
+     * T05 / T09 (UC-09): chốt chuyên môn, khóa hồ sơ. IN_PROGRESS -> WAITING_PAYMENT. Cần chẩn đoán (CLIN_1307), cân nặng + thân nhiệt
      * (CLIN_1308), dịch vụ tại phòng đã xong hoặc hủy (CLIN_1309). KHÔNG gọi billing, KHÔNG phát event: hóa đơn dịch vụ đã lập từ lúc
      * chỉ định, thu ngân thu ở bảng kê hóa đơn (T10).
      */

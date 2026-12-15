@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/** Hồ sơ chuyên môn thú y (docs v4.0 mục 6). Bắt buộc khi tạo tài khoản có vai trò VETERINARIAN. */
+/** Hồ sơ chuyên môn thú y. Bắt buộc khi tạo tài khoản có vai trò VETERINARIAN. */
 public record VetProfileRequest(
         @NotBlank(message = "Số chứng chỉ hành nghề không được để trống")
         @Size(max = 50, message = "Số chứng chỉ tối đa 50 ký tự")

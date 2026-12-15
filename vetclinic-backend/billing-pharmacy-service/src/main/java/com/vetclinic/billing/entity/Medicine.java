@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Thông tin thuốc và quy cách (docs v4.0 mục 39): KHÔNG chứa giá (lịch sử giá ở {@link MedicinePrice}, đọc qua MedicinePriceBook) và KHÔNG
+ * Thông tin thuốc và quy cách: KHÔNG chứa giá (lịch sử giá ở {@link MedicinePrice}, đọc qua MedicinePriceBook) và KHÔNG
  * chứa tồn kho (dòng tồn kho 1-1 ở {@link MedicineStock}, bị khóa / cập nhật liên tục khi bán). Thuốc đã phát sinh giao dịch không xóa
  * cứng: ngừng kinh doanh bằng {@code active = false}.
  * <p>

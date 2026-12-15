@@ -11,7 +11,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Giữ đúng 49 mã lỗi của Quy chuẩn v4.0 mục 5.1 (tên, số mã, HTTP status). Mã chỉ có trong code thì không nằm ở đây
+ * Giữ đúng 49 mã lỗi của Quy chuẩn mục 5.1 (tên, số mã, HTTP status). Mã chỉ có trong code thì không nằm ở đây
  * nhưng không được trùng số với mã nào của docs.
  */
 class ErrorCodeCatalogTest {

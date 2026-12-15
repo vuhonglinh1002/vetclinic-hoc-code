@@ -58,7 +58,7 @@ export default function InvoiceDetailPage() {
       {(st) => {
         const status = st.visitStatus;
         const closed = status === 'WAITING_PAYMENT' || status === 'COMPLETED';
-        // BR-35: dịch vụ thu trước (khám, XN, CĐHA) thu được ngay; dịch vụ làm tại phòng chỉ thu khi bác sĩ đã chốt ca
+        // BR-16: dịch vụ thu trước (khám, XN, CĐHA) thu được ngay; dịch vụ làm tại phòng chỉ thu khi bác sĩ đã chốt ca
         const collectable = (invoice) => invoice.paymentStatus === 'PENDING' && status !== 'CANCELLED' && (invoice.requiresPrepayment || closed);
         const pending = st.invoices.filter((invoice) => invoice.paymentStatus === 'PENDING');
         const chosenTotal = pending.filter((invoice) => selected[invoice.id] && collectable(invoice)).reduce((sum, invoice) => sum + Number(invoice.payableAmount), 0);

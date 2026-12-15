@@ -72,7 +72,7 @@ class MedicinePriceBookTest {
         MedicinePrice created = book().changePrice(AMOX, new BigDecimal("18000.00"), new BigDecimal("0.05"), tomorrow, "Điều chỉnh giá", ADMIN_ID_FOR_PRICES);
 
         assertThat(old.getEffectiveTo()).isEqualTo(tomorrow);                      // chỉ đóng dòng cũ
-        assertThat(old.getSalePrice()).isEqualByComparingTo("15000.00");             // không sửa số tiền cũ (BR-38)
+        assertThat(old.getSalePrice()).isEqualByComparingTo("15000.00");             // không sửa số tiền cũ (BR-28)
         assertThat(created.getSalePrice()).isEqualByComparingTo("18000.00");
         assertThat(created.getVatRate()).isEqualByComparingTo("0.05");
         assertThat(created.getEffectiveFrom()).isEqualTo(tomorrow);

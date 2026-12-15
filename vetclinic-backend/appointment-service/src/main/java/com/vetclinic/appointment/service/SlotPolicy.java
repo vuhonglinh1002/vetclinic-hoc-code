@@ -15,7 +15,7 @@ import java.time.LocalTime;
 
 /**
  * Quy tắc về khung giờ: hợp lệ hay không, đã qua chưa, và sức chứa.
- * Sức chứa mỗi khung = N_active × 2 (FR-13), N_active = số Bác sĩ ACTIVE lấy qua OpenFeign từ auth-service tại thời điểm cần
+ * Sức chứa mỗi khung = N_active × 2 (FR-16, BR-03), N_active = số Bác sĩ ACTIVE lấy qua OpenFeign từ auth-service tại thời điểm cần
  * (không lưu cố định).
  */
 @Component
@@ -23,7 +23,7 @@ import java.time.LocalTime;
 public class SlotPolicy {
 
     /**
-     * Hệ số k trong công thức Capacity = N_active × k (FR-13): mỗi Bác sĩ nhận tối đa 2 lịch hẹn trong một khung 30 phút, vì chu kỳ
+     * Hệ số k trong công thức Capacity = N_active × k (FR-16, BR-03): mỗi Bác sĩ nhận tối đa 2 lịch hẹn trong một khung 30 phút, vì chu kỳ
      * khám 2 pha cho phép Bác sĩ khám sơ bộ ca này rồi chuyển sang ca kế tiếp trong lúc ca trước chờ kết quả cận lâm sàng.
      * Ví dụ 3 Bác sĩ ACTIVE => 6 chỗ mỗi khung.
      */

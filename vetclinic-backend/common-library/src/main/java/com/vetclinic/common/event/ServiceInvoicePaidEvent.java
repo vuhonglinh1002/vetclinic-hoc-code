@@ -28,7 +28,7 @@ public record ServiceInvoicePaidEvent(
         List<Line> lines
 ) implements DomainEvent {
 
-    /** Dạng cũ trước khi có {@code doctorName}. */
+    /** Hàm dựng không có {@code doctorName}. */
     public ServiceInvoicePaidEvent(UUID eventId, Instant occurredAt, UUID actorUserId, UUID visitId, String visitCode, UUID petId, String petName,
                                    String ownerName, UUID doctorId, boolean emergency, UUID cashierId, Instant paidAt, List<Line> lines) {
         this(eventId, occurredAt, actorUserId, visitId, visitCode, petId, petName, ownerName, doctorId, null, emergency, cashierId, paidAt, lines);
@@ -52,7 +52,7 @@ public record ServiceInvoicePaidEvent(
             BigDecimal payableAmount
     ) {
 
-        /** Dạng cũ trước bước 7.1 (chưa có tên nhóm). */
+        /** Hàm dựng không có tên nhóm. */
         public Line(UUID invoiceId, String invoiceCode, UUID visitServiceDetailId, UUID serviceId, String serviceCode, String serviceName, String category,
                     String queueType, int quantity, BigDecimal unitPrice, BigDecimal vatRate, BigDecimal discountAmount, BigDecimal payableAmount) {
             this(invoiceId, invoiceCode, visitServiceDetailId, serviceId, serviceCode, serviceName, category, null, queueType, quantity, unitPrice, vatRate,

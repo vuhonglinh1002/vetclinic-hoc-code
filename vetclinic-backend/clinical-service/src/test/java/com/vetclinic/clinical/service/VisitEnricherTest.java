@@ -22,7 +22,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** pet_visits v3.0 không còn assigned_room: số phòng = users.room_number của Bác sĩ, gắn bằng MỘT lời gọi theo lô. */
+/** pet_visits không còn assigned_room: số phòng = users.room_number của Bác sĩ, gắn bằng MỘT lời gọi theo lô. */
 @ExtendWith(MockitoExtension.class)
 class VisitEnricherTest {
 

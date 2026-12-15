@@ -208,7 +208,7 @@ public class MedicineInvoiceServiceImpl implements MedicineInvoiceService {
             if (line.quantity() == 0) {
                 invoice.getItems().remove(item);   // quantity = 0: bỏ dòng khỏi hóa đơn
             } else {
-                assertWithinStock(item.getMedicine(), line.quantity());   // BR-32: khác số kê được, nhưng không vượt tồn kho
+                assertWithinStock(item.getMedicine(), line.quantity());   // FR-57, BR-24: khác số kê được, nhưng không vượt tồn kho
                 item.setQuantity(line.quantity());   // giữ nguyên snapshot giá tới lúc thu tiền
             }
         }

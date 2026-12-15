@@ -4,7 +4,7 @@ import com.vetclinic.clinical.dto.response.MedicalHistoryEntry;
 import com.vetclinic.common.dto.PageResponse;
 import java.util.UUID;
 
-/** Bệnh án điện tử trọn đời của thú cưng (UC-38, UC-39, FR-67, FR-68). */
+/** Bệnh án điện tử trọn đời của thú cưng (UC-12, UC-13, FR-62, FR-63). */
 public interface MedicalHistoryService {
 
     /**

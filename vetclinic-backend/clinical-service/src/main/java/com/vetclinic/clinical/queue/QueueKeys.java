@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 /**
- * Cấu trúc khóa Redis của hàng đợi (docs v4.0: ERD mục 3, cuối {@code schema_init.sql}). Ngày dạng {@code yyyyMMdd} theo giờ phòng khám.
+ * Cấu trúc khóa Redis của hàng đợi (xem cuối {@code schema_init.sql}). Ngày dạng {@code yyyyMMdd} theo giờ phòng khám.
  * Các script Lua dựng lại một số khóa này từ Hash phiếu (xem {@code resources/queue/lua}); đổi khuôn khóa ở đây thì phải đổi cả ở đó.
  */
 public final class QueueKeys {

@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Một lần đo sinh hiệu (docs v4.0 mục 23): một đợt khám có thể đo nhiều lần (đầu ca, sau xét nghiệm, trước chốt...).
+ * Một lần đo sinh hiệu: một đợt khám có thể đo nhiều lần (đầu ca, sau xét nghiệm, trước chốt...).
  * Mỗi lần đo là một dòng MỚI, không sửa dòng cũ; số liệu "hiện tại" là dòng ghi gần nhất.
  */
 @Entity

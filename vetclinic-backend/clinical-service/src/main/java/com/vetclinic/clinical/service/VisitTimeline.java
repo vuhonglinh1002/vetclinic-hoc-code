@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Lược đồ v3.0 bỏ các cột {@code started_at, closed_at, completed_at, cancel_reason} khỏi pet_visits vì chúng trùng với
+ * Lược đồ bỏ các cột {@code started_at, closed_at, completed_at, cancel_reason} khỏi pet_visits vì chúng trùng với
  * bảng lịch sử. Lớp này suy ra các mốc đó từ pet_visit_status_histories bằng MỘT truy vấn theo lô cho cả danh sách.
  */
 @Component

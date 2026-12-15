@@ -16,7 +16,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Tổng hợp doanh thu theo ngày / loại / nhóm (schema v4.0 mục 50). CHỈ ĐỌC trong ứng dụng: bảng được cộng dồn bằng
+ * Tổng hợp doanh thu theo ngày / loại / nhóm. CHỈ ĐỌC trong ứng dụng: bảng được cộng dồn bằng
  * {@code INSERT ... ON DUPLICATE KEY UPDATE} ({@code DailyRevenueSummaryRepository.accumulate}) cùng giao dịch với việc ghi {@code revenue_facts}.
  */
 @Entity

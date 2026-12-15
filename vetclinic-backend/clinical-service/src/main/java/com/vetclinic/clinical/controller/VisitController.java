@@ -44,7 +44,7 @@ public class VisitController {
     /** Số phòng của Bác sĩ lấy từ auth-service SAU commit (pet_visits không còn cột assigned_room). */
     private final VisitEnricher enricher;
 
-    /** UC-19: tiếp nhận khách có hẹn (appointmentId) hoặc vãng lai (petId). */
+    /** UC-04 (FR-24, FR-25): tiếp nhận khách có hẹn (appointmentId) hoặc vãng lai (petId). */
     @PostMapping("/check-in")
     @PreAuthorize("hasRole('RECEPTIONIST')")
     public ResponseEntity<ApiResponse<VisitResponse>> checkIn(@Valid @RequestBody CheckInRequest request) {
@@ -53,7 +53,7 @@ public class VisitController {
     }
 
     /**
-     * UC-20, FR-21: bảng điều phối: danh sách chờ phân công + hàng đợi riêng từng Bác sĩ (kèm số người chờ, trạng thái, phòng) và
+     * UC-05, FR-27: bảng điều phối: danh sách chờ phân công + hàng đợi riêng từng Bác sĩ (kèm số người chờ, trạng thái, phòng) và
      * Bác sĩ được gợi ý (ít phiếu chờ nhất), kèm mục "chờ thu phí khám". Hàng đợi là phiếu xếp hàng: priority DESC, issued_at.
      */
     @GetMapping("/queue")
@@ -104,7 +104,7 @@ public class VisitController {
         return ResponseEntity.ok(ApiResponse.success(visitService.getHistory(id)));
     }
 
-    /** UC-21, FR-24: xếp ca vào hàng đợi của Bác sĩ bất kỳ (không cần rảnh); gọi lại với Bác sĩ khác = chuyển hàng đợi. */
+    /** UC-05, FR-29: xếp ca vào hàng đợi của Bác sĩ bất kỳ (không cần rảnh); gọi lại với Bác sĩ khác = chuyển hàng đợi. */
     @PostMapping("/{id}/assign-doctor")
     @PreAuthorize("hasRole('RECEPTIONIST')")
     public ResponseEntity<ApiResponse<VisitResponse>> assignDoctor(@PathVariable UUID id,
@@ -112,14 +112,14 @@ public class VisitController {
         return ResponseEntity.ok(ApiResponse.success("Phân công bác sĩ thành công", enricher.enrich(visitService.assignDoctor(id, request))));
     }
 
-    /** UC-21 Luồng 5c: gỡ phân công, ca về danh sách chờ phân công. */
+    /** UC-05 (luồng 3.b): gỡ phân công, ca về danh sách chờ phân công. */
     @PostMapping("/{id}/unassign-doctor")
     @PreAuthorize("hasRole('RECEPTIONIST')")
     public ResponseEntity<ApiResponse<VisitResponse>> unassignDoctor(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success("Đã gỡ phân công", enricher.enrich(visitService.unassignDoctor(id))));
     }
 
-    /** UC-22 (T02): Bác sĩ bắt đầu khám; tạo hồ sơ khám, có thể ghi luôn lần đo sinh hiệu đầu tiên và bệnh sử. */
+    /** UC-06 (T02, FR-31): Bác sĩ bắt đầu khám; tạo hồ sơ khám, có thể ghi luôn lần đo sinh hiệu đầu tiên và bệnh sử. */
     @PostMapping("/{id}/start-exam")
     @PreAuthorize("hasRole('VETERINARIAN')")
     public ResponseEntity<ApiResponse<VisitResponse>> startExam(@PathVariable UUID id,
@@ -127,7 +127,7 @@ public class VisitController {
         return ResponseEntity.ok(ApiResponse.success("Bác sĩ đã bắt đầu khám lâm sàng", enricher.enrich(visitService.startExam(id, request))));
     }
 
-    /** FR-29: ghi MỘT lần đo sinh hiệu (đo lại thì thêm dòng mới, không ghi đè). Bác sĩ được gán, ca đang khám. */
+    /** UC-06 / FR-33: ghi MỘT lần đo sinh hiệu (đo lại thì thêm dòng mới, không ghi đè). Bác sĩ được gán, ca đang khám. */
     @PostMapping("/{id}/vital-signs")
     @PreAuthorize("hasRole('VETERINARIAN')")
     public ResponseEntity<ApiResponse<VitalSignResponse>> recordVitalSigns(@PathVariable UUID id,
@@ -143,7 +143,7 @@ public class VisitController {
         return ResponseEntity.ok(ApiResponse.success(visitService.getVitalSigns(id)));
     }
 
-    /** FR-29: sửa hồ sơ khám (bệnh sử, kết quả khám, chẩn đoán...). Chỉ Bác sĩ phụ trách; khóa từ lúc chốt (CLIN_1317); có khóa lạc quan. */
+    /** UC-06, UC-09 / FR-34: sửa hồ sơ khám (bệnh sử, kết quả khám, chẩn đoán...). Chỉ Bác sĩ phụ trách; khóa từ lúc chốt (CLIN_1317); có khóa lạc quan. */
     @PutMapping("/{id}/medical-record")
     @PreAuthorize("hasRole('VETERINARIAN')")
     public ResponseEntity<ApiResponse<MedicalRecordResponse>> updateMedicalRecord(@PathVariable UUID id,
@@ -152,7 +152,7 @@ public class VisitController {
     }
 
     /**
-     * T04, UC-23: chỉ định cận lâm sàng ({serviceIds, notes}). Cần có cân nặng + thân nhiệt (CLIN_1308) và không còn dịch vụ tại
+     * T04, UC-06 / FR-36: chỉ định cận lâm sàng ({serviceIds, notes}). Cần có cân nặng + thân nhiệt (CLIN_1308) và không còn dịch vụ tại
      * phòng dở dang (CLIN_1309); ca sang WAITING_RESULTS và Bác sĩ được giải phóng. Mỗi dịch vụ sinh một hóa đơn dịch vụ PENDING.
      */
     @PostMapping("/{id}/paraclinical-orders")
@@ -162,7 +162,7 @@ public class VisitController {
         return ResponseEntity.ok(ApiResponse.success("Đã chỉ định cận lâm sàng", enricher.enrich(visitService.orderParaclinicalServices(id, request))));
     }
 
-    /** FR-30: chỉ định dịch vụ tại phòng (tiêm, tẩy giun, thủ thuật...), mỗi dịch vụ một hóa đơn PENDING; ca vẫn IN_PROGRESS. */
+    /** UC-06 / FR-35: chỉ định dịch vụ tại phòng (tiêm, tẩy giun, thủ thuật...), mỗi dịch vụ một hóa đơn PENDING; ca vẫn IN_PROGRESS. */
     @PostMapping("/{id}/in-room-services")
     @PreAuthorize("hasRole('VETERINARIAN')")
     public ResponseEntity<ApiResponse<VisitResponse>> orderInRoomServices(@PathVariable UUID id,
@@ -184,7 +184,7 @@ public class VisitController {
         return ResponseEntity.ok(ApiResponse.success("Đã mở lại đợt khám", enricher.enrich(visitService.reopen(id, request))));
     }
 
-    /** UC-33: chốt chuyên môn, khóa hồ sơ, chuyển sang thanh toán. Bắt buộc có chẩn đoán xác định. */
+    /** UC-09 / FR-51: chốt chuyên môn, khóa hồ sơ, chuyển sang thanh toán. Bắt buộc có chẩn đoán xác định. */
     @PostMapping("/{id}/close-visit")
     @PreAuthorize("hasRole('VETERINARIAN')")
     public ResponseEntity<ApiResponse<VisitResponse>> closeVisit(@PathVariable UUID id,

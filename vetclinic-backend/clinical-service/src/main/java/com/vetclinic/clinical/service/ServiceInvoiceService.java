@@ -9,12 +9,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Hóa đơn dịch vụ (v3.0): nằm cùng CSDL với chỉ định và đợt khám nên "thu tiền + hoàn tất ca" là MỘT giao dịch cục bộ
- * (không còn sự kiện liên service). Không có API hủy hóa đơn lẻ: muốn bỏ một khoản thì hủy dịch vụ (BR-33).
+ * Hóa đơn dịch vụ: nằm cùng CSDL với chỉ định và đợt khám nên "thu tiền + hoàn tất ca" là MỘT giao dịch cục bộ
+ * (không còn sự kiện liên service). Không có API hủy hóa đơn lẻ: muốn bỏ một khoản thì hủy dịch vụ (BR-18).
  */
 public interface ServiceInvoiceService {
 
-    /** UC-34: bảng kê hóa đơn của một đợt khám, tổng cần thu = tổng hóa đơn PENDING. */
+    /** UC-10 / FR-53: bảng kê hóa đơn của một đợt khám, tổng cần thu = tổng hóa đơn PENDING. */
     InvoiceStatementResponse getStatement(UUID visitId);
 
     /**
@@ -25,7 +25,7 @@ public interface ServiceInvoiceService {
     ServiceInvoiceResponse applyDiscount(UUID invoiceId, BigDecimal discountAmount);
 
     /**
-     * UC-35 / T10 / BR-35: thu các hóa đơn đã chọn (được thu một phần). Dịch vụ thu trước (services.requires_prepayment: khám, XN,
+     * UC-10 / T10 / BR-16: thu các hóa đơn đã chọn (được thu một phần). Dịch vụ thu trước (services.requires_prepayment: khám, XN,
      * CĐHA) thu được ngay khi đã chỉ định và PHÁT PHIẾU XẾP HÀNG trong cùng giao dịch (TicketIssuer); dịch vụ làm tại phòng chỉ thu khi
      * ca WAITING_PAYMENT hoặc COMPLETED còn công nợ (BILL_1409). Mọi id phải thuộc ca (BILL_1401) và đang PENDING (BILL_1403 đã thu /
      * đã hoàn, BILL_1408 đã hủy). Cuối giao dịch: không còn hóa đơn PENDING và ca đang WAITING_PAYMENT thì ca -> COMPLETED + lịch sử,
@@ -33,7 +33,7 @@ public interface ServiceInvoiceService {
      */
     InvoiceStatementResponse confirmPayment(UUID visitId, List<UUID> invoiceIds);
 
-    /** Ba mục của màn hình Thu ngân (BR-35). */
+    /** Ba mục của màn hình Thu ngân (BR-16). */
     enum CashierSection { EXAM_FEE, PARACLINIC, FINAL }
 
     /** Các ca đang chờ thu ở một mục của màn hình Thu ngân, cũ nhất trước. */

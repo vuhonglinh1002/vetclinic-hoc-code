@@ -21,11 +21,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Một dòng {@code outbox_events} (schema_init.sql v4.0 mục 9): sự kiện được ghi CÙNG giao dịch với thay đổi nghiệp vụ,
+ * Một dòng {@code outbox_events} (schema_init.sql): sự kiện được ghi CÙNG giao dịch với thay đổi nghiệp vụ,
  * {@link OutboxRelay} gửi ra RabbitMQ sau. Không có entity nào của service trỏ vào bảng này.
  * <p>
- * {@code aggregate_id} là {@code BINARY(16)} / {@link UUID} (id của thực thể gốc: đợt khám, hóa đơn, tài khoản...), đúng docs; từ bước 8.1
- * mọi thực thể gốc đều có id UUID nên không còn dạng chuỗi tạm của quyết định D2.
+ * {@code aggregate_id} là {@code BINARY(16)} / {@link UUID} (id của thực thể gốc: đợt khám, hóa đơn, tài khoản...), đúng docs.
  */
 @Entity
 @Table(name = "outbox_events")
@@ -35,7 +34,7 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class OutboxEvent {
 
-    /** Lùi dần khi gửi lỗi: 1s, 2s, 4s, ... tối đa 5 phút (Kiến trúc v4.0 mục 5.3). */
+    /** Lùi dần khi gửi lỗi: 1s, 2s, 4s, ... tối đa 5 phút. */
     static final Duration MAX_BACKOFF = Duration.ofMinutes(5);
 
     @Id

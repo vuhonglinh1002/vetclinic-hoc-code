@@ -106,7 +106,7 @@ class CatalogServiceImplTest {
         return LabTestItem.builder().id((short) id).code(code).name(code).unit("g/dL").build();
     }
 
-    // ================================================================== chỉ số xét nghiệm (UC-05, UC-06)
+    // ================================================================== chỉ số xét nghiệm (UC-P09)
 
     @Test
     void createLabTestItem_normalizesCodeAndStoresRangesPerSpecies() {
@@ -249,7 +249,7 @@ class CatalogServiceImplTest {
         assertThat(catalog.listServiceLabTestItems(sid(5))).hasSize(2);
     }
 
-    // ================================================================== nhóm dịch vụ (FR-03)
+    // ================================================================== nhóm dịch vụ (UC-P08, FR-07)
 
     @Test
     void createCategory_defaultsPrepaymentFromTheQueue() {

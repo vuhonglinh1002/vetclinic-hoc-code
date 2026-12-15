@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Công cụ quản trị chạy tay (Task 4.5.4): dựng lại báo cáo từ outbox của các service nguồn. Chỉ ADMIN. */
+/** Công cụ quản trị chạy tay: dựng lại báo cáo từ outbox của các service nguồn. Chỉ ADMIN. */
 @RestController
 @RequestMapping("/api/v1/reports")
 @RequiredArgsConstructor

@@ -52,7 +52,7 @@ class DoctorStatusServiceImplTest {
 
     @Test
     void statusOf_isNotBusyJustBecauseAPatientWasAssigned_FR22() {
-        // v3.0: ca WAITING đã gán KHÔNG làm Bác sĩ BUSY (chỉ "có ca IN_PROGRESS" mới BUSY); Lễ tân vẫn xếp thêm bất cứ lúc nào
+        // ca WAITING đã gán KHÔNG làm Bác sĩ BUSY (chỉ "có ca IN_PROGRESS" mới BUSY); Lễ tân vẫn xếp thêm bất cứ lúc nào
         when(visitRepository.existsByDoctorIdAndStatus(uid(1), VisitStatus.IN_PROGRESS)).thenReturn(false);
 
         assertThat(service.getStatus(uid(1))).isEqualTo(DoctorStatus.AVAILABLE);
@@ -61,7 +61,7 @@ class DoctorStatusServiceImplTest {
 
     @Test
     void statusOf_isAvailableWhenNothingIsPending_evenIfResultsAreWaiting() {
-        // v3.0 không còn "Khóa ưu tiên": ca RESULTS_READY nằm đầu hàng đợi của bác sĩ nhưng không làm đổi trạng thái bác sĩ
+        // Không có "Khóa ưu tiên": ca RESULTS_READY nằm đầu hàng đợi của bác sĩ nhưng không làm đổi trạng thái bác sĩ
         assertThat(service.getStatus(uid(1))).isEqualTo(DoctorStatus.AVAILABLE);
     }
 

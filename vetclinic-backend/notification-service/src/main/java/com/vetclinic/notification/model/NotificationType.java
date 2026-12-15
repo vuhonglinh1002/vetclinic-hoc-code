@@ -2,7 +2,6 @@ package com.vetclinic.notification.model;
 
 /**
  * Loại thông báo để frontend chọn biểu tượng / hành vi (popup, chuông, làm mới hàng đợi...). Khớp 11 sự kiện (Kiến trúc §5.2).
- * v3.0 bỏ APPOINTMENT_CREATED / PRIORITY_CALLBACK / PAYMENT_PENDING (v2).
  */
 public enum NotificationType {
     APPOINTMENT_BOOKED,      // appointment.booked

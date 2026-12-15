@@ -39,7 +39,7 @@ class StompSecurityTest {
     private final StompAuthChannelInterceptor interceptor = new StompAuthChannelInterceptor(verifier);
     private final MessageChannel channel = mock(MessageChannel.class);
 
-    /** roles là danh sách phân tách dấu phẩy (JWT v4.0 mang claim "roles" dạng danh sách). */
+    /** roles là danh sách phân tách dấu phẩy (JWT mang claim "roles" dạng danh sách). */
     private static String token(String userId, String roles, Date expiry, SecretKey key) {
         return Jwts.builder().claim("userId", userId).claim("roles", List.of(roles.split(","))).expiration(expiry).signWith(key).compact();
     }
@@ -102,7 +102,7 @@ class StompSecurityTest {
                 assertThat(u.roles()).containsExactlyInAnyOrder(RoleCode.VETERINARIAN, RoleCode.ADMIN));
         assertThat(verifier.verify(validToken(U7, "ADMIN,SOMETHING_NEW"))).hasValueSatisfying(u ->
                 assertThat(u.roles()).containsExactly(RoleCode.ADMIN));   // vai trò lạ bị bỏ qua
-        // token v3 chỉ có claim đơn "role" (không có "roles") không còn được chấp nhận
+        // token chỉ có claim đơn "role" (không có "roles") không còn được chấp nhận
         String legacy = Jwts.builder().claim("userId", U7).claim("role", "ADMIN")
                 .expiration(Date.from(Instant.now().plusSeconds(600))).signWith(KEY).compact();
         assertThat(verifier.verify(legacy)).isEmpty();

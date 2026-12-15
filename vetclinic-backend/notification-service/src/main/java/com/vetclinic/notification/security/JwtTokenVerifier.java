@@ -51,7 +51,7 @@ public class JwtTokenVerifier {
                 }
             }
             if (roles.isEmpty()) {
-                return Optional.empty();   // token không mang vai trò hợp lệ nào (kể cả token v3 chỉ có claim "role")
+                return Optional.empty();   // token không mang vai trò hợp lệ nào (kể cả token chỉ có claim đơn "role")
             }
             return Optional.of(new AuthenticatedUser(userId, roles));
         } catch (JwtException | IllegalArgumentException e) {

@@ -137,7 +137,7 @@ class ParaclinicServiceImplTest {
     @Mock
     private QueueRedisRepository redis;
     @Mock
-    private QueueCoordinator ticketIssuer;   // phiếu xếp hàng (QueueCoordinator, bước 6.2)
+    private QueueCoordinator ticketIssuer;   // phiếu xếp hàng (QueueCoordinator)
 
     private ParaclinicServiceImpl service;
     private final FileUrlSigner urlSigner = new FileUrlSigner(new com.vetclinic.clinical.config.StorageProperties("./uploads",
@@ -162,7 +162,7 @@ class ParaclinicServiceImplTest {
         SecurityContextHolder.clearContext();
     }
 
-    // ================================================================== hàng đợi (phiếu xếp hàng, 17/11/2026)
+    // ================================================================== hàng đợi (phiếu xếp hàng)
 
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 30);   // CLOCK cố định
 
@@ -297,7 +297,7 @@ class ParaclinicServiceImplTest {
         verify(detailHistoryRepository, never()).save(any());
     }
 
-    // ================================================================== dịch vụ tại phòng (FR-30)
+    // ================================================================== dịch vụ tại phòng (UC-06, FR-35)
 
     private static final ClinicService DEWORM = service(4L, "DEWORM", "DEWORMING", "50000.00");
     private static final ClinicService EXAM = service(1L, "EXAM_GEN", ServiceCategory.EXAMINATION, "100000.00");
@@ -364,7 +364,7 @@ class ParaclinicServiceImplTest {
         assertError(ErrorCode.INVALID_SERVICE_DETAIL_STATUS, () -> service.cancel(lid(2L), "x", null));   // dùng "Hủy ca / Chuyển viện"
     }
 
-    // ================================================================== kết quả xét nghiệm (UC-25)
+    // ================================================================== kết quả xét nghiệm (UC-07)
 
     @Test
     void submitLab_evaluatesAgainstTheSpeciesRangeAndSnapshotsIt() {
@@ -387,7 +387,7 @@ class ParaclinicServiceImplTest {
         // Không còn cột evaluation: nhãn tính từ giá trị so với khoảng tham chiếu đã snapshot (DANH_SACH_KIEU_ENUM mục 11)
         assertThat(LabEvaluation.of(highWbc.getResultValue(), highWbc.getMinValueSnapshot(), highWbc.getMaxValueSnapshot()))
                 .isEqualTo(LabEvaluation.HIGH);
-        assertThat(highWbc.getMinValueSnapshot()).isEqualByComparingTo("6.00");   // snapshot (BR-24)
+        assertThat(highWbc.getMinValueSnapshot()).isEqualByComparingTo("6.00");   // snapshot (BR-13)
         assertThat(highWbc.getMaxValueSnapshot()).isEqualByComparingTo("17.00");
         assertThat(highWbc.getPerformedBy()).isEqualTo(LAB_TECH);
         LabTestResult lowPlt = saved.getValue().get(1);
@@ -498,7 +498,7 @@ class ParaclinicServiceImplTest {
         assertThat(history.getValue().getChangedByUserId()).isNull();   // T06: hệ thống tự chuyển
 
         ArgumentCaptor<DomainEvent> event = ArgumentCaptor.forClass(DomainEvent.class);
-        verify(outboxWriter, Mockito.times(1)).write(eq("VISIT"), any(), event.capture());   // chỉ visit.results_ready (v3.0)
+        verify(outboxWriter, Mockito.times(1)).write(eq("VISIT"), any(), event.capture());   // chỉ visit.results_ready
         ParaclinicalResultsReadyEvent ready = event.getAllValues().stream().filter(ParaclinicalResultsReadyEvent.class::isInstance)
                 .map(ParaclinicalResultsReadyEvent.class::cast).findFirst().orElseThrow();
         assertThat(ready.visitId()).isEqualTo(lid(100L));
@@ -629,7 +629,7 @@ class ParaclinicServiceImplTest {
 
         service.cancel(lid(1L), "Khách xin hủy", null);
 
-        // Bất biến v3.0: dịch vụ CANCELLED <=> hóa đơn của chính dịch vụ đó CANCELLED
+        // Bất biến: dịch vụ CANCELLED <=> hóa đơn của chính dịch vụ đó CANCELLED
         assertThat(invoice.getPaymentStatus()).isEqualTo(PaymentStatus.CANCELLED);
         verify(invoiceRepository).save(invoice);
     }
@@ -691,7 +691,7 @@ class ParaclinicServiceImplTest {
         assertError(ErrorCode.INVALID_SERVICE_DETAIL_STATUS, () -> service.cancel(lid(1L), "Muốn hủy", null));
     }
 
-    // ================================================================== kết quả CĐHA (UC-26)
+    // ================================================================== kết quả CĐHA (UC-08)
 
     @Test
     void submitImaging_savesResultAndAttachments_thenMovesVisitToResultsReady() {

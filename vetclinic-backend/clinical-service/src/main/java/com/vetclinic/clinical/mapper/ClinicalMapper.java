@@ -18,7 +18,7 @@ public interface ClinicalMapper {
     @Mapping(target = "speciesName", source = "species.name")
     @Mapping(target = "ownerName", source = "ownerNameSnapshot")
     @Mapping(target = "ownerPhone", source = "ownerPhoneSnapshot")
-    // pets không còn cột weight (v3.0): cân nặng gần nhất lấy từ đợt khám gần nhất, PetServiceImpl gắn sau
+    // pets không còn cột weight: cân nặng gần nhất lấy từ đợt khám gần nhất, PetServiceImpl gắn sau
     @Mapping(target = "weight", ignore = true)
     @Mapping(target = "withWeight", ignore = true)   // hàm gắn cân nặng của record, không phải thuộc tính
     PetResponse toResponse(Pet pet);

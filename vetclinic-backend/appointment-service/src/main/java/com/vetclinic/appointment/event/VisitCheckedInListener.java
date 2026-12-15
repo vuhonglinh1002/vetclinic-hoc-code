@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * clinical-service tạo đợt khám trong transaction của nó rồi phát VisitCheckedInEvent; appointment-service chuyển lịch
- * hẹn sang CHECKED_IN tại đây (không ghi chéo sang DB của service khác, CLAUDE.md §5.2).
+ * hẹn sang CHECKED_IN tại đây (không ghi chéo sang DB của service khác).
  * Idempotent: {@link IdempotentConsumer} ghi {@code processed_events} cùng giao dịch với việc chuyển trạng thái; nhận trùng
  * sự kiện (eventId + tên listener) thì bỏ qua. Lỗi thì retry 3 lần rồi vào DLQ.
  */

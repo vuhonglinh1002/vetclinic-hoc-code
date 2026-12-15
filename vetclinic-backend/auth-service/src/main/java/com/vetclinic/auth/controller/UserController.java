@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Tra cứu / tạo KHÁCH HÀNG và đặt lại mật khẩu (FR-01, UC-01, UC-18). Nhân sự: {@link StaffController}; hồ sơ, vai trò, khóa tài khoản:
+ * Tra cứu / tạo KHÁCH HÀNG và đặt lại mật khẩu (UC-P05, FR-12, FR-13). Nhân sự: {@link StaffController}; hồ sơ, vai trò, khóa tài khoản:
  * {@link AccountController}.
  */
 @RestController

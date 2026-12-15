@@ -3,7 +3,7 @@ package com.vetclinic.auth.constant;
 import com.vetclinic.common.exception.AppException;
 import com.vetclinic.common.exception.ErrorCode;
 
-/** Nguồn tạo hồ sơ khách hàng (DANH_SACH_KIEU_ENUM_HE_THONG.md v4.0 #4; lưu pet_owner_profiles.registered_channel dạng VARCHAR, không dùng ENUM của MySQL). */
+/** Nguồn tạo hồ sơ khách hàng (lưu pet_owner_profiles.registered_channel dạng VARCHAR, không dùng ENUM của MySQL). */
 public enum RegisteredChannel {
     ONLINE, AT_CLINIC;
 

@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Công thức phải khớp VIEW v_medicine_invoice_amounts; ví dụ chuẩn của Lộ trình: 10 × 15.000 × 1,05 = 157.500đ. */
+/** Công thức phải khớp VIEW v_medicine_invoice_amounts; ví dụ: 10 × 15.000 × 1,05 = 157.500đ. */
 class MedicineInvoiceAmountsTest {
 
     private static MedicineInvoiceItem line(int quantity, String price, String vat) {

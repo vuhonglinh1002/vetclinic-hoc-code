@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * FR-66: cân chỉnh kho sau kiểm kê qua {@code POST /pharmacy/medicines/{id}/adjust}. delta dương = thừa, âm = hao hụt / hư hỏng / hết hạn;
+ * UC-P11 / FR-61: cân chỉnh kho sau kiểm kê qua {@code POST /pharmacy/medicines/{id}/adjust}. delta dương = thừa, âm = hao hụt / hư hỏng / hết hạn;
  * khác 0; bắt buộc ghi lý do.
  */
 public record InventoryAdjustRequest(

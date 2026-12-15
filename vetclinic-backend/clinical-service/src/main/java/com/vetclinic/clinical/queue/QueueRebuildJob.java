@@ -10,7 +10,7 @@ import java.time.Duration;
 
 /**
  * Khi clinical-service khởi động: nếu khóa {@code queue:meta:{ngày}} của hôm nay không còn (Redis mới / vừa bị xóa) thì dựng lại hàng đợi từ MySQL ngay
- * (Quy chuẩn v4.0 mục 9.3, mục 6). Redis chưa sẵn sàng lúc khởi động thì chỉ ghi log: service vẫn chạy, {@link QueueReconcileJob} thử lại định kỳ. Admin có
+ * Redis chưa sẵn sàng lúc khởi động thì chỉ ghi log: service vẫn chạy, {@link QueueReconcileJob} thử lại định kỳ. Admin có
  * thể dựng lại bằng tay qua {@code POST /api/v1/clinical/queue-tickets/rebuild}.
  */
 @Slf4j

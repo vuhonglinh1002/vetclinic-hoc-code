@@ -41,7 +41,7 @@ import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.when;
 
 /**
- * Lược đồ v3.0 bỏ nhiều cột; VisitAssembler giữ hình dạng response bằng cách SUY RA giá trị (không lưu giá trị dẫn xuất).
+ * Lược đồ bỏ nhiều cột; VisitAssembler giữ hình dạng response bằng cách SUY RA giá trị (không lưu giá trị dẫn xuất).
  */
 @ExtendWith(MockitoExtension.class)
 class VisitAssemblerTest {
@@ -148,7 +148,7 @@ class VisitAssemblerTest {
 
         var d = assembler.toDetail(visit).services().get(0);
 
-        assertThat(d.unitPrice()).isEqualByComparingTo("150000.00");       // snapshot trên hóa đơn, bất biến (BR-25)
+        assertThat(d.unitPrice()).isEqualByComparingTo("150000.00");       // snapshot trên hóa đơn, bất biến (BR-17)
         assertThat(d.subtotal()).isEqualByComparingTo("300000.00");        // số lượng × đơn giá, tính khi hiển thị
         assertThat(d.vatRate()).isEqualByComparingTo("0.05");
         assertThat(d.invoiceCode()).isEqualTo("SINV-2026-0050");

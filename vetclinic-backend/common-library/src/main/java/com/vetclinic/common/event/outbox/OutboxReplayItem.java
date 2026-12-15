@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Một dòng outbox trả cho {@code GET /internal/outbox/events} (Task 4.5.4: dựng lại báo cáo). {@code payload} là JSON của sự kiện đúng như
+ * Một dòng outbox trả cho {@code GET /internal/outbox/events}. {@code payload} là JSON của sự kiện đúng như
  * đã gửi lên RabbitMQ; {@code id} là khóa tăng dần của dòng trong CSDL của service nguồn, dùng để phân trang và giữ thứ tự phát sinh.
  */
 public record OutboxReplayItem(

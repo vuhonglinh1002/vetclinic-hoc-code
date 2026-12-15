@@ -62,7 +62,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Luồng chuẩn của Lộ trình Task 3.9: 100.000 + 250.000 + 180.000 = 530.000 đ (VAT dịch vụ 0%). */
+/** Luồng chuẩn: 100.000 + 250.000 + 180.000 = 530.000 đ (VAT dịch vụ 0%). */
 @ExtendWith(MockitoExtension.class)
 class ServiceInvoiceServiceImplTest {
 
@@ -126,7 +126,7 @@ class ServiceInvoiceServiceImplTest {
         return visit;
     }
 
-    // ================================================================== bảng kê (UC-34)
+    // ================================================================== bảng kê (UC-10)
 
     @Test
     void statement_listsEveryInvoiceWithItsAmounts_andTheTotalToCollectIsThePendingOnes() {
@@ -377,7 +377,7 @@ class ServiceInvoiceServiceImplTest {
         assertThat(line.queueType()).isEqualTo("DOCTOR");
         assertThat(line.payableAmount()).isEqualByComparingTo("100000.00");
         verify(historyRepository, never()).save(any());
-        verify(queue, never()).issue(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), any(), any(), any(), any(), any());   // phiếu không được phát trong giao dịch thu tiền (v4.0)
+        verify(queue, never()).issue(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), any(), any(), any(), any(), any());   // phiếu không được phát trong giao dịch thu tiền
     }
 
     @Test

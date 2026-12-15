@@ -18,7 +18,7 @@ spring:
   jpa:
     open-in-view: false        # Giải phóng connection ngay sau khi Service kết thúc
     hibernate:
-      ddl-auto: validate       # Schema chỉ thay đổi qua docs/schema_init.sql (lộ trình v4)
+      ddl-auto: validate       # Schema chỉ thay đổi qua docs/schema_init.sql
     properties:
       hibernate:
         format_sql: true
@@ -83,12 +83,12 @@ management:
 vetclinic:
   security:
     public-paths:
-      # Portal công khai: tra cứu khung giờ trống không cần đăng nhập (FR-13). Gateway cũng phải cho qua (LO_TRINH 6.1).
+      # Portal công khai: tra cứu khung giờ trống không cần đăng nhập (FR-16). Gateway cũng phải cho qua (xem security.public-paths của api-gateway).
       - /api/v1/appointments/slots
   booking:
     zone: Asia/Ho_Chi_Minh
     slot-minutes: 30
-    # 14 khung giờ tiếp nhận chuẩn (TAI_LIEU_MO_TA_NGHIEP_VU §5.2). Sức chứa mỗi khung = số Bác sĩ ACTIVE (auth-service) × 2 (FR-13, SlotPolicy.APPOINTMENTS_PER_DOCTOR_PER_SLOT)
+    # 14 khung giờ tiếp nhận chuẩn (BR-01). Sức chứa mỗi khung = số Bác sĩ ACTIVE (auth-service) × 2 (FR-16, BR-03, SlotPolicy.APPOINTMENTS_PER_DOCTOR_PER_SLOT)
     slot-start-times:
       - "08:00"
       - "08:30"
@@ -111,4 +111,4 @@ vetclinic:
     # Lịch PENDING quá giờ kết thúc khung mà chưa được duyệt thì tự hủy để trả suất
     pending-expiry-cron: "${BOOKING_PENDING_EXPIRY_CRON:0 5,20,35,50 7-21 * * *}"
     slot-lock-timeout-seconds: 5       # Thời gian chờ khóa khung giờ khi có nhiều người đặt cùng lúc
-    # v4.0: đặt lịch luôn gọi clinical-service (GET /internal/pets/{id}) để kiểm tra chủ sở hữu và chụp snapshot nên không còn công tắc verify-pet.
+    # Đặt lịch luôn gọi clinical-service (GET /internal/pets/{id}) để kiểm tra chủ sở hữu và chụp snapshot nên không còn công tắc verify-pet.

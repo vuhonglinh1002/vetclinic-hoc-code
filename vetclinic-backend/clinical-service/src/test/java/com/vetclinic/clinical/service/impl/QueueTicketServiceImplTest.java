@@ -63,7 +63,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * BR-34 / SM-07 (Redis, bước 6.2): "Gọi" chạy call_ticket.lua (chỉ tăng calledCount + ghi lastCalledAt) và phát thông báo, không đổi trạng thái hay thứ tự;
+ * FR-32, FR-39 / SM-07 (Redis): "Gọi" chạy call_ticket.lua (chỉ tăng calledCount + ghi lastCalledAt) và phát thông báo, không đổi trạng thái hay thứ tự;
  * "Bắt đầu" phiếu phòng đổi dịch vụ sang đang thực hiện trong một giao dịch MySQL rồi chạy start_ticket.lua sau commit.
  */
 @ExtendWith(MockitoExtension.class)

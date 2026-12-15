@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Một dòng tiền đã thu (SALE) hoặc đã hoàn (REFUND, số âm) - schema v4.0 mục 49. {@code revenue_type}: SERVICE | MEDICINE. Ràng buộc
+ * Một dòng tiền đã thu (SALE) hoặc đã hoàn (REFUND, số âm). {@code revenue_type}: SERVICE | MEDICINE. Ràng buộc
  * UNIQUE(source_invoice_id, item_id, entry_type) là lớp chặn trùng thứ hai sau {@code processed_events}. Doanh thu thật = SUM(net_amount).
  */
 @Entity

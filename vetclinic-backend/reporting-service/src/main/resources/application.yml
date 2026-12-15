@@ -18,7 +18,7 @@ spring:
   jpa:
     open-in-view: false        # Giải phóng connection ngay sau khi Service kết thúc
     hibernate:
-      ddl-auto: validate       # Schema chỉ thay đổi qua docs/schema_init.sql (lộ trình v4)
+      ddl-auto: validate       # Schema chỉ thay đổi qua docs/schema_init.sql
     properties:
       hibernate:
         format_sql: true
@@ -70,6 +70,6 @@ management:
 
 vetclinic:
   security:
-    public-paths: []           # Báo cáo chỉ cho ADMIN (bước 7.2); bước 7.1 chưa có endpoint
+    public-paths: []           # Báo cáo chỉ cho ADMIN
   reporting:
     zone: Asia/Ho_Chi_Minh     # Ngày nghiệp vụ (business_date) tính theo giờ phòng khám, không theo UTC

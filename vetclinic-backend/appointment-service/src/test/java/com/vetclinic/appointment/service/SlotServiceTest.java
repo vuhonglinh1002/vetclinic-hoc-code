@@ -60,7 +60,7 @@ class SlotServiceTest {
 
         assertThat(slots).hasSize(14);
         assertThat(slots).allSatisfy(s -> {
-            assertThat(s.capacity()).isEqualTo(6);   // 3 bác sĩ ACTIVE × 2 (FR-13)
+            assertThat(s.capacity()).isEqualTo(6);   // 3 bác sĩ ACTIVE × 2 (FR-16, BR-03)
             assertThat(s.booked()).isZero();
             assertThat(s.remaining()).isEqualTo(6);
             assertThat(s.available()).isTrue();

@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Ghi sự kiện vào {@code outbox_events} trong CÙNG giao dịch với thay đổi nghiệp vụ (Quy chuẩn v4.0 mục 9.2, NFR-09):
+ * Ghi sự kiện vào {@code outbox_events} trong CÙNG giao dịch với thay đổi nghiệp vụ (NFR-09):
  * hoặc cả hai cùng được commit, hoặc cả hai cùng rollback, nên không còn "đã commit mà mất sự kiện".
  * {@code Propagation.MANDATORY}: gọi ngoài giao dịch là lỗi lập trình ({@code IllegalTransactionStateException}).
  * <pre>

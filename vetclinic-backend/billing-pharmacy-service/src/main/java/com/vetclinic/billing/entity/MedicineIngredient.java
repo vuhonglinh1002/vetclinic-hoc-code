@@ -17,7 +17,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Một thành phần hoạt chất của thuốc (docs v4.0 mục 40); mỗi hoạt chất chỉ xuất hiện một lần trên một thuốc. */
+/** Một thành phần hoạt chất của thuốc; mỗi hoạt chất chỉ xuất hiện một lần trên một thuốc. */
 @Entity
 @Table(name = "medicine_ingredients")
 @Getter

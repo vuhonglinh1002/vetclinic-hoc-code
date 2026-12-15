@@ -34,7 +34,7 @@ public class LabTestResult {
     @Column(name = "result_value", nullable = false, precision = 8, scale = 2)
     private BigDecimal resultValue;
 
-    /** Snapshot khoảng tham chiếu của loài tại thời điểm xét nghiệm (BR-24). */
+    /** Snapshot khoảng tham chiếu của loài tại thời điểm xét nghiệm (FR-42, BR-13). */
     @Column(name = "min_value_snapshot", nullable = false, precision = 8, scale = 2)
     private BigDecimal minValueSnapshot;
 

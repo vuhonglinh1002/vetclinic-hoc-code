@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Cấu hình {@code vetclinic.outbox.*} (giá trị mặc định theo Kiến trúc v4.0 mục 5.3).
+ * Cấu hình {@code vetclinic.outbox.*}.
  * Lịch chạy của relay đọc trực tiếp {@code vetclinic.outbox.fixed-delay-ms} / {@code initial-delay-ms} trong {@code @Scheduled}.
  */
 @Getter

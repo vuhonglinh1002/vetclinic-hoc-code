@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * Sinh UUID phiên bản 7 (RFC 9562): 48 bit đầu là epoch mili giây nên giá trị sinh sau luôn lớn hơn (chèn vào cuối chỉ mục
  * B+Tree như số tự tăng), phần còn lại ngẫu nhiên. Dùng cho {@code eventId} của sự kiện / outbox; khóa chính entity dùng
- * {@code @UuidGenerator(style = VERSION_7)} của Hibernate (ERD v4.0 mục 1.2).
+ * {@code @UuidGenerator(style = VERSION_7)} của Hibernate.
  */
 public final class UuidV7 {
 

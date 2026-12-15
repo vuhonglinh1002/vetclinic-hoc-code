@@ -58,7 +58,7 @@ vetclinic:
       - /api/v1/auth/refresh
       - /api/v1/auth/logout
       - /api/v1/auth/register
-      - /api/v1/appointments/slots   # Portal công khai: xem khung giờ còn trống trước khi đăng nhập (v3.0)
+      - /api/v1/appointments/slots   # Portal công khai: xem khung giờ còn trống trước khi đăng nhập
       - /files/**          # URL ký tạm của ảnh CĐHA: chữ ký + hạn do clinical-service kiểm tra (Quy chuẩn 7.5)
       - /ws/**            # JWT của WebSocket được kiểm tra trong STOMP CONNECT tại notification-service
       - /actuator/health/**

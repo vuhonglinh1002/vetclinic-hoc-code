@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * clinical-service -> notification-service: ca khám đã COMPLETED (thu đủ hóa đơn dịch vụ - T10, hoặc khách bỏ về - T08/T12).
  * CHỈ để thông báo (phiếu thu điện tử, bệnh án đã có trên Portal); không dùng để đổi trạng thái ở service khác.
- * reporting-service (bước 7.1) tính hiệu suất Bác sĩ theo ngày nên sự kiện mang Bác sĩ phụ trách lúc hoàn tất. Routing key {@code visit.completed}.
+ * reporting-service tính hiệu suất Bác sĩ theo ngày nên sự kiện mang Bác sĩ phụ trách lúc hoàn tất. Routing key {@code visit.completed}.
  */
 public record VisitCompletedEvent(
         UUID eventId,
@@ -20,7 +20,7 @@ public record VisitCompletedEvent(
         String doctorName
 ) implements DomainEvent {
 
-    /** Dạng cũ trước bước 7.1 (không có Bác sĩ). */
+    /** Hàm dựng không có Bác sĩ. */
     public VisitCompletedEvent(UUID eventId, Instant occurredAt, UUID actorUserId, UUID visitId, String visitCode, UUID petId, boolean abandoned) {
         this(eventId, occurredAt, actorUserId, visitId, visitCode, petId, abandoned, null, null);
     }

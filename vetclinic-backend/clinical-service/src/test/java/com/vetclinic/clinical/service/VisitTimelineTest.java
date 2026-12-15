@@ -11,7 +11,7 @@ import static com.vetclinic.clinical.testsupport.TestData.lid;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Lược đồ v3.0 bỏ started_at / closed_at / completed_at / cancel_reason khỏi pet_visits: các mốc suy ra từ lịch sử trạng thái.
+ * Lược đồ bỏ started_at / closed_at / completed_at / cancel_reason khỏi pet_visits: các mốc suy ra từ lịch sử trạng thái.
  */
 class VisitTimelineTest {
 

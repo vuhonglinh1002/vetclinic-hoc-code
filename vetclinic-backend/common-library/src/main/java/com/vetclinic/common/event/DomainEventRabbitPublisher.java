@@ -10,8 +10,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * Cầu nối "sự kiện nội bộ -> RabbitMQ" chạy SAU KHI transaction commit, dành cho các sự kiện KHÔNG đi qua outbox.
- * Từ v4.0 (quyết định D9), mọi sự kiện nghiệp vụ đi qua Transactional Outbox ({@code OutboxWriter}); chỉ còn hai sự kiện thông báo
- * tức thời được gửi thẳng bằng cách này vì mất cũng không sai dữ liệu (Kiến trúc v4.0 mục 5.2):
+ * Mọi sự kiện nghiệp vụ đi qua Transactional Outbox ({@code OutboxWriter}); chỉ còn hai sự kiện thông báo
+ * tức thời được gửi thẳng bằng cách này vì mất cũng không sai dữ liệu:
  * {@code QueueTicketIssuedEvent} và {@code PatientCalledEvent} (clinical-service).
  * <pre>
  * eventPublisher.publishEvent(new PatientCalledEvent(...)); // trong method @Transactional

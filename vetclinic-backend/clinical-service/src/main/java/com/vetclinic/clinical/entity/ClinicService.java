@@ -72,7 +72,7 @@ public class ClinicService {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    /** Chính sách thu trước của dịch vụ = của nhóm (BR-35). */
+    /** Chính sách thu trước của dịch vụ = của nhóm (BR-16). */
     public boolean requiresPrepayment() {
         return category.isRequiresPrepayment();
     }

@@ -53,7 +53,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Hàng đợi Bác sĩ đọc từ phiếu xếp hàng DOCTOR (17/11/2026): ca chưa nộp phí khám không vào hàng đợi mà ở mục "chờ thu phí". */
+/** Hàng đợi Bác sĩ đọc từ phiếu xếp hàng DOCTOR: ca chưa nộp phí khám không vào hàng đợi mà ở mục "chờ thu phí". */
 @ExtendWith(MockitoExtension.class)
 class DoctorQueueServiceImplTest {
 

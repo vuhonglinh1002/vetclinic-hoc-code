@@ -26,7 +26,7 @@ public class AppointmentReportService {
     private final AppointmentRepository appointmentRepository;
     private final Clock clock;
 
-    /** FR-70: thống kê lịch hẹn có ngày hẹn trong [fromDate, toDate] (mặc định 30 ngày gần nhất, tối đa 366 ngày). */
+    /** UC-15 / FR-66: thống kê lịch hẹn có ngày hẹn trong [fromDate, toDate] (mặc định 30 ngày gần nhất, tối đa 366 ngày). */
     @Transactional(readOnly = true)
     public AppointmentReportResponse getSummary(LocalDate fromDate, LocalDate toDate) {
         LocalDate to = toDate != null ? toDate : LocalDate.now(clock);

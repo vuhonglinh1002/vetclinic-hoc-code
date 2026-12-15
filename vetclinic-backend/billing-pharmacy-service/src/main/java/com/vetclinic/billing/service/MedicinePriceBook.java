@@ -16,7 +16,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 /**
- * Bảng giá thuốc có lịch sử (Quy chuẩn 7.4, BR-38, EX-20), cùng quy tắc với {@code ServicePriceBook} bên clinical. Dòng giá KHÔNG bao giờ bị sửa số
+ * Bảng giá thuốc có lịch sử (Quy chuẩn 7.4, BR-27, BR-28, EX-20), cùng quy tắc với {@code ServicePriceBook} bên clinical. Dòng giá KHÔNG bao giờ bị sửa số
  * tiền hay xóa: đổi giá = đóng dòng đang mở + thêm dòng mới trong một giao dịch. Hóa đơn thuốc chụp {@code unitPrice}, {@code vatRate} từ dòng đang
  * hiệu lực.
  * <p>Cột {@code effective_from/to} là DATETIME (độ chính xác 1 giây, MySQL LÀM TRÒN phần thập phân): mọi mốc hiệu lực được cắt về giây (làm tròn

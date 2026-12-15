@@ -10,10 +10,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 /**
- * Không có trường bác sĩ: khách hàng tuyệt đối không chọn bác sĩ khi đặt lịch (BR-04).
+ * Không có trường bác sĩ: khách hàng tuyệt đối không chọn bác sĩ khi đặt lịch (FR-17).
  * <ul>
- *   <li>PET_OWNER (UC-14): ownerId và bookingChannel bị bỏ qua; luôn là chính người đăng nhập, kênh ONLINE, trạng thái PENDING.</li>
- *   <li>RECEPTIONIST (UC-16): bắt buộc ownerId; bookingChannel là PHONE hoặc WALK_IN; trạng thái CONFIRMED ngay.</li>
+ *   <li>PET_OWNER (UC-01): ownerId và bookingChannel bị bỏ qua; luôn là chính người đăng nhập, kênh ONLINE, trạng thái PENDING.</li>
+ *   <li>RECEPTIONIST (UC-02): bắt buộc ownerId; bookingChannel là PHONE hoặc WALK_IN; trạng thái CONFIRMED ngay.</li>
  * </ul>
  */
 public record CreateAppointmentRequest(

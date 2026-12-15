@@ -52,6 +52,6 @@ public class VisitServiceDetail {
     @Column(name = "version", nullable = false)
     private Long version;
 
-    // Dịch vụ XN / CĐHA vào hàng đợi qua queue_ticket_items sau khi khách nộp tiền (17/11/2026); bảng này không có cột hàng đợi.
+    // Dịch vụ XN / CĐHA vào hàng đợi qua queue_ticket_items sau khi khách nộp tiền; bảng này không có cột hàng đợi.
     // Giá/VAT KHÔNG nằm ở đây mà ở service_invoices (1-1 với dòng chỉ định này).
 }

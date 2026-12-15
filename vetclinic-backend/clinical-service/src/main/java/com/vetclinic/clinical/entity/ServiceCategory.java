@@ -72,7 +72,7 @@ public class ServiceCategory {
         return type == QueueType.LABORATORY || type == QueueType.IMAGING;
     }
 
-    /** Làm tại phòng khám (FR-30): không có hàng đợi riêng; bác sĩ chỉ định rồi bấm "Đã thực hiện". */
+    /** Làm tại phòng khám (UC-06, FR-35): không có hàng đợi riêng; bác sĩ chỉ định rồi bấm "Đã thực hiện". */
     public boolean isInRoom() {
         return queueType == null;
     }

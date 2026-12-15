@@ -22,7 +22,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Đợt khám: CHỈ thông tin hành chính do Lễ tân nhập lúc tiếp đón (docs v4.0 mục 22). Sinh hiệu nằm ở {@link VitalSign},
+ * Đợt khám: CHỈ thông tin hành chính do Lễ tân nhập lúc tiếp đón. Sinh hiệu nằm ở {@link VitalSign},
  * nội dung chuyên môn ở {@link MedicalRecord}, hàng đợi ở queue_tickets.
  */
 @Entity

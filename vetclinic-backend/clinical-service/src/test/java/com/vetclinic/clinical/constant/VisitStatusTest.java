@@ -38,7 +38,7 @@ class VisitStatusTest {
         assertThat(WAITING.canTransitionTo(WAITING_PAYMENT)).isFalse();
         assertThat(WAITING.canTransitionTo(COMPLETED)).isFalse();
         assertThat(WAITING_RESULTS.canTransitionTo(WAITING_PAYMENT)).isFalse();
-        assertThat(WAITING_RESULTS.canTransitionTo(CANCELLED)).isFalse();   // v3.0: khách bỏ về giữa chừng thì COMPLETED + công nợ (T12)
+        assertThat(WAITING_RESULTS.canTransitionTo(CANCELLED)).isFalse();   // khách bỏ về giữa chừng thì COMPLETED + công nợ (T12)
         assertThat(RESULTS_READY.canTransitionTo(WAITING_PAYMENT)).isFalse();
         assertThat(WAITING_PAYMENT.canTransitionTo(WAITING)).isFalse();
         assertThat(WAITING_PAYMENT.canTransitionTo(CANCELLED)).isFalse();

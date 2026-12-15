@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * billing-pharmacy-service -> notification-service: hóa đơn thuốc đã PAID (đồng thời đã trừ kho trong cùng giao dịch).
  * KHÔNG làm thay đổi trạng thái đợt khám. Routing key {@code pharmacy.medicine_invoice_paid}.
- * reporting-service (bước 7.1) ghi doanh thu thuốc theo từng dòng nên sự kiện mang các dòng thuốc (nhóm thuốc, số lượng, giá + VAT đã chốt lúc thu) và
+ * reporting-service ghi doanh thu thuốc theo từng dòng nên sự kiện mang các dòng thuốc (nhóm thuốc, số lượng, giá + VAT đã chốt lúc thu) và
  * giảm giá của hóa đơn; các trường thêm sau có thể null với tin nhắn phát trước khi mở rộng.
  */
 public record MedicineInvoicePaidEvent(
@@ -38,7 +38,7 @@ public record MedicineInvoicePaidEvent(
     ) {
     }
 
-    /** Dạng cũ trước bước 7.1 (chưa có dòng thuốc). */
+    /** Hàm dựng không có dòng thuốc (tương thích tin nhắn cũ). */
     public MedicineInvoicePaidEvent(UUID eventId, Instant occurredAt, UUID actorUserId, UUID invoiceId, String invoiceCode, UUID prescriptionId, UUID visitId,
                                     BigDecimal payableAmount) {
         this(eventId, occurredAt, actorUserId, invoiceId, invoiceCode, prescriptionId, visitId, payableAmount, null, null, null);

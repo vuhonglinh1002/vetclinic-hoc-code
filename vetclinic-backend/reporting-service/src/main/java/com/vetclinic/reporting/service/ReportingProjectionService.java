@@ -45,7 +45,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ReportingProjectionService {
 
-    /** Giá trị thay thế cho cột NOT NULL khi tin nhắn phát trước bước 7.1 (chưa mang thông tin đó). */
+    /** Giá trị thay thế cho cột NOT NULL khi tin nhắn không mang thông tin đó. */
     static final String UNKNOWN = "(không rõ)";
     static final UUID NIL_UUID = new UUID(0L, 0L);
 
@@ -173,7 +173,7 @@ public class ReportingProjectionService {
     @Transactional
     public void onMedicineInvoicePaid(MedicineInvoicePaidEvent e) {
         if (e.lines() == null || e.lines().isEmpty()) {
-            log.warn("MedicineInvoicePaidEvent {} không mang dòng thuốc (tin nhắn phát trước bước 7.1): không ghi doanh thu", e.invoiceCode());
+            log.warn("MedicineInvoicePaidEvent {} không mang dòng thuốc (tin nhắn dạng cũ): không ghi doanh thu", e.invoiceCode());
             return;
         }
         VisitFact visit = e.visitId() == null ? null : visitFacts.findById(e.visitId()).orElse(null);

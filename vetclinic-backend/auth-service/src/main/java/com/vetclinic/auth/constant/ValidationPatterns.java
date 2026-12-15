@@ -5,7 +5,7 @@ public final class ValidationPatterns {
     private ValidationPatterns() {
     }
 
-    /** SĐT Việt Nam 10 số, bắt đầu bằng 0 (UC-18). */
+    /** SĐT Việt Nam 10 số, bắt đầu bằng 0 (UC-P01, UC-P05). */
     public static final String PHONE = "^0\\d{9}$";
 
     /** Mật khẩu 8-72 ký tự, có ít nhất 1 chữ cái và 1 chữ số. BCrypt chỉ xử lý tối đa 72 byte. */

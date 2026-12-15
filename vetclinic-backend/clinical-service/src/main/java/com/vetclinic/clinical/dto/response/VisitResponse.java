@@ -9,9 +9,9 @@ import java.util.UUID;
 /**
  * Đợt khám. services / labResults / imagingResults / vitalSigns / medicalRecord chỉ có ở API chi tiết, null ở các API danh sách
  * (tránh N+1). locked = true từ lúc Bác sĩ chốt chuyên môn (WAITING_PAYMENT trở đi): không được sửa hồ sơ khám, dịch vụ, đơn
- * thuốc (BR-27).
+ * thuốc (UC-09, BR-15).
  * <p>
- * Lược đồ v4.0: {@code pet_visits} chỉ giữ thông tin hành chính. Sinh hiệu ở {@code vital_signs} (nhiều lần đo) và nội dung chuyên
+ * {@code pet_visits} chỉ giữ thông tin hành chính. Sinh hiệu ở {@code vital_signs} (nhiều lần đo) và nội dung chuyên
  * môn ở {@code medical_records}. Các mốc (bắt đầu, chốt, hoàn tất) và lý do hủy SUY RA từ lịch sử trạng thái; phòng khám của Bác sĩ
  * lấy từ auth-service ở tầng controller. doctorName là bản chụp (snapshot) trên đợt khám; doctorActive (EX-17) cũng do tầng controller gắn từ
  * auth-service: false = Bác sĩ đã bị khóa / ngừng (giao diện hiện nhãn "Đã khóa" cạnh tên), null = chưa biết (auth-service tạm sập hoặc chưa có Bác sĩ).

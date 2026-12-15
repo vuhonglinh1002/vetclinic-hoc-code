@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * billing-pharmacy-service -> notification-service: tồn kho chạm ngưỡng ({@code stock_quantity <= min_stock_alert}),
- * cảnh báo Admin (v3.0, thay LowStockEvent). Routing key {@code pharmacy.low_stock}.
+ * cảnh báo Admin. Routing key {@code pharmacy.low_stock}.
  */
 public record MedicineLowStockEvent(
         UUID eventId,

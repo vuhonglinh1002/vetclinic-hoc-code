@@ -184,7 +184,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> search(RoleCode role, UserStatus status, String keyword, int page, int size) {
-        // Lễ tân chỉ tra cứu được khách hàng (FR-08), không xem danh sách nhân sự
+        // Lễ tân chỉ tra cứu được khách hàng (UC-P05, FR-12), không xem danh sách nhân sự
         if (!actsAsAdmin()) {
             role = RoleCode.PET_OWNER;
         }

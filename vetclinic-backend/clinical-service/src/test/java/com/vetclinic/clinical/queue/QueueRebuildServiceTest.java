@@ -54,7 +54,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Dựng lại phiếu trên Redis từ MySQL (Quy chuẩn v4.0 mục 9.3, mục 6): đúng các phiếu còn thiếu, theo thứ tự giờ thu tiền, idempotent. */
+/** Dựng lại phiếu trên Redis từ MySQL: đúng các phiếu còn thiếu, theo thứ tự giờ thu tiền, idempotent. */
 @ExtendWith(MockitoExtension.class)
 class QueueRebuildServiceTest {
 

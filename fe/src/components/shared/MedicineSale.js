@@ -79,7 +79,7 @@ function InvoiceEditor({ invoice, visitCode, onChanged }) {
 }
 
 /**
- * Thuốc theo đơn của một đợt khám (UC-36). Hóa đơn thuốc là NHÁP do billing tự tạo khi Bác sĩ chốt ca (có thể trễ khoảng một giây); Thu ngân chỉ
+ * Thuốc theo đơn của một đợt khám (UC-11). Hóa đơn thuốc là NHÁP do billing tự tạo khi Bác sĩ chốt ca (có thể trễ khoảng một giây); Thu ngân chỉ
  * sửa / thu / hủy, không còn "lập hóa đơn". Độc lập với hóa đơn dịch vụ và không đổi trạng thái đợt khám.
  */
 export default function MedicineSale({ visitId, visitStatus }) {

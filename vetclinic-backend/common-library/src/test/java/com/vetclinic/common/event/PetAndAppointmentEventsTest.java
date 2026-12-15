@@ -10,7 +10,7 @@ import java.time.LocalTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** v4.0 (bước 4.1): id thú cưng và lịch hẹn trong sự kiện là UUID. */
+/** Id thú cưng và lịch hẹn trong sự kiện là UUID. */
 class PetAndAppointmentEventsTest {
 
     private static final Instant NOW = Instant.parse("2026-11-21T03:00:00Z");

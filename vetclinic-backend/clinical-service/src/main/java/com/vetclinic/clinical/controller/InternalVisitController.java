@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Đường dẫn nội bộ theo Kiến trúc v3.0 §5.1: billing-pharmacy-service đọc trạng thái + bác sĩ phụ trách của đợt khám (kê đơn, lập hóa đơn
+ * Đường dẫn nội bộ: billing-pharmacy-service đọc trạng thái + bác sĩ phụ trách của đợt khám (kê đơn, lập hóa đơn
  * thuốc). Chỉ ĐỌC. Không cần header người dùng, Gateway không định tuyến ra ngoài.
  */
 @RestController

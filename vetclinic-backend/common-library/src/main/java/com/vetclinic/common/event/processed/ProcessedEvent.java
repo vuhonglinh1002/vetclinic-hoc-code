@@ -13,7 +13,7 @@ import org.springframework.data.domain.Persistable;
 import java.time.Instant;
 
 /**
- * Một dòng {@code processed_events} (schema_init.sql v4.0 mục 13): sự kiện {@code eventId} đã được listener {@code consumer}
+ * Một dòng {@code processed_events} (schema_init.sql): sự kiện {@code eventId} đã được listener {@code consumer}
  * xử lý xong. Ghi trong cùng giao dịch với thay đổi do sự kiện gây ra; trùng khóa = đã xử lý.
  * <p>
  * {@link Persistable#isNew()} luôn {@code true} để Spring Data gọi {@code persist} (INSERT) thay vì {@code merge}

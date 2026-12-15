@@ -74,7 +74,7 @@ public class ServiceInvoiceServiceImpl implements ServiceInvoiceService {
         this.tx = new TransactionTemplate(transactionManager);
     }
 
-    // ================================================================== bảng kê (UC-34)
+    // ================================================================== bảng kê (UC-10)
 
     @Override
     @Transactional(readOnly = true)
@@ -197,7 +197,7 @@ public class ServiceInvoiceServiceImpl implements ServiceInvoiceService {
             ServiceInvoice invoice = byInvoiceId.get(id);
             requirePending(invoice);
             VisitServiceDetail detail = detailById.get(invoice.getVisitServiceDetailId());
-            // BR-35: chính sách thu trước đọc từ danh mục; dịch vụ làm tại phòng chỉ thu khi Bác sĩ đã chốt chuyên môn
+            // BR-16: chính sách thu trước đọc từ danh mục; dịch vụ làm tại phòng chỉ thu khi Bác sĩ đã chốt chuyên môn
             if (!detail.getService().requiresPrepayment() && !closed) {
                 throw new AppException(ErrorCode.VISIT_NOT_READY_FOR_PAYMENT);
             }
@@ -214,7 +214,7 @@ public class ServiceInvoiceServiceImpl implements ServiceInvoiceService {
             paidLines.add(toLine(invoice, detail));
         }
         if (!paidLines.isEmpty()) {
-            // Q1 (v4.0): thu tiền xong thì sự kiện đi qua outbox CÙNG giao dịch; QueueIssuerListener phát phiếu: phí khám -> DOCTOR; XN / CĐHA -> phiếu phòng
+            // Q1: thu tiền xong thì sự kiện đi qua outbox CÙNG giao dịch; QueueIssuerListener phát phiếu: phí khám -> DOCTOR; XN / CĐHA -> phiếu phòng
             outboxWriter.write(VisitSupport.OUTBOX_AGGREGATE, visit.getId(), new ServiceInvoicePaidEvent(UuidV7.generate(clock), now, cashierId,
                     visit.getId(), visit.getVisitCode(), visit.getPet().getId(), visit.getPet().getName(), visit.getPet().getOwnerNameSnapshot(),
                     visit.getDoctorId(), visit.getDoctorNameSnapshot(), visit.isEmergency(), cashierId, now, paidLines));

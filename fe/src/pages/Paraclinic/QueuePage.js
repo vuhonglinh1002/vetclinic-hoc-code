@@ -16,7 +16,7 @@ export const ROOM = {
 };
 
 /**
- * Hủy một dịch vụ CLS. Ai chịu lỗi quyết định tiền (BR-33): khách tự hủy / bỏ về -> hóa đơn đã thu giữ nguyên (không hoàn);
+ * Hủy một dịch vụ CLS. Ai chịu lỗi quyết định tiền (BR-18, BR-19): khách tự hủy / bỏ về -> hóa đơn đã thu giữ nguyên (không hoàn);
  * phòng khám không làm được (máy hỏng, không lấy được mẫu) -> hóa đơn đã thu chuyển "Đã hoàn tiền". Chưa thu thì hóa đơn hủy theo.
  */
 function CancelDialog({ item, onClose, onSubmit }) {
@@ -43,7 +43,7 @@ function groupByTicket(items) {
 const serviceNames = (rows) => rows.map((r) => r.serviceName).join(' + ');
 
 /**
- * Hàng đợi Lab / CĐHA (17/11/2026): danh sách PHIẾU XẾP HÀNG của phòng. Phiếu chỉ được phát khi khách đã nộp tiền dịch vụ (ca cấp cứu
+ * Hàng đợi Lab / CĐHA: danh sách PHIẾU XẾP HÀNG của phòng. Phiếu chỉ được phát khi khách đã nộp tiền dịch vụ (ca cấp cứu
  * phát ngay), nên dịch vụ chưa thanh toán không hiện ở đây. Mỗi phiếu có nút "Gọi" (chỉ báo khách, KHÔNG đổi trạng thái và thứ tự) và
  * "Bắt đầu" khi khách vào phòng. Nhiều dịch vụ cùng đợt khám, cùng phòng (vd. siêu âm + X-quang) chung MỘT phiếu; nhập kết quả và hủy theo từng dịch vụ.
  */

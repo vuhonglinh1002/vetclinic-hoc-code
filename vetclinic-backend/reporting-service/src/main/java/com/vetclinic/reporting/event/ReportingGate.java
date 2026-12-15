@@ -6,7 +6,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
 
 /**
- * Cổng giữa các listener và job dựng lại báo cáo (Task 4.5.4). Listener chạy chung (khóa đọc: nhiều listener cùng lúc); job dựng lại giữ
+ * Cổng giữa các listener và job dựng lại báo cáo. Listener chạy chung (khóa đọc: nhiều listener cùng lúc); job dựng lại giữ
  * khóa ghi suốt lúc đọc outbox, xóa cửa sổ báo cáo và phát lại, nên trong thời gian đó listener CHỜ (tin nhắn nằm lại trong queue, không bị
  * DLQ) và xử lý tiếp ngay khi job xong. Luồng giữ khóa ghi vẫn gọi được vào listener (hạ cấp từ ghi xuống đọc của ReentrantReadWriteLock).
  */

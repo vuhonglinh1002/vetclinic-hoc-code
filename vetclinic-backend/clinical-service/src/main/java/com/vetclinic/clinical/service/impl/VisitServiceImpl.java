@@ -88,7 +88,7 @@ import java.util.stream.Collectors;
 @Service
 public class VisitServiceImpl implements VisitService {
 
-    /** Phí khám lâm sàng tổng quát: tạo cùng hóa đơn lúc tiếp đón (T01), thu xong mới phát phiếu vào hàng đợi Bác sĩ (BR-35). */
+    /** Phí khám lâm sàng tổng quát: tạo cùng hóa đơn lúc tiếp đón (T01), thu xong mới phát phiếu vào hàng đợi Bác sĩ (BR-16). */
     static final String EXAM_SERVICE_CODE = "EXAM_GEN";
 
     private final PetVisitRepository visitRepository;
@@ -140,7 +140,7 @@ public class VisitServiceImpl implements VisitService {
     private record Actor(UUID id, RoleCode role) {
     }
 
-    // ================================================================== tiếp nhận (UC-19) và hàng đợi (UC-20)
+    // ================================================================== tiếp nhận (UC-04) và hàng đợi / điều phối (UC-05)
 
     /**
      * KHÔNG @Transactional: lời gọi OpenFeign phải nằm ngoài transaction, và khóa tên phải còn giữ SAU KHI transaction
@@ -220,12 +220,12 @@ public class VisitServiceImpl implements VisitService {
                 (appointmentId == null ? "Tiếp nhận khách vãng lai" : "Tiếp nhận khách có lịch hẹn #" + appointmentId)
                         + (emergency ? " (CẤP CỨU)" : "")
                         + (doctorId == null ? "" : ", chọn Bác sĩ #" + doctorId));
-        // T01: lập dịch vụ khám + hóa đơn phí khám PENDING. Thu phí xong mới phát phiếu vào hàng đợi Bác sĩ (BR-35);
+        // T01: lập dịch vụ khám + hóa đơn phí khám PENDING. Thu phí xong mới phát phiếu vào hàng đợi Bác sĩ (BR-16);
         // ca cấp cứu: phát phiếu ngay (priority 2), thu sau.
         ClinicService exam = serviceRepository.findByCode(EXAM_SERVICE_CODE).filter(ClinicService::isActive)
                 .orElseThrow(() -> new AppException(ErrorCode.SERVICE_NOT_FOUND, "Chưa cấu hình dịch vụ khám " + EXAM_SERVICE_CODE));
         createDetail(visit.getId(), exam, 1, "Phí khám lâm sàng (lập lúc tiếp đón)", receptionistId, ServiceDetailStatus.PENDING);
-        // Phiếu không phát trong giao dịch tiếp đón (v4.0): ca cấp cứu (hoặc phí khám không thu trước theo danh mục) nhận phiếu từ QueueIssuerListener
+        // Phiếu không phát trong giao dịch tiếp đón: ca cấp cứu (hoặc phí khám không thu trước theo danh mục) nhận phiếu từ QueueIssuerListener
         // khi xử lý VisitCheckedInEvent bên dưới; ca thường chờ thu phí khám -> ServiceInvoicePaidEvent
         // Ghi vào outbox cùng giao dịch; OutboxRelay gửi sang RabbitMQ sau khi commit: appointment-service sẽ chuyển lịch hẹn sang CHECKED_IN
         outboxWriter.write(VisitSupport.OUTBOX_AGGREGATE, visit.getId(), new VisitCheckedInEvent(UuidV7.generate(clock), now, receptionistId, visit.getId(),
@@ -305,7 +305,7 @@ public class VisitServiceImpl implements VisitService {
                         h.getChangedByUserId(), h.getNotes(), h.getCreatedAt())).toList();
     }
 
-    // ================================================================== phân công Bác sĩ (UC-21)
+    // ================================================================== phân công Bác sĩ (UC-05)
 
     /** KHÔNG @Transactional: kiểm tra Bác sĩ qua Feign NGOÀI transaction; việc ghi chạy trong transactionTemplate. */
     @Override
@@ -316,12 +316,12 @@ public class VisitServiceImpl implements VisitService {
     }
 
     private VisitResponse applyAssignment(UUID visitId, UserSummaryResponse doctor) {
-        PetVisit visit = support.lock(visitId);   // khóa dòng + @Version: người đến sau thấy trạng thái mới nhất (FR-25)
+        PetVisit visit = support.lock(visitId);   // khóa dòng + @Version: người đến sau thấy trạng thái mới nhất (FR-29)
         support.assertStatus(visit, VisitStatus.WAITING, "Chỉ xếp / chuyển được ca đang chờ khám (WAITING)");
         if (doctor.id().equals(visit.getDoctorId())) {
             throw new AppException(ErrorCode.INVALID_INPUT_DATA, "Ca này đã được xếp vào hàng đợi của bác sĩ này");
         }
-        // KHÔNG kiểm tra Bác sĩ rảnh/bận (v3.0). Phiếu DOCTOR đang chờ (nếu đã nộp phí) đi theo, GIỮ số phiếu và giờ phát (Q3).
+        // KHÔNG kiểm tra Bác sĩ rảnh/bận. Phiếu DOCTOR đang chờ (nếu đã nộp phí) đi theo, GIỮ số phiếu và giờ phát (Q3).
         // Trạng thái không đổi nên không ghi pet_visit_status_histories.
         visit.setDoctorId(doctor.id());
         visit.setDoctorNameSnapshot(doctor.fullName());   // chụp tên Bác sĩ lúc phân công (tránh N+1 khi liệt kê)
@@ -345,7 +345,7 @@ public class VisitServiceImpl implements VisitService {
         return assembler.toSummary(visit);
     }
 
-    // ================================================================== khám giai đoạn 1 (UC-22, UC-23)
+    // ================================================================== khám giai đoạn 1 (UC-06)
 
     @Override
     @Transactional
@@ -355,12 +355,12 @@ public class VisitServiceImpl implements VisitService {
         support.assertAssignedTo(visit, doctorId);
         support.assertStatus(visit, VisitStatus.WAITING,
                 "Chỉ có thể bắt đầu khám đối với ca đang ở trạng thái Chờ khám (WAITING)");
-        // BR-12: một Bác sĩ chỉ khám một ca tại một thời điểm
+        // BR-09: một Bác sĩ chỉ khám một ca tại một thời điểm
         if (visitRepository.existsByDoctorIdAndStatus(doctorId, VisitStatus.IN_PROGRESS)) {
             throw new AppException(ErrorCode.DOCTOR_NOT_AVAILABLE);
         }
 
-        // BR-35: ca phải có phiếu DOCTOR đang chờ (đã nộp phí khám, hoặc ca cấp cứu) -> phiếu IN_SERVICE (CLIN_1314 nếu chưa có)
+        // BR-16: ca phải có phiếu DOCTOR đang chờ (đã nộp phí khám, hoặc ca cấp cứu) -> phiếu IN_SERVICE (CLIN_1314 nếu chưa có)
         queue.startDoctorTicket(visit.getId(), doctorId);
         // T02: tạo hồ sơ khám (medical_records, 1-1 với đợt khám); lần đo sinh hiệu đầu tiên là tùy chọn
         medicalRecordRepository.save(MedicalRecord.builder().visitId(visit.getId())
@@ -428,7 +428,7 @@ public class VisitServiceImpl implements VisitService {
         UUID doctorId = SecurityUtils.getCurrentUserId();
         PetVisit visit = support.lock(id);
         support.assertAssignedTo(visit, doctorId);
-        // Khóa một chiều từ lúc chốt chuyên môn (BR-27 / NFR-06): CLIN_1317. "Mở lại hồ sơ" (T14) đưa ca về IN_PROGRESS thì sửa được lại.
+        // Khóa một chiều từ lúc chốt chuyên môn (BR-15 / NFR-06): CLIN_1317. "Mở lại hồ sơ" (T14) đưa ca về IN_PROGRESS thì sửa được lại.
         if (visit.getStatus() == VisitStatus.WAITING_PAYMENT || visit.getStatus() == VisitStatus.COMPLETED
                 || visit.getStatus() == VisitStatus.CANCELLED) {
             throw new AppException(ErrorCode.MEDICAL_RECORD_LOCKED);
@@ -483,7 +483,7 @@ public class VisitServiceImpl implements VisitService {
         }
         support.completeExamDetails(visit.getId(), doctorId);   // dịch vụ khám của GĐ 1 hoàn tất
         queue.finishDoctorTicket(visit.getId());         // phiếu DOCTOR -> DONE (lịch sử trong giao dịch, xóa khỏi Redis sau commit)
-        // FR-33: ca rời IN_PROGRESS nên trạng thái Bác sĩ tính ra AVAILABLE: Bác sĩ gọi số tiếp theo mà không chờ kết quả
+        // FR-28: ca rời IN_PROGRESS nên trạng thái Bác sĩ tính ra AVAILABLE: Bác sĩ gọi số tiếp theo mà không chờ kết quả
         support.transition(visit, VisitStatus.WAITING_RESULTS, doctorId,
                 "Bác sĩ chỉ định cận lâm sàng, ca chuyển sang chờ kết quả và Bác sĩ được giải phóng");
         // Ca cấp cứu: phát phiếu phòng ngay (priority 2), thu sau. Dịch vụ CLS không cần thu trước (danh mục): phát phiếu ngay
@@ -531,8 +531,8 @@ public class VisitServiceImpl implements VisitService {
     }
 
     /**
-     * Tạo dòng chỉ định + HÓA ĐƠN RIÊNG của nó trong cùng giao dịch (BR-19, FR-32). Đơn giá / VAT được snapshot vào hóa đơn
-     * (BR-25), visit_service_details không chứa giá. Dịch vụ XN / CĐHA vào hàng đợi phòng khi thu tiền xong (queue_ticket_items).
+     * Tạo dòng chỉ định + HÓA ĐƠN RIÊNG của nó trong cùng giao dịch (BR-17, FR-35, FR-36). Đơn giá / VAT được snapshot vào hóa đơn
+     * (BR-17), visit_service_details không chứa giá. Dịch vụ XN / CĐHA vào hàng đợi phòng khi thu tiền xong (queue_ticket_items).
      */
     private VisitServiceDetail createDetail(UUID visitId, ClinicService service, int quantity, String notes, UUID actorId,
                                             ServiceDetailStatus status) {
@@ -548,7 +548,7 @@ public class VisitServiceImpl implements VisitService {
         return detail;
     }
 
-    // ================================================================== khám giai đoạn 2 (UC-30, UC-33)
+    // ================================================================== khám giai đoạn 2 (UC-09)
 
     @Override
     @Transactional
@@ -558,7 +558,7 @@ public class VisitServiceImpl implements VisitService {
         support.assertAssignedTo(visit, doctorId);
         support.assertStatus(visit, VisitStatus.RESULTS_READY,
                 "Chỉ bắt đầu Giai đoạn 2 với ca đã có kết quả cận lâm sàng (RESULTS_READY)");
-        // BR-12: một Bác sĩ chỉ khám một ca tại một thời điểm
+        // BR-09: một Bác sĩ chỉ khám một ca tại một thời điểm
         if (visitRepository.existsByDoctorIdAndStatus(doctorId, VisitStatus.IN_PROGRESS)) {
             throw new AppException(ErrorCode.DOCTOR_NOT_AVAILABLE);
         }
@@ -578,7 +578,7 @@ public class VisitServiceImpl implements VisitService {
         MedicalRecord record = medicalRecordRepository.findById(id)
                 .orElseGet(() -> MedicalRecord.builder().visitId(id).build());
         // EX-12: chặn chốt ca khi chưa có chẩn đoán xác định. Ca không làm cận lâm sàng (chưa qua Giai đoạn 2) được dùng
-        // chẩn đoán sơ bộ đã ghi trên hồ sơ khám (FR-54).
+        // chẩn đoán sơ bộ đã ghi trên hồ sơ khám (FR-34).
         String finalDiagnosis = convertBlankToNull(request.finalDiagnosis());
         if (finalDiagnosis == null) {
             finalDiagnosis = convertBlankToNull(record.getFinalDiagnosis());
@@ -607,7 +607,7 @@ public class VisitServiceImpl implements VisitService {
         medicalRecordRepository.save(record);
         support.completeExamDetails(visit.getId(), doctorId);   // dịch vụ khám hoàn tất khi Bác sĩ rời giai đoạn khám
         queue.finishDoctorTicket(visit.getId());         // phiếu DOCTOR -> DONE (mở lại hồ sơ thì không có phiếu)
-        // Khóa hồ sơ chuyên môn một chiều (BR-27); thời điểm chốt = created_at của dòng lịch sử (không còn cột closed_at)
+        // Khóa hồ sơ chuyên môn một chiều (BR-15); thời điểm chốt = created_at của dòng lịch sử (không còn cột closed_at)
         support.transition(visit, VisitStatus.WAITING_PAYMENT, doctorId,
                 "Bác sĩ chốt chuyên môn, khóa hồ sơ bệnh án và chuyển sang thanh toán");
         publishPrescriptionCreated(visit, doctorId);
@@ -656,7 +656,7 @@ public class VisitServiceImpl implements VisitService {
     }
 
     /**
-     * Hủy các dòng chỉ định còn dở (PENDING / IN_PROGRESS) kèm hóa đơn của chính chúng, cùng giao dịch (BR-33): hóa đơn chưa thu
+     * Hủy các dòng chỉ định còn dở (PENDING / IN_PROGRESS) kèm hóa đơn của chính chúng, cùng giao dịch (BR-18): hóa đơn chưa thu
      * -> CANCELLED, đã thu -> giữ PAID (khách tự bỏ, không hoàn). {@code includeExam = false} thì chỉ hủy dịch vụ cận lâm sàng
      * (khách bỏ về: dịch vụ khám và dịch vụ tại phòng đã làm giữ nguyên, hóa đơn chưa thu làm công nợ).
      */
@@ -690,7 +690,7 @@ public class VisitServiceImpl implements VisitService {
         }
         support.assertStatus(visit, VisitStatus.WAITING_PAYMENT, "Chỉ mở lại được ca đang chờ thanh toán (WAITING_PAYMENT)");
         UUID doctorId = visit.getDoctorId();
-        // Bác sĩ phụ trách đang khám ca khác thì chưa mở lại được (BR-12)
+        // Bác sĩ phụ trách đang khám ca khác thì chưa mở lại được (BR-09)
         if (doctorId == null || visitRepository.existsByDoctorIdAndStatus(doctorId, VisitStatus.IN_PROGRESS)) {
             throw new AppException(ErrorCode.DOCTOR_NOT_AVAILABLE, "Bác sĩ phụ trách đang bận ca khác, hãy mở lại khi bác sĩ rảnh");
         }

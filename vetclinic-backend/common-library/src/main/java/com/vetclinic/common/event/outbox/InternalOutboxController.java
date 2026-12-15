@@ -18,7 +18,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Đọc outbox của chính service này cho việc dựng lại mô hình đọc báo cáo (Task 4.5.4). Endpoint NỘI BỘ: Gateway không định tuyến
+ * Đọc outbox của chính service này cho việc dựng lại mô hình đọc báo cáo. Endpoint NỘI BỘ: Gateway không định tuyến
  * {@code /internal/**}, service con cho qua không cần header. CHỈ ĐỌC; không đổi trạng thái dòng outbox, không gửi lại lên RabbitMQ
  * (nên các consumer khác như notification không nhận trùng).
  * <p>

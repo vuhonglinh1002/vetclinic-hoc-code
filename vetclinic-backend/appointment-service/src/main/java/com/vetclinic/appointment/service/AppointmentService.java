@@ -12,7 +12,7 @@ import java.util.List;
 
 public interface AppointmentService {
 
-    /** UC-14 (chủ nuôi, trạng thái PENDING) và UC-16 (lễ tân, CONFIRMED ngay). */
+    /** UC-01 (chủ nuôi, trạng thái PENDING) và UC-02 (lễ tân, CONFIRMED ngay). */
     AppointmentResponse create(CreateAppointmentRequest request);
 
     PageResponse<AppointmentResponse> search(AppointmentFilter filter);
@@ -21,13 +21,13 @@ public interface AppointmentService {
 
     List<AppointmentHistoryResponse> getHistory(UUID id);
 
-    /** UC-17: PENDING -> CONFIRMED (lễ tân). */
+    /** UC-03: PENDING -> CONFIRMED (lễ tân duyệt). */
     AppointmentResponse confirm(UUID id);
 
-    /** UC-15 / UC-17: hủy (chủ nuôi tự hủy) hoặc từ chối (lễ tân). PENDING / CONFIRMED -> CANCELLED. */
+    /** UC-P03 / UC-03: hủy (chủ nuôi tự hủy) hoặc từ chối (lễ tân). PENDING / CONFIRMED -> CANCELLED. */
     AppointmentResponse cancel(UUID id, CancelAppointmentRequest request);
 
-    /** UC-15: đổi ngày / khung giờ, giữ nguyên trạng thái. */
+    /** UC-P03: đổi ngày / khung giờ, giữ nguyên trạng thái. */
     AppointmentResponse reschedule(UUID id, RescheduleAppointmentRequest request);
 
     /** EX-01: lễ tân xác nhận vắng mặt. CONFIRMED -> NO_SHOW, chỉ khi đã quá giờ hẹn + thời gian chờ. */

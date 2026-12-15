@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Tài khoản đăng nhập (docs v4.0 mục 2): CHỈ thông tin xác thực. Họ tên, SĐT, email... nằm ở {@link UserProfile}; hồ sơ nhân sự ở
+ * Tài khoản đăng nhập: CHỈ thông tin xác thực. Họ tên, SĐT, email... nằm ở {@link UserProfile}; hồ sơ nhân sự ở
  * {@link StaffProfile}; hồ sơ khách hàng ở {@link PetOwnerProfile}. Khóa chính UUIDv7 do Hibernate sinh (xếp được theo thời gian).
  */
 @Entity

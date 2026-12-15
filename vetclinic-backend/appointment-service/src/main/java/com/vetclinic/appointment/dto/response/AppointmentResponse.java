@@ -32,7 +32,7 @@ public record AppointmentResponse(
 ) {
 
     /**
-     * Từ v4.0 bảng appointments có {@code owner_id} và 3 cột snapshot nên {@code ownerId, petName, ownerName, ownerPhone} đọc thẳng từ
+     * Bảng appointments có {@code owner_id} và 3 cột snapshot nên {@code ownerId, petName, ownerName, ownerPhone} đọc thẳng từ
      * bảng (không còn gọi clinical / auth). Các trường dưới đây KHÔNG lưu mà được suy ra: endTime = startTime + độ dài khung;
      * cancelReason / confirmedBy / confirmedAt / cancelledBy / cancelledAt / updatedAt lấy từ appointment_status_histories
      * (AppointmentEnricher).

@@ -31,7 +31,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 /**
- * Các truy vấn báo cáo (FR-69, FR-70): CHỈ đọc {@code pet_clinic_reporting_db} - không gọi service khác, không JOIN chéo CSDL.
+ * Các truy vấn báo cáo (UC-15; FR-65, FR-66): CHỈ đọc {@code pet_clinic_reporting_db} - không gọi service khác, không JOIN chéo CSDL.
  * Ngày là ngày nghiệp vụ theo giờ phòng khám. Khoảng mặc định 30 ngày gần nhất, tối đa 366 ngày.
  */
 @Service

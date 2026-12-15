@@ -3,7 +3,7 @@ package com.vetclinic.auth.constant;
 import com.vetclinic.common.exception.AppException;
 import com.vetclinic.common.exception.ErrorCode;
 
-/** Hình thức làm việc của nhân sự (DANH_SACH_KIEU_ENUM_HE_THONG.md v4.0 #3; lưu staff_profiles.employment_type dạng VARCHAR, không dùng ENUM của MySQL). */
+/** Hình thức làm việc của nhân sự (lưu staff_profiles.employment_type dạng VARCHAR, không dùng ENUM của MySQL). */
 public enum EmploymentType {
     FULL_TIME, PART_TIME;
 

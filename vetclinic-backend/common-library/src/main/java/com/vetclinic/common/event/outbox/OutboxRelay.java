@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Tiến trình gửi outbox của MỘT service (Kiến trúc v4.0 mục 5.3, Quy chuẩn 9.2): mỗi 500 ms lấy các dòng {@code PENDING}
+ * Tiến trình gửi outbox của MỘT service: mỗi 500 ms lấy các dòng {@code PENDING}
  * đến hạn ({@code FOR UPDATE SKIP LOCKED}), gửi lên exchange {@code clinic.events}, chờ RabbitMQ xác nhận rồi đánh dấu
  * {@code PUBLISHED}. Gửi lỗi: tăng {@code attempt_count}, lùi dần, quá {@code maxAttempts} → {@code FAILED}, và DỪNG lô để
  * giữ đúng thứ tự phát sinh (lần sau gửi tiếp từ chính dòng lỗi).
@@ -61,7 +61,7 @@ public class OutboxRelay {
      * diễn ra TRONG giao dịch này. Ở REPEATABLE READ mặc định của MySQL, truy vấn khóa tạo khóa khoảng (gap lock) trên chỉ mục
      * {@code (status, next_attempt_at, id)}, nên mọi giao dịch nghiệp vụ khác muốn GHI một dòng outbox mới (thu tiền, chốt ca, tiếp đón...) bị chặn tới khi
      * lock wait timeout (50 giây) rồi lỗi 409 SYS_1005. Ở READ_COMMITTED chỉ khóa đúng các dòng đã chọn, nên ghi dòng mới không bao giờ phải chờ lần gửi.
-     * Tìm ra ở bước 8.3 khi tắt RabbitMQ lúc đang thu tiền (EX-18); có kiểm thử hồi quy ở {@code OutboxMySqlIT}.
+     * Gặp khi tắt RabbitMQ lúc đang thu tiền (EX-18); có kiểm thử hồi quy ở {@code OutboxMySqlIT}.
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public int publishBatch() {

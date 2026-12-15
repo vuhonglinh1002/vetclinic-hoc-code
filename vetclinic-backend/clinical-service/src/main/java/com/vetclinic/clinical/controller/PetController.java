@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 import java.util.List;
 
-/** Hồ sơ thú cưng (UC-12, UC-13, UC-18) và dòng thời gian bệnh án (UC-38). */
+/** Hồ sơ thú cưng (UC-P06) và dòng thời gian bệnh án (UC-12, UC-13). */
 @RestController
 @RequestMapping("/api/v1/pets")
 @RequiredArgsConstructor
@@ -71,7 +71,7 @@ public class PetController {
     }
 
     /**
-     * UC-38 / UC-39: bệnh án điện tử trọn đời dạng timeline (chẩn đoán, dịch vụ, kết quả xét nghiệm, ảnh CĐHA, đơn thuốc và
+     * UC-12 / UC-13 (FR-62, FR-63): bệnh án điện tử trọn đời dạng timeline (chẩn đoán, dịch vụ, kết quả xét nghiệm, ảnh CĐHA, đơn thuốc và
      * hướng dẫn dùng thuốc), phân trang, mới nhất trước. Chủ nuôi chỉ xem được các đợt đã hoàn tất của thú cưng mình.
      */
     @GetMapping("/{id}/medical-history")

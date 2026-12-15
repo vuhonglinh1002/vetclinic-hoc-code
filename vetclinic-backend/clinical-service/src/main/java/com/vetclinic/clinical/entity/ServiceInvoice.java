@@ -23,8 +23,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * Hóa đơn RIÊNG cho từng dịch vụ (v3.0): mỗi dòng chỉ định {@link VisitServiceDetail} có ĐÚNG MỘT hóa đơn (UNIQUE), tạo cùng
- * giao dịch với chỉ định. Dịch vụ CANCELLED thì hóa đơn CANCELLED (BR-33).
+ * Hóa đơn RIÊNG cho từng dịch vụ: mỗi dòng chỉ định {@link VisitServiceDetail} có ĐÚNG MỘT hóa đơn (UNIQUE), tạo cùng
+ * giao dịch với chỉ định. Dịch vụ CANCELLED thì hóa đơn CANCELLED (BR-18).
  * <p>
  * Tiền KHÔNG lưu: số phải trả = quantity × unit_price × (1 + vat_rate) − discount_amount, tính bằng VIEW
  * {@code v_service_invoice_amounts} hoặc trong code. unit_price / vat_rate là SNAPSHOT lúc chỉ định, bất biến dù Admin đổi bảng giá.

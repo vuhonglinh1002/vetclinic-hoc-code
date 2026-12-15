@@ -24,7 +24,7 @@ function VisitLine({ visit, highlight, children }) {
 }
 
 /**
- * Hàng đợi riêng của bác sĩ (17/11/2026): danh sách PHIẾU XẾP HÀNG DOCTOR đang chờ (chỉ ca đã nộp phí khám, ca cấp cứu, ca quay lại với
+ * Hàng đợi riêng của bác sĩ: danh sách PHIẾU XẾP HÀNG DOCTOR đang chờ (chỉ ca đã nộp phí khám, ca cấp cứu, ca quay lại với
  * kết quả CLS). Mỗi phiếu có nút "Gọi" (chỉ báo khách, KHÔNG đổi trạng thái và thứ tự; giờ gọi lưu ở phiếu) và "Bắt đầu khám"
  * ("Bắt đầu giai đoạn 2" với phiếu ưu tiên của ca có kết quả). Khách vắng thì gọi phiếu khác; khách quay lại thì gọi lại.
  */

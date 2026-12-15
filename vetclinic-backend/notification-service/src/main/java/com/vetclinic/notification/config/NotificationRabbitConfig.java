@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Queue của notification-service: &lt;service&gt;.&lt;routing-key&gt;, bền vững, mỗi queue có DLQ; nghe 11 sự kiện (Kiến trúc §5.2, thêm queue.ticket_issued 17/11/2026 và user.status_changed ở v4.0). */
+/** Queue của notification-service: &lt;service&gt;.&lt;routing-key&gt;, bền vững, mỗi queue có DLQ; nghe 11 sự kiện (Kiến trúc §5.2). */
 @Configuration
 public class NotificationRabbitConfig {
 

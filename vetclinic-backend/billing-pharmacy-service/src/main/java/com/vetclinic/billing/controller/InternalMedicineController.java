@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Tra cứu thuốc cho service khác gọi qua OpenFeign (clinical-service kê đơn từ Phase 5.2: tên, đơn vị, giá hiện hành, tồn kho, cờ đang kinh doanh).
+ * Tra cứu thuốc cho service khác gọi qua OpenFeign (clinical-service kê đơn: tên, đơn vị, giá hiện hành, tồn kho, cờ đang kinh doanh).
  * Dưới /internal/**: không cần header người dùng, Gateway không định tuyến ra ngoài. Không có người dùng nên chỉ trả thuốc ĐANG kinh doanh.
  */
 @RestController

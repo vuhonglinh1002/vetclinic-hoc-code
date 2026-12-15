@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Một lần đo sinh hiệu (docs v4.0 mục 23). Mọi chỉ số đều tùy chọn nhưng phải có ít nhất một chỉ số (kiểm tra ở service);
+ * Một lần đo sinh hiệu. Mọi chỉ số đều tùy chọn nhưng phải có ít nhất một chỉ số (kiểm tra ở service);
  * muốn đi tiếp sang cận lâm sàng / chốt ca thì phải có ít nhất một lần đo đủ cả cân nặng và thân nhiệt (CLIN_1308).
  * Kiểu bao (Integer, BigDecimal) vì Jackson 3 từ chối thiếu trường kiểu nguyên thủy.
  */

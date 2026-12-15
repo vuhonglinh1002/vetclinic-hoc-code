@@ -6,7 +6,7 @@ export function normalizeUser(user) {
   return { ...user, id: String(user.id), roles, phone: user.phoneNumber || '', email: user.email || '', address: user.address || '', roomNumber: user.roomNumber || '' };
 }
 
-// Mật khẩu tạm cho tài khoản chủ nuôi do lễ tân tạo (UC-10: hệ thống cấp tài khoản). Có đủ chữ hoa, thường, số, ký hiệu.
+// Mật khẩu tạm cho tài khoản chủ nuôi do lễ tân tạo (UC-P05: hệ thống cấp tài khoản). Có đủ chữ hoa, thường, số, ký hiệu.
 export function temporaryPassword() {
   const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
   const bytes = new Uint32Array(8);

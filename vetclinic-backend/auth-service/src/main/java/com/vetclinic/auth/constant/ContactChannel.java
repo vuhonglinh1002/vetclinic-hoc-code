@@ -3,7 +3,7 @@ package com.vetclinic.auth.constant;
 import com.vetclinic.common.exception.AppException;
 import com.vetclinic.common.exception.ErrorCode;
 
-/** Kênh liên hệ ưu tiên của khách hàng (DANH_SACH_KIEU_ENUM_HE_THONG.md v4.0 #5; lưu pet_owner_profiles.preferred_contact dạng VARCHAR, không dùng ENUM của MySQL). */
+/** Kênh liên hệ ưu tiên của khách hàng (lưu pet_owner_profiles.preferred_contact dạng VARCHAR, không dùng ENUM của MySQL). */
 public enum ContactChannel {
     PHONE, EMAIL, APP;
 

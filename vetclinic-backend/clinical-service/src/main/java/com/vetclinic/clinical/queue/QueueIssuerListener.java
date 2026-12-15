@@ -28,7 +28,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Phát phiếu xếp hàng trên Redis từ các sự kiện của chính clinical-service (Quy chuẩn v4.0 mục 9.3, mục 4):
+ * Phát phiếu xếp hàng trên Redis từ các sự kiện của chính clinical-service:
  * <ul>
  *   <li>{@link ServiceInvoicePaidEvent}: phí khám -> phiếu DOCTOR; tiền XN / CĐHA -> phiếu phòng (dịch vụ cùng phòng của lần thu gộp một phiếu);</li>
  *   <li>{@link VisitCheckedInEvent} của ca cấp cứu -> phiếu DOCTOR priority 2 (khám trước, thu sau);</li>

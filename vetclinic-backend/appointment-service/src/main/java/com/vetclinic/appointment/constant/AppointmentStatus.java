@@ -13,7 +13,7 @@ public enum AppointmentStatus {
     CANCELLED,
     NO_SHOW;
 
-    /** Các trạng thái đang chiếm một suất sức chứa của khung giờ (NGHIEP_VU §5.3). */
+    /** Các trạng thái đang chiếm một suất sức chứa của khung giờ (BR-03). */
     public static final Set<AppointmentStatus> OCCUPYING = EnumSet.of(PENDING, CONFIRMED, CHECKED_IN);
 
     /** Các trạng thái mà chủ nuôi / lễ tân còn hủy hoặc đổi lịch được. */

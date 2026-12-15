@@ -25,7 +25,7 @@ const EMPTY = {
 const ACTION = { EXAM_FEE: 'Thu phí khám', PARACLINIC: 'Thu tiền XN / CĐHA', FINAL: 'Thu tiền', DEBT: 'Thu công nợ' };
 
 /**
- * Thu ngân (cập nhật 17/11/2026, BR-35): thu tiền tách khỏi khám. Khám, XN, CĐHA thu TRƯỚC (thu xong hệ thống phát phiếu xếp hàng);
+ * Thu ngân (BR-16): thu tiền tách khỏi khám. Khám, XN, CĐHA thu TRƯỚC (thu xong hệ thống phát phiếu xếp hàng);
  * dịch vụ làm tại phòng thu khi bác sĩ đã chốt ca. Ba mục ứng với ba lần khách ra quầy, cộng công nợ của khách bỏ về.
  */
 export default function InvoicesPage() {

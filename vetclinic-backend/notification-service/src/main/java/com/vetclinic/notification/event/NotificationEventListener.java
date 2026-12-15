@@ -69,7 +69,7 @@ public class NotificationEventListener {
                 "status", event.status());
 
         processed.runOnce("push:" + event.eventId(), () -> {
-            if (pending) {   // UC-17: lịch đặt online chờ Lễ tân duyệt
+            if (pending) {   // UC-03: lịch đặt online chờ Lễ tân duyệt
                 dispatcher.sendToRole(RoleCode.RECEPTIONIST, createMessage(NotificationType.APPOINTMENT_BOOKED, Severity.INFO,
                         "Lịch hẹn mới chờ duyệt", "Lịch " + event.appointmentCode() + " lúc " + when + " đang chờ xác nhận", data));
             }
@@ -98,7 +98,7 @@ public class NotificationEventListener {
     // ================================================================== appointment.status_changed
 
     /**
-     * UC-17 / FR-16: báo chủ nuôi khi phòng khám duyệt, từ chối (kèm lý do) hoặc dời giờ. Vắng mặt (NO_SHOW) đã có sự kiện riêng
+     * UC-03, UC-P03 / FR-67, FR-68: báo chủ nuôi khi phòng khám duyệt, từ chối (kèm lý do) hoặc dời giờ. Vắng mặt (NO_SHOW) đã có sự kiện riêng
      * appointment.no_show nên bỏ qua ở đây (appointment-service cũng không còn phát status_changed cho NO_SHOW).
      */
     @RabbitListener(queues = NotificationRabbitConfig.APPOINTMENT_STATUS_QUEUE)
@@ -209,7 +209,7 @@ public class NotificationEventListener {
     // ================================================================== visit.patient_called
 
     /**
-     * BR-34 / Q3: gọi / gọi lại (kèm số phòng và mã ca làm số thứ tự) ở phòng bác sĩ / Lab / CĐHA. Gọi số không đổi trạng thái ca.
+     * FR-31, FR-39 / Q3: gọi / gọi lại (kèm số phòng và mã ca làm số thứ tự) ở phòng bác sĩ / Lab / CĐHA. Gọi số không đổi trạng thái ca.
      * Chủ nuôi nhận thông báo; nhân viên liên quan được làm mới hàng đợi.
      */
     @RabbitListener(queues = NotificationRabbitConfig.PATIENT_CALLED_QUEUE)

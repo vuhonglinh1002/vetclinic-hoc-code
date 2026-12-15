@@ -22,7 +22,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Thông tin cá nhân chung của mọi người dùng (docs v4.0 mục 4), quan hệ 1-1 với {@link User}, dùng chung khóa chính. */
+/** Thông tin cá nhân chung của mọi người dùng, quan hệ 1-1 với {@link User}, dùng chung khóa chính. */
 @Entity
 @Table(name = "user_profiles")
 @Getter

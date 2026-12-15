@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
 /**
- * Job dựng lại mô hình đọc báo cáo từ {@code outbox_events} của các service nguồn (Task 4.5.4), chạy tay bởi ADMIN. Outbox chỉ giữ 7 ngày nên
+ * Job dựng lại mô hình đọc báo cáo từ {@code outbox_events} của các service nguồn, chạy tay bởi ADMIN. Outbox chỉ giữ 7 ngày nên
  * job dựng lại {@code days} NGÀY NGHIỆP VỤ gần nhất (đủ ngày, kể cả hôm nay; tối đa {@code rebuild-max-days} = 6 để ngày đầu của cửa sổ chắc
  * chắn còn đủ sự kiện); dữ liệu của các ngày cũ hơn được GIỮ NGUYÊN.
  * <p>

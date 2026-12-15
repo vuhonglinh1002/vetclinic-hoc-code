@@ -11,7 +11,7 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.WARN)
 public interface AppointmentMapper {
 
-    // petName / ownerName / ownerPhone đọc từ 3 cột snapshot của appointments (v4.0). Các trường còn lại không phải cột nên được gắn sau:
+    // petName / ownerName / ownerPhone đọc từ 3 cột snapshot của appointments. Các trường còn lại không phải cột nên được gắn sau:
     //  - endTime: AppointmentServiceImpl (start + độ dài khung)
     //  - cancelReason, confirmedBy/At, cancelledBy/At, updatedAt: AppointmentEnricher (appointment_status_histories)
     @Mapping(target = "petName", source = "petNameSnapshot")

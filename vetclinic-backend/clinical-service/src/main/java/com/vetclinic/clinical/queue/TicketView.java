@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Phiếu xếp hàng đọc từ Hash {@code ticket:{id}} trên Redis (SM-07): phiếu đang chờ hoặc đang phục vụ, không còn là entity JPA từ bước 6.2.
+ * Phiếu xếp hàng đọc từ Hash {@code ticket:{id}} trên Redis (SM-07): phiếu đang chờ hoặc đang phục vụ.
  * Hash chỉ chứa chuỗi; các trường thời gian là epoch millis, {@code vsdIds} là danh sách id dòng chỉ định phân tách bằng dấu phẩy.
  */
 public record TicketView(

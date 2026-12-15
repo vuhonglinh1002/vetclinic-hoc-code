@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Endpoint cho các service khác gọi qua OpenFeign (Kiến trúc v4.0 §5.1). Nằm dưới /internal/**: không cần header người dùng và Gateway
+ * Endpoint cho các service khác gọi qua OpenFeign. Nằm dưới /internal/**: không cần header người dùng và Gateway
  * không định tuyến ra ngoài, nên chỉ truy cập được trong mạng Docker.
  */
 @RestController

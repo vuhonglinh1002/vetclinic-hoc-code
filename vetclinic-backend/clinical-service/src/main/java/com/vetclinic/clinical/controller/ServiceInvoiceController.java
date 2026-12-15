@@ -53,7 +53,7 @@ public class ServiceInvoiceController {
     }
 
     /**
-     * Màn hình Thu ngân (BR-35): EXAM_FEE = ca vừa tiếp đón chờ nộp phí khám (chưa có phiếu); PARACLINIC = ca chờ nộp tiền
+     * Màn hình Thu ngân (UC-10, BR-16): EXAM_FEE = ca vừa tiếp đón chờ nộp phí khám (chưa có phiếu); PARACLINIC = ca chờ nộp tiền
      * Xét nghiệm / CĐHA; FINAL = ca đã chốt chờ thu các dịch vụ còn lại (WAITING_PAYMENT).
      */
     @GetMapping("/cashier/pending")

@@ -33,7 +33,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
- * Dựng lại phiếu xếp hàng trên Redis từ MySQL (Quy chuẩn v4.0 mục 9.3, mục 6). MySQL là nguồn sự thật; Redis chỉ giữ thứ tự phục vụ nên có thể mất
+ * Dựng lại phiếu xếp hàng trên Redis từ MySQL. MySQL là nguồn sự thật; Redis chỉ giữ thứ tự phục vụ nên có thể mất
  * (Redis bị xóa, mất dữ liệu quá hạn AOF) hoặc thiếu phiếu (sự kiện vào DLQ vì Redis sập quá thời gian RabbitMQ thử lại, EX-18). Việc dựng lại phát đúng các
  * phiếu còn thiếu, theo thứ tự thời gian (số phiếu tăng dần theo giờ thu tiền):
  * <ul>

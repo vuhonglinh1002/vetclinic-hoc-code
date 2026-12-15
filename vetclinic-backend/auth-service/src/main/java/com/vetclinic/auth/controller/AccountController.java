@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Hồ sơ cá nhân, vai trò và trạng thái của một tài khoản (Task 2.4). Chuyển trạng thái dùng {@code POST /{id}/<action>};
+ * Hồ sơ cá nhân, vai trò và trạng thái của một tài khoản. Chuyển trạng thái dùng {@code POST /{id}/<action>};
  * không xóa cứng: {@code deactivate} là xóa mềm (INACTIVE).
  */
 @RestController
@@ -37,7 +37,7 @@ public class AccountController {
         return ResponseEntity.ok(ApiResponse.success("Cập nhật hồ sơ thành công", userService.updateProfile(id, request)));
     }
 
-    /** Thay toàn bộ tập vai trò nhân sự (FR-01); thu hồi phiên đăng nhập của tài khoản đó. */
+    /** Thay toàn bộ tập vai trò nhân sự (UC-P07, FR-04); thu hồi phiên đăng nhập của tài khoản đó. */
     @PutMapping("/{id}/roles")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<UserResponse>> setRoles(@PathVariable UUID id,

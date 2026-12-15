@@ -23,7 +23,7 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 /**
- * Lịch hẹn khám: đúng 14 cột của docs v4.0 (UUIDv7). {@code ownerId} và 3 cột {@code *_snapshot} (tên thú cưng, tên + SĐT chủ nuôi) giúp liệt
+ * Lịch hẹn khám: khóa UUIDv7. {@code ownerId} và 3 cột {@code *_snapshot} (tên thú cưng, tên + SĐT chủ nuôi) giúp liệt
  * kê lịch theo chủ nuôi / theo ngày không phải gọi sang clinical hay auth (tránh N+1 chéo service); chụp lúc đặt lịch và cập nhật bất đồng
  * bộ khi nhận {@code UserProfileUpdatedEvent} / {@code PetUpdatedEvent}. Người duyệt, người hủy, lý do hủy lấy từ appointment_status_histories.
  */

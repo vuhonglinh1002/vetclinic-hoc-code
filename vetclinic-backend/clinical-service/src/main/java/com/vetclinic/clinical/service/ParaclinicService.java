@@ -16,7 +16,7 @@ import java.util.List;
 public interface ParaclinicService {
 
     /**
-     * Hàng đợi của một phòng (17/11/2026): các PHIẾU XẾP HÀNG của phòng đang chờ / đang làm, thứ tự priority DESC, issued_at, id;
+     * Hàng đợi của một phòng: các PHIẾU XẾP HÀNG của phòng đang chờ / đang làm, thứ tự priority DESC, issued_at, id;
      * mỗi phiếu bung ra các dịch vụ của nó. Dịch vụ chưa nộp tiền không có phiếu nên không xuất hiện. Gọi số và "Bắt đầu" thao tác
      * trên phiếu ({@link QueueTicketService}).
      */
@@ -32,13 +32,13 @@ public interface ParaclinicService {
     List<LabTestItemResponse> getLabForm(UUID detailId);
 
     /**
-     * FR-30: Bác sĩ bấm "Đã thực hiện" cho dịch vụ tại phòng (PENDING -> COMPLETED; ghi lịch sử START_PROCESSING rồi COMPLETED).
+     * UC-06 / FR-35: Bác sĩ bấm "Đã thực hiện" cho dịch vụ tại phòng (PENDING -> COMPLETED; ghi lịch sử START_PROCESSING rồi COMPLETED).
      * Chỉ Bác sĩ được gán, khi ca đang khám (IN_PROGRESS) và chưa khóa.
      */
     ServiceDetailResponse completeInRoomService(UUID detailId);
 
     /**
-     * EX-08 (17/11/2026): hủy một dịch vụ. Hóa đơn chưa thu -> CANCELLED; đã thu và {@code reasonType = CLINIC} (phòng khám không
+     * EX-08: hủy một dịch vụ. Hóa đơn chưa thu -> CANCELLED; đã thu và {@code reasonType = CLINIC} (phòng khám không
      * thực hiện được XN / CĐHA) -> REFUNDED; đã thu và CUSTOMER (khách tự hủy) -> giữ PAID. {@code reasonType} null: Bác sĩ = CLINIC,
      * kỹ thuật viên = CUSTOMER.
      */
@@ -48,12 +48,12 @@ public interface ParaclinicService {
     List<LabResultResponse> getLabResults(UUID detailId);
 
     /**
-     * UC-25: nhập chỉ số xét nghiệm, tự đối chiếu khoảng tham chiếu theo loài và snapshot lại (BR-23, BR-24). Dịch vụ đã cấu hình
+     * UC-07 / FR-41, FR-42: nhập chỉ số xét nghiệm, tự đối chiếu khoảng tham chiếu theo loài và snapshot lại (BR-12, BR-13). Dịch vụ đã cấu hình
      * gói chỉ số ({@code service_lab_test_items}) thì PHẢI nhập đủ mọi chỉ số của gói (thiếu -> SYS_1001).
      */
     ServiceDetailResponse submitLabResults(UUID detailId, LabResultRequest request);
 
-    /** UC-26: mô tả, kết luận hình thái học và tải ảnh. Cần ít nhất một ảnh hợp lệ. */
+    /** UC-08 / FR-43: mô tả, kết luận hình thái học và tải ảnh. Cần ít nhất một ảnh hợp lệ. */
     ServiceDetailResponse submitImagingResult(UUID detailId, String description, String conclusion,
                                               List<MultipartFile> files);
 

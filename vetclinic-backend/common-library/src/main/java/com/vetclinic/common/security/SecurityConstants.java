@@ -5,7 +5,7 @@ public final class SecurityConstants {
     private SecurityConstants() {
     }
 
-    // Header nội bộ do API Gateway gắn sau khi xác thực JWT (v4.0: id người dùng là UUID, vai trò là DANH SÁCH phân tách dấu phẩy)
+    // Header nội bộ do API Gateway gắn sau khi xác thực JWT (id người dùng là UUID, vai trò là DANH SÁCH phân tách dấu phẩy)
     public static final String HEADER_USER_ID = "X-User-Id";
     public static final String HEADER_USER_ROLES = "X-User-Roles";
     public static final String ROLES_SEPARATOR = ",";

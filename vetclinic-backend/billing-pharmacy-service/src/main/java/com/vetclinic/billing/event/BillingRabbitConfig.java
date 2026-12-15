@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Queue của billing-pharmacy-service (mẫu &lt;service&gt;.&lt;routing-key&gt;, bền vững, có DLQ). billing NHẬN {@code prescription.created} của clinical
- * để tạo hóa đơn thuốc nháp (bước 5.2).
+ * để tạo hóa đơn thuốc nháp.
  */
 @Configuration
 public class BillingRabbitConfig {

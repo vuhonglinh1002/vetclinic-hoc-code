@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Hóa đơn thuốc (UC-36, SM-06). Không có API lập hóa đơn: NHÁP tự tạo từ {@code PrescriptionCreatedEvent} khi Bác sĩ chốt ca; khách mua thì Thu ngân
+ * Hóa đơn thuốc (UC-11, SM-06). Không có API lập hóa đơn: NHÁP tự tạo từ {@code PrescriptionCreatedEvent} khi Bác sĩ chốt ca; khách mua thì Thu ngân
  * sửa số lượng rồi thu, mua ngoài thì hủy. Không bao giờ đổi trạng thái đợt khám.
  */
 public interface MedicineInvoiceService {

@@ -259,7 +259,7 @@ async function main() {
   check('6 quầy thu phí khám cùng lúc: đều thành công, 6 số phiếu khác nhau (Redis INCR, không tranh số)', fees.every((r) => r.status === 200) && new Set(numbers).size === 6 && numbers.every(Boolean), numbers.join(',') + ' ' + fees.map(brief).join(' | '));
   for (const id of raceVisits) await call('POST', `${CLIN}/pet-visits/${id}/cancel`, { token: T.rec, body: { reason: 'e2e dọn' } });
 
-  step('D. Gọi theo từng phiếu (BR-34): phiếu vắng giữ nguyên vị trí, phiếu thứ 3, 4 vẫn gọi được');
+  step('D. Gọi theo từng phiếu (FR-32, FR-39): phiếu vắng giữ nguyên vị trí, phiếu thứ 3, 4 vẫn gọi được');
   const pets = []; for (let i = 1; i <= 4; i += 1) pets.push(await newPet(`E2E-q${i}`));
   const queue = []; for (const pet of pets) { queue.push(await admit(pet, DOC3)); await sleep(5); }
   const order = async () => (await myQueue(T.doc3)).map((v) => v.id);

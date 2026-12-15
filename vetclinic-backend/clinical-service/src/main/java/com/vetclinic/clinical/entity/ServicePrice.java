@@ -22,7 +22,7 @@ import java.util.UUID;
 
 /**
  * Một dòng của lịch sử giá dịch vụ. Hiệu lực tại thời điểm t: {@code effectiveFrom <= t AND (effectiveTo IS NULL OR effectiveTo > t)}.
- * Số tiền của một dòng KHÔNG bao giờ bị sửa hay xóa; đổi giá = đóng dòng đang mở ({@code effectiveTo}) + thêm dòng mới (BR-38).
+ * Số tiền của một dòng KHÔNG bao giờ bị sửa hay xóa; đổi giá = đóng dòng đang mở ({@code effectiveTo}) + thêm dòng mới (UC-14, BR-28).
  */
 @Entity
 @Table(name = "service_prices")

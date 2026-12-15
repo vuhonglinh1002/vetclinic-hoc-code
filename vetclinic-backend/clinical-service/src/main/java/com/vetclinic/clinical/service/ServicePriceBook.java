@@ -16,7 +16,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 /**
- * Bảng giá dịch vụ có lịch sử (Quy chuẩn 7.4, BR-38, EX-20). Dòng giá KHÔNG bao giờ bị sửa số tiền hay xóa: đổi giá = đóng dòng đang mở
+ * Bảng giá dịch vụ có lịch sử (Quy chuẩn 7.4, BR-27, BR-28, EX-20). Dòng giá KHÔNG bao giờ bị sửa số tiền hay xóa: đổi giá = đóng dòng đang mở
  * + thêm dòng mới trong một giao dịch. Hóa đơn chụp {@code unitPrice}, {@code vatRate} từ dòng đang hiệu lực lúc chỉ định.
  * <p>Cột {@code effective_from/to} là DATETIME (độ chính xác 1 giây, MySQL LÀM TRÒN phần thập phân): mọi mốc hiệu lực được cắt về giây
  * (làm tròn xuống) trước khi lưu và so sánh, để giá vừa đặt không bị lưu lệch vào tương lai.

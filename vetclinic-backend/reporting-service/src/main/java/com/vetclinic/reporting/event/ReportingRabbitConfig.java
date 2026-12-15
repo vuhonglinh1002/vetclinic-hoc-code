@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Queue của reporting-service: mỗi listener một queue &lt;service&gt;.&lt;routing-key&gt;, bền vững, có DLQ (Kiến trúc v4.0 §5.2: reporting NHẬN 8 sự kiện).
+ * Queue của reporting-service: mỗi listener một queue &lt;service&gt;.&lt;routing-key&gt;, bền vững, có DLQ (reporting NHẬN 8 sự kiện).
  */
 @Configuration
 public class ReportingRabbitConfig {

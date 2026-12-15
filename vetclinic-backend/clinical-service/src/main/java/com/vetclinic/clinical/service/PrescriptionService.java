@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
-/** Đơn thuốc điện tử (UC-31, UC-39) thuộc ngữ cảnh lâm sàng: nằm cùng CSDL với đợt khám, kê / sửa cùng quy tắc khóa hồ sơ. */
+/** Đơn thuốc điện tử (UC-09, UC-12) thuộc ngữ cảnh lâm sàng: nằm cùng CSDL với đợt khám, kê / sửa cùng quy tắc khóa hồ sơ. */
 public interface PrescriptionService {
 
     /**
@@ -20,7 +20,7 @@ public interface PrescriptionService {
     /** Đơn của đợt khám (PHARM_1404 nếu chưa kê). Chủ nuôi chỉ xem được đơn của thú cưng mình. */
     PrescriptionResponse getByVisit(UUID visitId);
 
-    /** In đơn cho khách mua ngoài (BR-32): chỉ đọc, không tạo hóa đơn, không đổi gì trong hệ thống. */
+    /** In đơn cho khách mua ngoài (UC-11, FR-60): chỉ đọc, không tạo hóa đơn, không đổi gì trong hệ thống. */
     PrescriptionResponse getForPrinting(UUID visitId);
 
     /** Bệnh án trọn đời: đơn thuốc của nhiều đợt khám, khóa theo id đợt khám. */

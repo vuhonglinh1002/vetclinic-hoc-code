@@ -122,7 +122,7 @@ function EditDialog({ user, onClose, onSaved }) {
     setErrors(found);
     if (Object.keys(found).length) throw new Error('Vui lòng kiểm tra lại các trường được đánh dấu.');
     try {
-      // Hồ sơ cá nhân và hồ sơ nhân sự là hai tài nguyên riêng (docs v4.0 Task 2.4)
+      // Hồ sơ cá nhân và hồ sơ nhân sự là hai tài nguyên riêng
       await usersApi.updateProfile(user.id, { fullName: form.fullName.trim(), phoneNumber: form.phoneNumber.trim(), email: blankToNull(form.email), address: blankToNull(form.address) });
       const saved = await staffApi.update(user.id, { roomNumber: needsRoom ? form.roomNumber.trim() : '', positionTitle: form.positionTitle.trim(), department: blankToNull(form.department) });
       onSaved(saved);

@@ -9,7 +9,7 @@ const chip = (available) => ({
   border: '1px solid currentColor', opacity: available ? 1 : 0.45, fontWeight: 600,
 });
 
-/** Khung giờ còn trống, công khai (không cần đăng nhập): GET /appointments/slots đi qua Gateway không cần token (FR-13). */
+/** Khung giờ còn trống, công khai (không cần đăng nhập): GET /appointments/slots đi qua Gateway không cần token (FR-16). */
 export default function AvailabilitySection() {
   const [date, setDate] = useState(todayIso());
   const state = useAsync(() => appointmentsApi.slots(date), [date]);

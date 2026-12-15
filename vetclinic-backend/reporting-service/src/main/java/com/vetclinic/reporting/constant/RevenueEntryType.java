@@ -1,6 +1,6 @@
 package com.vetclinic.reporting.constant;
 
-/** Loại dòng doanh thu ({@code revenue_facts.entry_type}; DANH_SACH_KIEU_ENUM_HE_THONG.md v4.0 #18; lưu VARCHAR). */
+/** Loại dòng doanh thu ({@code revenue_facts.entry_type}; lưu VARCHAR). */
 public enum RevenueEntryType {
     /** Dòng tiền đã thu (số dương). */
     SALE,

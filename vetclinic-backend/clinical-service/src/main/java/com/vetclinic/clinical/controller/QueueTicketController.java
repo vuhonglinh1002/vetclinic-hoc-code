@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Phiếu xếp hàng (SM-07, BR-34): gọi / gọi số tiếp theo / bắt đầu phiếu phòng Xét nghiệm, CĐHA. "Gọi" chỉ cập nhật last_called_at
+ * Phiếu xếp hàng (SM-07, FR-32, FR-39): gọi / gọi số tiếp theo / bắt đầu phiếu phòng Xét nghiệm, CĐHA. "Gọi" chỉ cập nhật last_called_at
  * và phát PatientCalledEvent, không đổi trạng thái hay thứ tự. Phiếu phòng Bác sĩ bắt đầu bằng start-exam / start-phase2.
  */
 @RestController

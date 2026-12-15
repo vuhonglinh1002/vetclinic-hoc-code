@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Phiếu xếp hàng nằm trên Redis (bước 6.2): "Gọi" chạy {@code call_ticket.lua} (không giao dịch MySQL, không xung đột phiên bản); "Bắt đầu" phiếu phòng
+ * Phiếu xếp hàng nằm trên Redis: "Gọi" chạy {@code call_ticket.lua} (không giao dịch MySQL, không xung đột phiên bản); "Bắt đầu" phiếu phòng
  * đổi dịch vụ sang đang thực hiện trong MỘT giao dịch MySQL rồi chạy {@code start_ticket.lua} sau commit. Không @Transactional ở mức class: tra số phòng
  * qua OpenFeign NGOÀI transaction, việc ghi chạy trong TransactionTemplate (READ_COMMITTED, cùng thứ tự khóa với các thao tác cận lâm sàng:
  * chỉ định -> đợt khám).
@@ -111,7 +111,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
             throw new AppException(ErrorCode.TICKET_NOT_WAITING);   // CLIN_1313
         }
         if (ticket.queueType() == QueueType.DOCTOR && isDoctorBusy(userId)) {
-            throw new AppException(ErrorCode.DOCTOR_NOT_AVAILABLE);   // BR-12: đang khám dở thì chưa gọi thêm
+            throw new AppException(ErrorCode.DOCTOR_NOT_AVAILABLE);   // BR-09: đang khám dở thì chưa gọi thêm
         }
         CallResult result = redis.call(ticket.id());   // call_ticket.lua: chỉ tăng calledCount + ghi lastCalledAt, thứ tự và trạng thái không đổi
         if (result.outcome() == QueueOutcome.NOT_FOUND) {
@@ -125,7 +125,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
         Instant now = clock.instant();
         eventPublisher.publishEvent(new PatientCalledEvent(UUID.randomUUID(), now, userId, ACTION_CALLED,
                 resolveStation(ticket.queueType()), visit.getId(), visit.getVisitCode(), visit.getPet().getId(),
-                visit.getDoctorId(), ticket.id(), ticket.ticketNo(), room));   // gửi thẳng (D9): chỉ để làm mới màn hình / báo khách
+                visit.getDoctorId(), ticket.id(), ticket.ticketNo(), room));   // gửi thẳng: chỉ để làm mới màn hình / báo khách
         return toResponse(ticket, now, visit, room);
     }
 

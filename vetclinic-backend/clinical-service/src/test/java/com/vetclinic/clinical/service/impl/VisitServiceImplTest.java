@@ -144,7 +144,7 @@ class VisitServiceImplTest {
     @Mock
     private OutboxWriter outboxWriter;
     @Mock
-    private QueueCoordinator ticketIssuer;   // phiếu xếp hàng: Redis qua QueueCoordinator (bước 6.2)
+    private QueueCoordinator ticketIssuer;   // phiếu xếp hàng: Redis qua QueueCoordinator
 
     private VisitServiceImpl service;
     /** Đợt khám đã có lần đo đủ cân nặng + thân nhiệt (dùng cho vitalSignRepository.existsCompleteMeasurement). */
@@ -158,7 +158,7 @@ class VisitServiceImplTest {
                 mock(ImagingResultRepository.class), mock(ImagingAttachmentRepository.class), invoiceRepository,
                 new VisitTimeline(historyRepository),
                 ticketIssuer, vitalSignRepository, medicalRecordRepository);
-        // Mỗi dòng chỉ định được lập hóa đơn riêng ngay khi tạo (BR-19): giả lập INSERT hóa đơn có id
+        // Mỗi dòng chỉ định được lập hóa đơn riêng ngay khi tạo (BR-17): giả lập INSERT hóa đơn có id
         lenient().when(invoiceRepository.saveAndFlush(any(ServiceInvoice.class))).thenAnswer(inv -> {
             ServiceInvoice saved = inv.getArgument(0);
             saved.setId(com.vetclinic.common.util.UuidV7.generate());
@@ -167,7 +167,7 @@ class VisitServiceImplTest {
         lenient().when(vitalSignRepository.existsCompleteMeasurement(any())).thenAnswer(inv -> completeMeasurements.contains(inv.<UUID>getArgument(0)));
         PlatformTransactionManager tm = mock(PlatformTransactionManager.class);
         lenient().when(tm.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
-        // T01 (17/11/2026): tiếp đón lập luôn dịch vụ khám + hóa đơn phí khám
+        // T01: tiếp đón lập luôn dịch vụ khám + hóa đơn phí khám
         lenient().when(serviceRepository.findByCode("EXAM_GEN")).thenReturn(Optional.of(EXAM_SVC));
         lenient().when(detailRepository.saveAndFlush(any(VisitServiceDetail.class))).thenAnswer(inv -> {
             VisitServiceDetail saved = inv.getArgument(0);
@@ -189,7 +189,7 @@ class VisitServiceImplTest {
         SecurityContextHolder.clearContext();
     }
 
-    // ================================================================== tiếp nhận (UC-19)
+    // ================================================================== tiếp nhận (UC-04)
 
     @Test
     void checkIn_walkIn_createsWaitingVisitWithEmergencyFlagAndPublishesEvent() {
@@ -271,7 +271,7 @@ class VisitServiceImplTest {
         verify(invoiceRepository).saveAndFlush(invoice.capture());
         assertThat(invoice.getValue().getUnitPrice()).isEqualByComparingTo("100000.00");
         assertThat(invoice.getValue().getPaymentStatus()).isEqualTo(PaymentStatus.PENDING);
-        // BR-35: chưa nộp phí khám thì chưa có phiếu, chưa vào hàng đợi Bác sĩ
+        // BR-16: chưa nộp phí khám thì chưa có phiếu, chưa vào hàng đợi Bác sĩ
         verifyNoTicketIssued();   // phiếu không do giao dịch tiếp đón phát: QueueIssuerListener phát khi thu phí / khi nhận VisitCheckedInEvent
         assertThat(lastHistory().getNotes()).contains("lịch hẹn #" + apid(7));
         assertThat(visit.getStatus()).isEqualTo(VisitStatus.WAITING);
@@ -355,7 +355,7 @@ class VisitServiceImplTest {
         assertError(ErrorCode.INVALID_INPUT_DATA, () -> service.checkIn(new CheckInRequest(null, null, null, false, null)));
     }
 
-    // ================================================================== phân công Bác sĩ (UC-21, EX-05)
+    // ================================================================== phân công Bác sĩ (UC-05, EX-05)
 
     @Test
     void assignDoctor_toAvailableDoctor_setsDoctorButKeepsWaiting() {
@@ -379,7 +379,7 @@ class VisitServiceImplTest {
 
     @Test
     void assignDoctor_ignoresWhetherTheDoctorIsBusy_FR24() {
-        // v3.0: Lễ tân xếp ca vào hàng đợi của Bác sĩ BẤT KỲ, bất cứ lúc nào, không cần Bác sĩ rảnh (Bác sĩ đang khám ca khác vẫn nhận)
+        // Lễ tân xếp ca vào hàng đợi của Bác sĩ BẤT KỲ, bất cứ lúc nào, không cần Bác sĩ rảnh (Bác sĩ đang khám ca khác vẫn nhận)
         loginAs(RECEPTIONIST, RoleCode.RECEPTIONIST);
         stubDoctor(DOCTOR, RoleCode.VETERINARIAN, "ACTIVE", "P01");
         PetVisit visit = visit(100L, VisitStatus.WAITING, null);
@@ -421,7 +421,7 @@ class VisitServiceImplTest {
         when(visitRepository.findByIdForUpdate(lid(100L))).thenReturn(Optional.of(visit(100L, VisitStatus.IN_PROGRESS, DOCTOR)));
         when(visitRepository.findByIdForUpdate(lid(101L))).thenReturn(Optional.of(visit(101L, VisitStatus.WAITING, null)));
 
-        assertError(ErrorCode.INVALID_STATUS_TRANSITION, () -> service.unassignDoctor(lid(100L)));   // bác sĩ đã bắt đầu khám: FR-25
+        assertError(ErrorCode.INVALID_STATUS_TRANSITION, () -> service.unassignDoctor(lid(100L)));   // bác sĩ đã bắt đầu khám: UC-05, ngoại lệ 4.1
         assertError(ErrorCode.INVALID_INPUT_DATA, () -> service.unassignDoctor(lid(101L)));
     }
 
@@ -472,7 +472,7 @@ class VisitServiceImplTest {
         assertError(ErrorCode.INVALID_INPUT_DATA, () -> service.assignDoctor(lid(101L), new AssignDoctorRequest(DOCTOR)));
     }
 
-    // ================================================================== khám giai đoạn 1 (UC-22, UC-23)
+    // ================================================================== khám giai đoạn 1 (UC-06)
 
     @Test
     void startExam_byAssignedDoctor_takesTheTicket_createsTheMedicalRecord_recordsVitalSigns_andStartsTheExamFee() {
@@ -720,7 +720,7 @@ class VisitServiceImplTest {
         verify(detailRepository, never()).saveAndFlush(any());
     }
 
-    // ================================================================== dịch vụ tại phòng (FR-30)
+    // ================================================================== dịch vụ tại phòng (UC-06, FR-35)
 
     @Test
     void orderInRoomServices_createsPendingLinesWithInvoices_andKeepsTheVisitInProgress() {
@@ -765,7 +765,7 @@ class VisitServiceImplTest {
         when(visitRepository.findByIdForUpdate(lid(100L))).thenReturn(Optional.of(visit(100L, VisitStatus.WAITING_PAYMENT, DOCTOR)));
 
         assertError(ErrorCode.INVALID_STATUS_TRANSITION,
-                () -> service.orderInRoomServices(lid(100L), new OrderServicesRequest(List.of(new ServiceOrderItem(com.vetclinic.clinical.testsupport.TestData.sid(4), 1, null)))));   // BR-27: hồ sơ đã khóa
+                () -> service.orderInRoomServices(lid(100L), new OrderServicesRequest(List.of(new ServiceOrderItem(com.vetclinic.clinical.testsupport.TestData.sid(4), 1, null)))));   // BR-15: hồ sơ đã khóa
     }
 
     // ================================================================== bắt đầu Giai đoạn 2 (T07)
@@ -798,7 +798,7 @@ class VisitServiceImplTest {
         assertError(ErrorCode.DOCTOR_NOT_AVAILABLE, () -> service.startPhase2(lid(102L)));
     }
 
-    // ================================================================== chốt ca (T05 / T09, UC-33)
+    // ================================================================== chốt ca (T05 / T09, UC-09)
 
     @Test
     void closeVisit_withoutAnyDiagnosis_isRefused_CLIN_1307_andNothingChanges() {
@@ -825,7 +825,7 @@ class VisitServiceImplTest {
         service.closeVisit(lid(100L), new CloseVisitRequest(null, "Thuốc bôi 7 ngày", null, null));
 
         assertThat(visit.getStatus()).isEqualTo(VisitStatus.WAITING_PAYMENT);
-        assertThat(record.getFinalDiagnosis()).isEqualTo("Viêm da dị ứng");   // ca không làm CLS: chẩn đoán sơ bộ thành chẩn đoán chốt (FR-54)
+        assertThat(record.getFinalDiagnosis()).isEqualTo("Viêm da dị ứng");   // ca không làm CLS: chẩn đoán sơ bộ thành chẩn đoán chốt (FR-34)
         assertThat(record.getTreatmentPlan()).isEqualTo("Thuốc bôi 7 ngày");
     }
 
@@ -864,7 +864,7 @@ class VisitServiceImplTest {
         assertThat(response.medicalRecord().finalDiagnosis()).isEqualTo("Viêm dạ dày ruột");   // hồ sơ khám trả kèm, đã khóa
         assertThat(response.medicalRecord().locked()).isTrue();
         assertThat(exam.getStatus()).isEqualTo(ServiceDetailStatus.COMPLETED);   // hóa đơn của dịch vụ khám giữ PENDING cho thu ngân
-        verify(outboxWriter, never()).write(any(), any(), any(DomainEvent.class));   // v3.0: không còn event "đóng ca" sang billing
+        verify(outboxWriter, never()).write(any(), any(), any(DomainEvent.class));   // không còn event "đóng ca" sang billing
     }
 
     @Test

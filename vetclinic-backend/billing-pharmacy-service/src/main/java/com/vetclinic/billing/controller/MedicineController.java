@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Danh mục thuốc (v4.0): thông tin + quy cách + thành phần; giá bán ở lịch sử giá ({@code /{id}/prices}); tồn kho ở {@code medicine_stocks}
+ * Danh mục thuốc: thông tin + quy cách + thành phần; giá bán ở lịch sử giá ({@code /{id}/prices}); tồn kho ở {@code medicine_stocks}
  * ({@code /{id}/import}, {@code /{id}/adjust}). Thuốc đã phát sinh giao dịch không xóa cứng: ngừng kinh doanh bằng active = false.
  */
 @RestController
@@ -73,7 +73,7 @@ public class MedicineController {
         return ResponseEntity.ok(ApiResponse.success("Đã cập nhật thuốc", medicineService.update(id, request)));
     }
 
-    /** Lịch sử giá bán, mới nhất trước (BR-38). */
+    /** Lịch sử giá bán, mới nhất trước (UC-P10, BR-28). */
     @GetMapping("/medicines/{id}/prices")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<MedicinePriceResponse>>> listPrices(@PathVariable UUID id) {
@@ -87,14 +87,14 @@ public class MedicineController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Đã đặt giá mới", medicineService.changePrice(id, request)));
     }
 
-    /** UC-37 / FR-66: nhập kho (Admin). */
+    /** UC-P11 / FR-61: nhập kho (Admin). */
     @PostMapping("/medicines/{id}/import")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<MedicineResponse>> importStock(@PathVariable UUID id, @Valid @RequestBody InventoryImportRequest request) {
         return ResponseEntity.ok(ApiResponse.success("Đã nhập kho", medicineService.importStock(id, request)));
     }
 
-    /** UC-37 / FR-66: cân chỉnh kho sau kiểm kê (Admin). */
+    /** UC-P11 / FR-61: cân chỉnh kho sau kiểm kê (Admin). */
     @PostMapping("/medicines/{id}/adjust")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<MedicineResponse>> adjustStock(@PathVariable UUID id, @Valid @RequestBody InventoryAdjustRequest request) {

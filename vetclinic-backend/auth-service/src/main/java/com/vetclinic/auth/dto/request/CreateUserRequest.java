@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * ADMIN tạo được mọi vai trò; RECEPTIONIST chỉ tạo được PET_OWNER (UC-18).
+ * ADMIN tạo được mọi vai trò; RECEPTIONIST chỉ tạo được PET_OWNER (UC-P05, FR-13).
  * username bỏ trống thì dùng số điện thoại làm tên đăng nhập.
  */
 public record CreateUserRequest(

@@ -3,7 +3,7 @@ package com.vetclinic.auth.constant;
 import com.vetclinic.common.exception.AppException;
 import com.vetclinic.common.exception.ErrorCode;
 
-/** Giới tính người dùng (DANH_SACH_KIEU_ENUM_HE_THONG.md v4.0 #2; lưu user_profiles.gender dạng VARCHAR, không dùng ENUM của MySQL). */
+/** Giới tính người dùng (lưu user_profiles.gender dạng VARCHAR, không dùng ENUM của MySQL). */
 public enum Gender {
     MALE, FEMALE, OTHER;
 

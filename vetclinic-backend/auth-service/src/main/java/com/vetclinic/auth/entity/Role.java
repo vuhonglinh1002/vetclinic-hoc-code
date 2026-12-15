@@ -17,7 +17,7 @@ import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 
 /**
- * Danh mục vai trò (docs v4.0 mục 1): thêm vai trò mới chỉ cần INSERT, không ALTER TABLE. Gán cho tài khoản qua {@link UserRole}
+ * Danh mục vai trò: thêm vai trò mới chỉ cần INSERT, không ALTER TABLE. Gán cho tài khoản qua {@link UserRole}
  * (bảng {@code user_roles}). {@code @BatchSize}: danh sách tài khoản nạp các vai trò còn thiếu theo lô thay vì từng dòng.
  */
 @Entity

@@ -128,7 +128,7 @@ public final class TestData {
 
     public static VisitServiceDetail detail(long id, long visitId, ClinicService service, ServiceDetailStatus status) {
         Instant createdAt = Instant.parse("2026-10-30T01:30:00Z").plusSeconds(id);
-        // Giá / VAT không còn ở dòng chỉ định (v3.0) mà ở hóa đơn dịch vụ
+        // Giá / VAT không còn ở dòng chỉ định mà ở hóa đơn dịch vụ
         return VisitServiceDetail.builder().id(lid(id)).visitId(lid(visitId)).service(service)
                 .quantity(1).status(status).createdAt(createdAt).build();
     }

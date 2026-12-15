@@ -18,7 +18,7 @@ import lombok.Setter;
 import java.util.UUID;
 
 /**
- * Một thuốc trong đơn (docs v4.0 mục 33). {@code medicineId} là khóa ngoại logic sang danh mục thuốc của billing-pharmacy; tên và đơn vị được
+ * Một thuốc trong đơn. {@code medicineId} là khóa ngoại logic sang danh mục thuốc của billing-pharmacy; tên và đơn vị được
  * chụp lại lúc kê để bệnh án luôn đọc được mà không gọi chéo service. Mỗi thuốc một dòng {@code UNIQUE(prescription_id, medicine_id)}.
  */
 @Entity

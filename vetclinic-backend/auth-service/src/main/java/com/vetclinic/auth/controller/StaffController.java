@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-/** Quản lý nhân sự: tài khoản + hồ sơ nhân sự + hồ sơ chuyên môn Bác sĩ (FR-01, FR-02). */
+/** Quản lý nhân sự: tài khoản + hồ sơ nhân sự + hồ sơ chuyên môn Bác sĩ (UC-P07, FR-04, FR-05). */
 @RestController
 @RequestMapping("/api/v1/staff")
 @RequiredArgsConstructor

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.util.UUID;
 
 /**
- * HỢP ĐỒNG mà clinical-service cung cấp (Kiến trúc v4.0 §5.1), CHỈ ĐỌC:
+ * HỢP ĐỒNG mà clinical-service cung cấp, CHỈ ĐỌC:
  * <pre>GET /internal/pets/{id}  ->  ApiResponse&lt;{ id, ownerId, name, ownerName, ownerPhone }&gt;, 404 + PET_NOT_FOUND nếu không có / đã xóa mềm</pre>
  * Dùng lúc đặt lịch: kiểm tra thú cưng thuộc đúng chủ nuôi và chụp snapshot. Danh sách lịch hẹn không còn gọi sang đây (đã có
  * {@code owner_id} và snapshot trên appointments).

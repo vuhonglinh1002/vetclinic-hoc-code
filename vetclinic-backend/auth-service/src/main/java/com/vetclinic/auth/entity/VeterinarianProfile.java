@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Hồ sơ chuyên môn thú y (docs v4.0 mục 6), quan hệ 1-1 với {@link StaffProfile}. Bắt buộc với tài khoản có vai trò VETERINARIAN
+ * Hồ sơ chuyên môn thú y, quan hệ 1-1 với {@link StaffProfile}. Bắt buộc với tài khoản có vai trò VETERINARIAN
  * (thiếu thì {@code AUTH_1108}); tùy chọn với Bác sĩ / KTV Xét nghiệm, CĐHA có chứng chỉ.
  */
 @Entity

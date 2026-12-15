@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  * Hoàn thiện response của lịch hẹn bằng thông tin suy ra từ {@code appointment_status_histories} (DB của chính service này): người / lý do /
  * thời điểm duyệt và hủy, lần cập nhật cuối (appointments không có cột confirmed_*, cancelled_*, cancel_reason, updated_at), bằng MỘT câu
  * truy vấn theo lô cho cả danh sách (không N+1).
- * <p>Từ v4.0 không còn gọi clinical-service / auth-service để lấy tên thú cưng, chủ nuôi: các giá trị đó nằm sẵn trên appointments dưới dạng
+ * <p>Không gọi clinical-service / auth-service để lấy tên thú cưng, chủ nuôi: các giá trị đó nằm sẵn trên appointments dưới dạng
  * snapshot, nên danh sách lịch hẹn không phụ thuộc service khác và không bị lỗi N+1 chéo service.
  */
 @Slf4j

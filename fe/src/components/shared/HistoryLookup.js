@@ -19,7 +19,7 @@ function Timeline({ petId }) {
   </>;
 }
 
-/** Tra cứu bệnh án trọn đời (UC-38/39) cho lễ tân, bác sĩ, quản trị: tìm thú cưng theo tên/mã rồi xem timeline. */
+/** Tra cứu bệnh án trọn đời (UC-13, FR-63) cho lễ tân, bác sĩ, quản trị: tìm thú cưng theo tên/mã rồi xem timeline. */
 export default function HistoryLookup() {
   const [params, setParams] = useSearchParams();
   const petId = params.get('petId');

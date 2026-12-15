@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * clinical-service -> notification-service: gọi / gọi lại một PHIẾU XẾP HÀNG ở phòng khám Bác sĩ / phòng Xét nghiệm / phòng CĐHA
- * (BR-34, SM-07 Q4). Routing key {@code visit.patient_called}. Hệ thống chỉ cập nhật queue_tickets.last_called_at.
+ * (FR-31, FR-39, SM-07 Q4). Routing key {@code visit.patient_called}. Hệ thống chỉ cập nhật queue_tickets.last_called_at.
  * Gọi số KHÔNG đổi trạng thái ca khám; ca chỉ đổi trạng thái khi bệnh nhân vào phòng và nhân viên bấm "Bắt đầu".
  */
 public record PatientCalledEvent(

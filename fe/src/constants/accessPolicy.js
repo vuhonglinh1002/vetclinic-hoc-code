@@ -15,12 +15,12 @@ export const ACCOUNT_STATUSES = {
 };
 // Admin tạo tài khoản nhân sự; chủ thú cưng tự đăng ký hoặc do lễ tân tạo.
 export const STAFF_ROLES = ['VETERINARIAN', 'RECEPTIONIST', 'LAB_TECHNICIAN', 'IMAGING_TECHNICIAN'];
-// Vai trò có số phòng làm việc cố định (UC-02).
+// Vai trò có số phòng làm việc cố định (UC-P07, FR-05).
 export const ROOM_ROLES = ['VETERINARIAN', 'LAB_TECHNICIAN', 'IMAGING_TECHNICIAN'];
 
 export const getRoleHome = (role) => ROLES[role]?.home || '/';
 
-/** Mọi vai trò của người dùng: `roles` (JWT v4.0 / API v4.0), lùi về `[role]` nếu dữ liệu cũ chỉ có `role`. */
+/** Mọi vai trò của người dùng: `roles` (JWT / API), lùi về `[role]` nếu dữ liệu cũ chỉ có `role`. */
 export const rolesOf = (user) => (Array.isArray(user?.roles) && user.roles.length ? user.roles : (user?.role ? [user.role] : []));
 
 /** Có ít nhất một trong các vai trò được phép (giao của hai tập khác rỗng). */

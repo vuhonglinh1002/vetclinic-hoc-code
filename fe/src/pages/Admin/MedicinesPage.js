@@ -14,7 +14,7 @@ const toIsoOrNull = (local) => (local ? new Date(local).toISOString() : null);
 const vatPercent = (rate) => Math.round(Number(rate || 0) * 100);
 const ingredientText = (medicine) => (medicine.ingredients || []).map((i) => (i.strengthValue != null ? `${i.ingredientName} ${formatNumber(i.strengthValue, 3)}${i.strengthUnit ? ` ${i.strengthUnit}` : ''}` : i.ingredientName)).join(' + ') || '—';
 
-/** Thêm / sửa thông tin thuốc (v4.0): quy cách đóng gói, nhà sản xuất, thành phần hoạt chất. Giá và tồn kho KHÔNG sửa ở đây (bảng giá có lịch sử, nhập kho có nhật ký). */
+/** Thêm / sửa thông tin thuốc: quy cách đóng gói, nhà sản xuất, thành phần hoạt chất. Giá và tồn kho KHÔNG sửa ở đây (bảng giá có lịch sử, nhập kho có nhật ký). */
 function MedicineDialog({ medicine, categories, onClose, onSaved }) {
   const editing = Boolean(medicine);
   const firstCategory = categories.find((c) => c.active)?.code || '';

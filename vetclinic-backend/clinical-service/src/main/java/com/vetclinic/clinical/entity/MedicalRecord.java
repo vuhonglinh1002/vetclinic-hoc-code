@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Hồ sơ khám chuyên môn của Bác sĩ, 1-1 với đợt khám (docs v4.0 mục 24). Tạo khi Bác sĩ bắt đầu khám (T02);
+ * Hồ sơ khám chuyên môn của Bác sĩ, 1-1 với đợt khám. Tạo khi Bác sĩ bắt đầu khám (T02);
  * khóa chỉnh sửa từ lúc chốt chuyên môn (đợt khám rời IN_PROGRESS). Dùng {@code @Version} để hai thiết bị cùng sửa không ghi đè nhau.
  */
 @Entity

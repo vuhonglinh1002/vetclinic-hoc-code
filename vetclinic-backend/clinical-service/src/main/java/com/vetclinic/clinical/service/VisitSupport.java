@@ -114,7 +114,7 @@ public class VisitSupport {
     }
 
     /**
-     * Lập hóa đơn RIÊNG cho một dòng chỉ định (BR-19, FR-32): đúng một hóa đơn PENDING, snapshot đơn giá và thuế suất hiện hành
+     * Lập hóa đơn RIÊNG cho một dòng chỉ định (BR-17, FR-35, FR-36): đúng một hóa đơn PENDING, snapshot đơn giá và thuế suất hiện hành
      * của dịch vụ. PHẢI gọi trong CÙNG giao dịch với việc tạo dòng chỉ định. Mã SINV-YYYY-XXXXXX có đuôi ngẫu nhiên (không count + 1).
      */
     public ServiceInvoice createInvoice(VisitServiceDetail detail, ClinicService service) {
@@ -130,7 +130,7 @@ public class VisitSupport {
     }
 
     /**
-     * BR-33 / EX-08 (cập nhật 17/11/2026): hủy dịch vụ thì hóa đơn của chính dịch vụ đó đổi trong CÙNG giao dịch:
+     * BR-18, BR-19 / EX-08: hủy dịch vụ thì hóa đơn của chính dịch vụ đó đổi trong CÙNG giao dịch:
      * chưa thu -> CANCELLED; đã thu và {@code refund} (phòng khám không thực hiện được dịch vụ XN / CĐHA) -> REFUNDED;
      * đã thu và khách tự bỏ / tự hủy -> giữ PAID (không hoàn). Phí khám đã thu không bao giờ hoàn (CLIN_1310).
      */
@@ -220,7 +220,7 @@ public class VisitSupport {
     }
 
     /**
-     * T06 / Q6 (FR-44): mỗi khi một dịch vụ cận lâm sàng COMPLETED / CANCELLED, nếu không còn dịch vụ Lab / CĐHA nào PENDING hoặc
+     * T06 / Q6 (FR-45): mỗi khi một dịch vụ cận lâm sàng COMPLETED / CANCELLED, nếu không còn dịch vụ Lab / CĐHA nào PENDING hoặc
      * IN_PROGRESS thì HỆ THỐNG tự chuyển ca WAITING_RESULTS -> RESULTS_READY (lịch sử {@code changed_by_user_id = NULL}) và phát
      * PHIẾU DOCTOR ưu tiên (priority 1, không thu tiền) cho Bác sĩ khám chính: đứng trước ca thường, sau ca cấp cứu.
      * Phải gọi SAU KHI đã khóa dòng đợt khám (khóa TRƯỚC rồi mới đếm) và trong transaction READ_COMMITTED, để thấy kết quả mới nhất

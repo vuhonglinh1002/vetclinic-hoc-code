@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Gắn số phòng và trạng thái hoạt động (EX-17) của Bác sĩ phụ trách vào VisitResponse. pet_visits v3.0 không còn cột assigned_room: phòng suy ra từ
+ * Gắn số phòng và trạng thái hoạt động (EX-17) của Bác sĩ phụ trách vào VisitResponse. pet_visits không còn cột assigned_room: phòng suy ra từ
  * {@code users.room_number} của Bác sĩ (auth-service) bằng MỘT lời gọi theo lô. Gọi ở tầng controller, NGOÀI transaction
  * (quy chuẩn §9.1). Chỉ là phần hiển thị: auth-service tạm sập thì để null, không làm hỏng response.
  */

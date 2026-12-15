@@ -9,7 +9,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Bật Transactional Outbox cho service PHÁT sự kiện (auth, appointment, clinical, billing-pharmacy – Kiến trúc v4.0 mục 5.3):
+ * Bật Transactional Outbox cho service PHÁT sự kiện (auth, appointment, clinical, billing-pharmacy):
  * đăng ký entity / repository {@code outbox_events}, {@link OutboxWriter}, {@link OutboxRelay} (lịch 500 ms) và bật
  * {@code @EnableScheduling}. CSDL của service phải có bảng {@code outbox_events}; nên đặt
  * {@code spring.rabbitmq.publisher-confirm-type: correlated} để relay chờ RabbitMQ xác nhận.

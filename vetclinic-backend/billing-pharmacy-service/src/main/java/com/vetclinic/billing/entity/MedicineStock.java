@@ -20,7 +20,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Tồn kho hiện tại, 1-1 với thuốc (docs v4.0 mục 42), tách khỏi {@link Medicine} vì dòng này bị khóa / cập nhật liên tục khi bán. Phi chuẩn hóa CÓ
+ * Tồn kho hiện tại, 1-1 với thuốc, tách khỏi {@link Medicine} vì dòng này bị khóa / cập nhật liên tục khi bán. Phi chuẩn hóa CÓ
  * CHỦ ĐÍCH: {@code quantityOnHand = SUM(inventory_transactions.quantity)}, lưu để trừ kho nguyên tử
  * ({@code UPDATE ... SET quantity_on_hand = quantity_on_hand - :qty WHERE quantity_on_hand >= :qty}).
  * <p>

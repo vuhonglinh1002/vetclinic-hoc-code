@@ -49,7 +49,7 @@ class AppointmentSpecificationsTest {
 
         AppointmentSpecifications.filter(owner, null, null, null, null, null).toPredicate(root, query, cb);
 
-        verify(cb).equal(ownerPath, owner);   // owner_id nằm ngay trên appointments (v4.0): không còn danh sách pet_id từ clinical-service
+        verify(cb).equal(ownerPath, owner);   // owner_id nằm ngay trên appointments: không còn danh sách pet_id từ clinical-service
         verify(cb, never()).disjunction();
     }
 

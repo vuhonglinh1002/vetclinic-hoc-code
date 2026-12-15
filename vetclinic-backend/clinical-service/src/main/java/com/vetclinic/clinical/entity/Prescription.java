@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Đơn thuốc điện tử (docs v4.0 mục 32): chỉ định chuyên môn của Bác sĩ, KHÔNG có giá và KHÔNG có trạng thái; tối đa một đơn cho một đợt khám
+ * Đơn thuốc điện tử: chỉ định chuyên môn của Bác sĩ, KHÔNG có giá và KHÔNG có trạng thái; tối đa một đơn cho một đợt khám
  * ({@code visit_id UNIQUE}, khóa ngoại vật lý vì cùng CSDL). Sửa được khi đợt khám {@code IN_PROGRESS}; khóa khi chốt ca, lúc đó phát
  * {@code PrescriptionCreatedEvent} cho billing tạo hóa đơn thuốc nháp.
  */

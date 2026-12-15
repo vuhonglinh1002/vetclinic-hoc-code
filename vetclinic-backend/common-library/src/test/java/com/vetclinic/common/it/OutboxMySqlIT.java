@@ -52,13 +52,13 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 
 /**
- * Kiểm thử tích hợp outbox + processed_events trên MySQL 8 THẬT (Lộ trình v4 bước 1.1). Không chạy trong
+ * Kiểm thử tích hợp outbox + processed_events trên MySQL 8 THẬT. Không chạy trong
  * {@code mvn install} thường ngày; chạy tay:
  * <pre>
  * docker run -d --name outbox-it -e MYSQL_ROOT_PASSWORD=test123 -e MYSQL_DATABASE=outbox_it -p 3317:3306 mysql:8.0
  * OUTBOX_IT_JDBC_URL="jdbc:mysql://localhost:3317/outbox_it" OUTBOX_IT_PASSWORD=test123 mvn -o -pl common-library test -Dtest=OutboxMySqlIT
  * </pre>
- * Bảng tạo đúng DDL của docs/schema_init.sql v4.0 (aggregate_id BINARY(16)) và kiểm tra bằng
+ * Bảng tạo đúng DDL của docs/schema_init.sql (aggregate_id BINARY(16)) và kiểm tra bằng
  * {@code ddl-auto: validate}. Lớp ứng dụng thử đặt ở package khác nên entity chỉ được nạp nhờ {@code @EnableOutbox} /
  * {@code @EnableIdempotentConsumer}.
  */
@@ -98,7 +98,7 @@ class OutboxMySqlIT {
         registry.add("spring.datasource.password", OutboxMySqlIT::password);
     }
 
-    /** DDL giống docs/schema_init.sql v4.0 mục 9 và 13 (aggregate_id BINARY(16)). Chạy TRƯỚC khi Spring validate. */
+    /** DDL giống docs/schema_init.sql (outbox_events, processed_events) (aggregate_id BINARY(16)). Chạy TRƯỚC khi Spring validate. */
     @BeforeAll
     static void createTables() throws Exception {
         try (Connection c = DriverManager.getConnection(url(), System.getenv().getOrDefault("OUTBOX_IT_USER", "root"), password());
@@ -203,7 +203,7 @@ class OutboxMySqlIT {
     }
 
     /**
-     * Hồi quy (bước 8.3, EX-18): relay gửi RabbitMQ TRONG giao dịch đang giữ khóa dòng outbox; khi RabbitMQ treo kết nối, các giao dịch nghiệp vụ khác
+     * Hồi quy (EX-18): relay gửi RabbitMQ TRONG giao dịch đang giữ khóa dòng outbox; khi RabbitMQ treo kết nối, các giao dịch nghiệp vụ khác
      * (thu tiền, chốt ca...) muốn GHI dòng outbox mới bị chặn bởi khóa khoảng (gap lock) của REPEATABLE READ cho tới lock wait timeout (50 giây) rồi lỗi
      * 409 SYS_1005. Relay phải chạy READ_COMMITTED (chỉ khóa đúng các dòng đã chọn) để việc ghi dòng mới không bao giờ phải chờ lần gửi.
      */

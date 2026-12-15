@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Hóa đơn thuốc (UC-36). KHÔNG có API lập hóa đơn: nháp tự có khi Bác sĩ chốt ca (PrescriptionCreatedEvent). Chuyển trạng thái dùng
+ * Hóa đơn thuốc (UC-11). KHÔNG có API lập hóa đơn: nháp tự có khi Bác sĩ chốt ca (PrescriptionCreatedEvent). Chuyển trạng thái dùng
  * POST /{id}/action; sửa dòng thuốc là PUT (sửa dữ liệu).
  */
 @RestController

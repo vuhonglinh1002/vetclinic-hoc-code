@@ -25,12 +25,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Cầu nối giữa nghiệp vụ khám (MySQL, giao dịch) và phiếu xếp hàng trên Redis (thay {@code TicketIssuer} của v3.0; Quy chuẩn v4.0 mục 9.3). Nguyên tắc:
+ * Cầu nối giữa nghiệp vụ khám (MySQL, giao dịch) và phiếu xếp hàng trên Redis. Nguyên tắc:
  * <ul>
  *   <li>MySQL là nguồn sự thật. Phiếu KHÔNG được phát trong giao dịch thu tiền: giao dịch chỉ ghi hóa đơn + outbox {@code ServiceInvoicePaidEvent},
  *       {@link QueueIssuerListener} phát phiếu sau đó (đã thu tiền thì chắc chắn có phiếu, kể cả khi Redis sập, EX-18).</li>
  *   <li>Lịch sử phiếu kết thúc ({@code queue_ticket_histories}) ghi TRONG giao dịch của người gọi; lệnh Lua đổi / xóa phiếu chạy SAU KHI commit.
- *       Lua lỗi sau commit thì chỉ ghi log (trạng thái nghiệp vụ đã đúng; {@code QueueRebuildJob} ở bước 6.3 sửa lệch).</li>
+ *       Lua lỗi sau commit thì chỉ ghi log (trạng thái nghiệp vụ đã đúng; {@code QueueRebuildJob} sửa lệch).</li>
  *   <li>Đọc phiếu lỗi Redis -> CLIN_1318.</li>
  * </ul>
  */
@@ -128,7 +128,7 @@ public class QueueCoordinator {
         ensureSequence(request.serviceDate(), request.queueType());
         IssuedTicket ticket = redis.issue(request);
         if (!ticket.duplicate()) {
-            // Gửi thẳng sau khi phát (D9): làm mới hàng đợi, báo số phiếu cho chủ nuôi; mất sự kiện này thì màn hình vẫn đúng ở lần tải lại
+            // Gửi thẳng sau khi phát: làm mới hàng đợi, báo số phiếu cho chủ nuôi; mất sự kiện này thì màn hình vẫn đúng ở lần tải lại
             eventPublisher.publishEvent(new QueueTicketIssuedEvent(UUID.randomUUID(), clock.instant(), request.issuedBy(), ticket.ticketId(),
                     request.queueType().name(), ticket.ticketNo() == null ? 0 : ticket.ticketNo(), request.visitId(), visitCode, petId,
                     request.doctorId(), request.priority()));
@@ -140,7 +140,7 @@ public class QueueCoordinator {
 
     /**
      * T02 / T07: Bác sĩ bấm "Bắt đầu". Ca phải có phiếu DOCTOR đang chờ (đã nộp phí khám, ca cấp cứu, hoặc phiếu ưu tiên của ca có kết quả):
-     * thanh toán tách khỏi khám (BR-35), thiếu phiếu thì CLIN_1314. Phiếu -> IN_SERVICE bằng {@code start_ticket.lua} SAU KHI giao dịch commit.
+     * thanh toán tách khỏi khám (BR-16), thiếu phiếu thì CLIN_1314. Phiếu -> IN_SERVICE bằng {@code start_ticket.lua} SAU KHI giao dịch commit.
      */
     public TicketView startDoctorTicket(UUID visitId, UUID doctorId) {
         TicketView ticket = findOpenTickets(visitId).stream()

@@ -314,7 +314,7 @@ async function main() {
   const lateWalkin = await checkIn(pD, DOC4, { appointmentId: nsId });
   check('tiếp nhận theo lịch đã NO_SHOW bị từ chối (APPT_1205)', lateWalkin.code === 'APPT_1205', brief(lateWalkin));
   const asWalkIn = await checkIn(pD, DOC4);
-  check('khách đến trễ được tiếp nhận như vãng lai, lịch giữ NO_SHOW (FR-18)', asWalkIn.status === 201 && (await call('GET', `${APPT}/${nsId}`, { token: T.rec })).data?.status === 'NO_SHOW');
+  check('khách đến trễ được tiếp nhận như vãng lai, lịch giữ NO_SHOW (FR-25)', asWalkIn.status === 201 && (await call('GET', `${APPT}/${nsId}`, { token: T.rec })).data?.status === 'NO_SHOW');
   await call('POST', `${CLIN}/pet-visits/${asWalkIn.data.id}/cancel`, { token: T.rec, body: { reason: 'dọn' } });
   // tiếp nhận theo lịch hôm nay → lịch CHECKED_IN qua sự kiện
   const pE = await newPet('CheckInAppt'); const today = iso(clinicNow());
@@ -481,7 +481,7 @@ async function main() {
   await call('POST', `${CLIN}/pet-visits/${g1.v}/abandon`, { token: T.rec });
   await call('POST', `${CLIN}/pet-visits/${g2.v}/abandon`, { token: T.rec });
 
-  // EX-17: Bác sĩ bị khóa khi còn ca đang chờ (BR-39): phân công mới hỏi auth-service ngay lúc ghi, ca chờ về danh sách chờ phân công
+  // EX-17: Bác sĩ bị khóa khi còn ca đang chờ (BR-08): phân công mới hỏi auth-service ngay lúc ghi, ca chờ về danh sách chờ phân công
   const ex1 = (await checkIn(await newPet('Ex17a'), DOC4)).data.id; await payExam(ex1);
   const ex2 = (await checkIn(await newPet('Ex17b'), DOC4)).data.id; await payExam(ex2);
   // phiếu nằm trên Redis (bước 6.2): đọc Hash của phiếu DOCTOR đang mở của ca (tập queue:visit:{visitId})

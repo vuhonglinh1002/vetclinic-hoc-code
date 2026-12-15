@@ -13,7 +13,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Hiệu suất Bác sĩ theo ngày (schema v4.0 mục 51). CHỈ ĐỌC trong ứng dụng: cộng dồn bằng upsert nguyên tử ({@code DoctorDailyPerformanceRepository}). */
+/** Hiệu suất Bác sĩ theo ngày. CHỈ ĐỌC trong ứng dụng: cộng dồn bằng upsert nguyên tử ({@code DoctorDailyPerformanceRepository}). */
 @Entity
 @Table(name = "doctor_daily_performances")
 @IdClass(DoctorDailyPerformanceId.class)

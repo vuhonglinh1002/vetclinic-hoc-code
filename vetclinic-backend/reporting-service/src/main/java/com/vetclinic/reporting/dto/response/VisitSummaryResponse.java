@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * {@code GET /reports/visits/summary} (FR-70): chỉ số vận hành theo ngày tiếp đón (giờ phòng khám) từ {@code visit_facts}.
+ * {@code GET /reports/visits/summary} (UC-15 / FR-66): chỉ số vận hành theo ngày tiếp đón (giờ phòng khám) từ {@code visit_facts}.
  * {@code paraclinicalVisits} = ca còn doanh thu ròng dương ở nhóm xét nghiệm / chẩn đoán hình ảnh (đã thu và chưa hoàn hết); {@code routineVisits} = phần còn lại.
  * {@code byStatus} chỉ có WAITING (chưa hoàn tất), COMPLETED, CANCELLED.
  */

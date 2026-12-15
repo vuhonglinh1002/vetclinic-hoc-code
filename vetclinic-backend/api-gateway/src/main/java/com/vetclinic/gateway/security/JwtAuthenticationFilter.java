@@ -85,7 +85,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         return -100; // Chạy sớm nhất, trước các filter định tuyến
     }
 
-    /** Claim roles là danh sách (JWT v4.0); đưa vào header dạng chuỗi phân tách dấu phẩy. Claim thiếu / rỗng -> chuỗi rỗng. */
+    /** Claim roles là danh sách, đưa vào header dạng chuỗi phân tách dấu phẩy. Claim thiếu / rỗng -> chuỗi rỗng. */
     static String extractRoles(Object claim) {
         if (!(claim instanceof Collection<?> roles)) {
             return "";

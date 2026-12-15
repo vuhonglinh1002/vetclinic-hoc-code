@@ -6,7 +6,7 @@ import com.vetclinic.clinical.dto.response.QueueTicketResponse;
 import java.util.UUID;
 
 /**
- * Thao tác trên PHIẾU XẾP HÀNG (SM-07, BR-34): hàng đợi Bác sĩ, phòng Xét nghiệm, phòng CĐHA đều là danh sách phiếu đang chờ trên Redis (Sorted Set,
+ * Thao tác trên PHIẾU XẾP HÀNG (SM-07, FR-32, FR-39): hàng đợi Bác sĩ, phòng Xét nghiệm, phòng CĐHA đều là danh sách phiếu đang chờ trên Redis (Sorted Set,
  * {@code score = (2 − priority) × 10^13 + giờ phát}). "Gọi" chỉ tăng calledCount và ghi lastCalledAt, không đổi trạng thái hay thứ tự.
  */
 public interface QueueTicketService {

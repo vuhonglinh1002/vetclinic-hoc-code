@@ -191,7 +191,7 @@ function ServicesTab({ visit, onChanged }) {
 
 const blankLine = () => ({ medicineId: '', quantity: 1, dosage: '', frequency: '', durationDays: 3, instructions: '' });
 
-/** Đơn thuốc v3.0: chỉ định chuyên môn, không giá. Kê vượt tồn kho vẫn lưu, chỉ cảnh báo (khách có thể mua ngoài). */
+/** Đơn thuốc: chỉ định chuyên môn, không giá. Kê vượt tồn kho vẫn lưu, chỉ cảnh báo (khách có thể mua ngoài). */
 function PrescriptionTab({ visit }) {
   const medicines = useAsync(() => pharmacyApi.medicines({ active: true, size: 100 }), []);
   const existing = useAsync(() => visitsApi.prescription(visit.id).catch((problem) => { if (problem.status === 404) return null; throw problem; }), [visit.id]);

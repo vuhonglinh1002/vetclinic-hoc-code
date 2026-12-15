@@ -12,7 +12,7 @@ import java.util.UUID;
 
 public interface PetService {
 
-    /** UC-12 / UC-18: chủ nuôi tự thêm, hoặc lễ tân thêm hộ. Chụp tên + SĐT chủ nuôi (Feign auth) vào snapshot. */
+    /** UC-P06 (FR-14): chủ nuôi tự thêm, hoặc lễ tân thêm hộ. Chụp tên + SĐT chủ nuôi (Feign auth) vào snapshot. */
     PetResponse create(CreatePetRequest request);
 
     /** Sửa hồ sơ. Đổi tên hoặc chuyển chủ thì ghi {@code PetUpdatedEvent} vào outbox cùng giao dịch. */
@@ -29,7 +29,7 @@ public interface PetService {
      */
     PageResponse<PetResponse> search(UUID ownerId, String ownerPhone, String keyword, int page, int size);
 
-    /** UC-38: dòng thời gian các đợt khám của thú cưng, mới nhất trước. */
+    /** UC-12 / UC-13: dòng thời gian các đợt khám của thú cưng, mới nhất trước. */
     List<VisitResponse> getVisits(UUID petId);
 
     /** Cho appointment-service (Feign nội bộ): thú cưng tồn tại, chưa xóa, kèm chủ nuôi và tên để chụp snapshot lịch hẹn. */

@@ -165,7 +165,7 @@ try:
     st, res = call("auth-service", "POST", f"/api/v1/users/{AN}/lock", admin)
     check("Admin khóa Bác sĩ An -> LOCKED", st == 200 and res["data"]["status"] == "LOCKED", (st, res))
 
-    # BR-39: phân công mới LUÔN hỏi auth-service ngay lúc ghi, nên bị từ chối ngay cả khi sự kiện chưa tới clinical
+    # BR-08: phân công mới LUÔN hỏi auth-service ngay lúc ghi, nên bị từ chối ngay cả khi sự kiện chưa tới clinical
     st, res = clin("POST", f"{BASE}/{v1}/assign-doctor", rec, {"doctorId": AN})
     check("phân công cho Bác sĩ đã khóa -> từ chối CLIN_1316 (không dựa vào snapshot / sự kiện)", st >= 400 and res.get("errorCode") == "CLIN_1316", (st, res))
     st, res = clin("POST", f"{BASE}/check-in", rec, {"petId": clin("POST", "/api/v1/pets", lan, {"speciesId": 1, "name": f"Mới-{SUFFIX}", "gender": "MALE"})[1]["data"]["id"], "doctorId": AN})

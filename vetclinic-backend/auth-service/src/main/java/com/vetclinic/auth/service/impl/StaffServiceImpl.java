@@ -76,7 +76,7 @@ public class StaffServiceImpl implements StaffService {
         if (!AccountRules.STAFF_ROLES.containsAll(roleCodes)) {
             throw new AppException(ErrorCode.INVALID_INPUT_DATA, "Khách hàng (PET_OWNER) không phải nhân sự: Lễ tân tạo ở mục khách hàng");
         }
-        // Bác sĩ bắt buộc có hồ sơ chuyên môn (FR-01, BR-37): kiểm tra TRƯỚC mọi thao tác ghi
+        // Bác sĩ bắt buộc có hồ sơ chuyên môn (UC-P07, FR-04): kiểm tra TRƯỚC mọi thao tác ghi
         if (roleCodes.contains(RoleCode.VETERINARIAN) && request.vetProfile() == null) {
             throw new AppException(ErrorCode.VET_PROFILE_REQUIRED);
         }

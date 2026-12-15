@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Queue của appointment-service. Theo mẫu: &lt;service&gt;.&lt;routing-key&gt;, bền vững, có DLQ. appointment NHẬN 3 sự kiện (Kiến trúc v4.0 §5.2):
+ * Queue của appointment-service. Theo mẫu: &lt;service&gt;.&lt;routing-key&gt;, bền vững, có DLQ. appointment NHẬN 3 sự kiện:
  * {@code visit.checked_in} (chuyển lịch sang CHECKED_IN), {@code user.profile_updated} và {@code pet.updated} (cập nhật cột snapshot).
  */
 @Configuration

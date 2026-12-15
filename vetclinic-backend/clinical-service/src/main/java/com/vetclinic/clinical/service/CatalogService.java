@@ -26,7 +26,7 @@ public interface CatalogService {
 
     SpeciesResponse updateSpecies(Short id, SpeciesRequest request);
 
-    // ---- nhóm dịch vụ (FR-03)
+    // ---- nhóm dịch vụ (UC-P08, FR-07)
     List<ServiceCategoryResponse> listCategories(boolean activeOnly);
 
     ServiceCategoryResponse createCategory(ServiceCategoryRequest request);
@@ -55,15 +55,15 @@ public interface CatalogService {
     // ---- xét nghiệm
     List<LabTestItemResponse> listLabTestItems();
 
-    /** UC-05 (+UC-06 nếu có ranges): thêm chỉ số xét nghiệm. */
+    /** UC-P09 (FR-09; kèm FR-10 nếu có ranges): thêm chỉ số xét nghiệm. */
     LabTestItemResponse createLabTestItem(LabTestItemRequest request);
 
-    /** UC-05: sửa tên, đơn vị, mô tả, trạng thái (mã bất biến). */
+    /** UC-P09: sửa tên, đơn vị, mô tả, trạng thái (mã bất biến). */
     LabTestItemResponse updateLabTestItem(Short id, UpdateLabTestItemRequest request);
 
     /**
-     * UC-06: đặt khoảng tham chiếu của một chỉ số cho một loài (thêm mới hoặc sửa). Kết quả đã nhập trước đó giữ nguyên
-     * snapshot khoảng cũ (BR-24).
+     * UC-P09 (FR-10): đặt khoảng tham chiếu của một chỉ số cho một loài (thêm mới hoặc sửa). Kết quả đã nhập trước đó giữ nguyên
+     * snapshot khoảng cũ (BR-13).
      */
     LabTestItemResponse saveReferenceRange(Short labTestItemId, Short speciesId, ReferenceRangeRequest request);
 

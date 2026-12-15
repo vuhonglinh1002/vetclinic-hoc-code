@@ -62,7 +62,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Hồ sơ thú cưng v4.0: UUIDv7, snapshot tên / SĐT chủ nuôi, vi mạch + dị ứng, xóa mềm, {@code PetUpdatedEvent} qua outbox, tìm theo SĐT bằng
+ * Hồ sơ thú cưng: UUIDv7, snapshot tên / SĐT chủ nuôi, vi mạch + dị ứng, xóa mềm, {@code PetUpdatedEvent} qua outbox, tìm theo SĐT bằng
  * snapshot.
  */
 @ExtendWith(MockitoExtension.class)

@@ -10,7 +10,7 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Giữ các cột snapshot trên {@code appointments} đúng khi dữ liệu gốc đổi (Kiến trúc v4.0 §5.2), mỗi listener một queue + DLQ:
+ * Giữ các cột snapshot trên {@code appointments} đúng khi dữ liệu gốc đổi, mỗi listener một queue + DLQ:
  * <ul>
  *   <li>{@code UserProfileUpdatedEvent} của auth-service: tên / SĐT chủ nuôi;</li>
  *   <li>{@code PetUpdatedEvent} của clinical-service: tên thú cưng, chuyển chủ.</li>

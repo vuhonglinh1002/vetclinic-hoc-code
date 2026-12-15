@@ -186,7 +186,7 @@ class AppointmentServiceImplTest {
         assertThat(history.getChangedByUserId()).isEqualTo(OWNER);
 
         ArgumentCaptor<DomainEvent> event = ArgumentCaptor.forClass(DomainEvent.class);
-        verify(outboxWriter, Mockito.times(1)).write(eq("APPOINTMENT"), any(), event.capture());   // chỉ appointment.booked (v3.0)
+        verify(outboxWriter, Mockito.times(1)).write(eq("APPOINTMENT"), any(), event.capture());   // chỉ appointment.booked
         AppointmentBookedEvent booked = (AppointmentBookedEvent) event.getValue();
         assertThat(booked.routingKey()).isEqualTo("appointment.booked");
         assertThat(booked.appointmentId()).isEqualTo(aid(100));
@@ -230,12 +230,12 @@ class AppointmentServiceImplTest {
     @Test
     void create_capacityIsTwoAppointmentsPerActiveDoctor() {
         loginAs(OWNER, RoleCode.PET_OWNER);
-        stubCapacity(1);   // 1 bác sĩ ACTIVE => 2 chỗ mỗi khung (FR-13: N_active × 2)
+        stubCapacity(1);   // 1 bác sĩ ACTIVE => 2 chỗ mỗi khung (FR-16, BR-03: N_active × 2)
         stubSave();
 
         when(appointmentRepository.countByAppointmentDateAndStartTimeAndStatusIn(
                 TOMORROW, LocalTime.of(9, 0), AppointmentStatus.OCCUPYING)).thenReturn(1L);
-        // Đã có 1 lịch: còn chỗ thứ 2 (trước v3.0 khung này đã kín vì sức chứa chỉ bằng số bác sĩ)
+        // Đã có 1 lịch: còn chỗ thứ 2
         assertThat(service.create(new CreateAppointmentRequest(PET, null, TOMORROW, LocalTime.of(9, 0), "Khám", null)).status())
                 .isEqualTo(AppointmentStatus.PENDING);
 
@@ -424,7 +424,7 @@ class AppointmentServiceImplTest {
         AppointmentResponse response = service.cancel(aid(1), new CancelAppointmentRequest("  Bận việc đột xuất "));
 
         assertThat(response.status()).isEqualTo(AppointmentStatus.CANCELLED);
-        // Lý do hủy ghi nguyên văn vào lịch sử (cột cancel_reason/cancelled_by đã bỏ ở v3.0)
+        // Lý do hủy ghi nguyên văn vào lịch sử
         assertThat(lastHistory().getNotes()).isEqualTo("Bận việc đột xuất");
         assertThat(lastHistory().getChangedByUserId()).isEqualTo(OWNER);
     }
@@ -668,8 +668,7 @@ class AppointmentServiceImplTest {
 
     @Test
     void markNoShowBySystem_isDueAtStartTimePlus30Minutes_notAtEndOfSlotPlus30() {
-        // Hẹn 08:00, bây giờ 09:00. v3.0 (FR-17): hạn = 08:00 + 30' = 08:30 => đã quá hạn.
-        // (v2 tính từ giờ KẾT THÚC khung: 08:30 + 30' = 09:00 => chưa quá hạn, nên test này phân biệt được hai công thức)
+        // Hẹn 08:00, bây giờ 09:00. FR-22, BR-05: hạn = 08:00 + 30' = 08:30 => đã quá hạn.
         Appointment a = appointment(aid(1), OWNER, AppointmentStatus.CONFIRMED, TODAY, LocalTime.of(8, 0));
         lenient().when(appointmentRepository.findByIdForUpdate(aid(1))).thenReturn(Optional.of(a));
         lenient().when(appointmentRepository.findById(aid(1))).thenReturn(Optional.of(a));

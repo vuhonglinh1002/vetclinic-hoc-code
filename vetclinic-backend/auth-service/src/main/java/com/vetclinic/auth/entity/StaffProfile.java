@@ -21,7 +21,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Hồ sơ nhân sự, chỉ nhân viên phòng khám (docs v4.0 mục 5), quan hệ 1-1 với {@link User}. */
+/** Hồ sơ nhân sự, chỉ nhân viên phòng khám, quan hệ 1-1 với {@link User}. */
 @Entity
 @Table(name = "staff_profiles")
 @Getter

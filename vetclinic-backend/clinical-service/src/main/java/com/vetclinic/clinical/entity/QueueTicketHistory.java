@@ -29,9 +29,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Lịch sử phiếu xếp hàng ĐÃ KẾT THÚC (docs v4.0 mục 34-35). Phiếu đang chờ / đang phục vụ sống trên Redis; khi phiếu DONE / CANCELLED, một dòng được
+ * Lịch sử phiếu xếp hàng ĐÃ KẾT THÚC. Phiếu đang chờ / đang phục vụ sống trên Redis; khi phiếu DONE / CANCELLED, một dòng được
  * ghi ở đây trong CÙNG giao dịch với thay đổi nghiệp vụ, sau commit mới xóa phiếu khỏi Redis. {@code ticket_id UNIQUE} chặn ghi trùng khi thử lại.
- * Dùng cho tra cứu, thống kê thời gian chờ ({@code started_at - issued_at}) và dựng lại Redis (bước 6.3).
+ * Dùng cho tra cứu, thống kê thời gian chờ ({@code started_at - issued_at}) và dựng lại Redis.
  */
 @Entity
 @Table(name = "queue_ticket_histories")

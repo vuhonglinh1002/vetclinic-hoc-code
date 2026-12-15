@@ -7,7 +7,7 @@ import Modal from '../common/Modal';
 import { blankToNull } from '../../lib/format';
 
 /**
- * Lễ tân tạo tài khoản chủ nuôi (UC-10). Hệ thống cấp mật khẩu tạm, hiển thị MỘT lần để đưa cho khách;
+ * Lễ tân tạo tài khoản chủ nuôi (UC-P05, FR-13). Hệ thống cấp mật khẩu tạm, hiển thị MỘT lần để đưa cho khách;
  * tên đăng nhập mặc định là số điện thoại. Có `customer` thì là sửa thông tin liên hệ.
  */
 export default function CustomerFormDialog({ customer, onClose, onSaved }) {

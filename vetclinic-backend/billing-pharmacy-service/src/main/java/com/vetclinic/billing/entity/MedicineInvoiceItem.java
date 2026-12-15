@@ -18,8 +18,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Dòng thuốc trên hóa đơn (docs v4.0 mục 44), trỏ thẳng {@link Medicine}. {@code prescribedQuantity} là số lượng Bác sĩ kê (lấy từ sự kiện, chỉ để
- * đối chiếu); {@code quantity} là số khách mua: được nhiều hơn / ít hơn / bằng số kê nhưng không vượt tồn kho (BR-32). Giá và VAT chụp từ
+ * Dòng thuốc trên hóa đơn, trỏ thẳng {@link Medicine}. {@code prescribedQuantity} là số lượng Bác sĩ kê (lấy từ sự kiện, chỉ để
+ * đối chiếu); {@code quantity} là số khách mua: được nhiều hơn / ít hơn / bằng số kê nhưng không vượt tồn kho (FR-57, BR-24). Giá và VAT chụp từ
  * {@code medicine_prices} đang hiệu lực; được làm mới lúc thu tiền (EX-20).
  */
 @Entity

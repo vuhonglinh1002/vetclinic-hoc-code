@@ -51,7 +51,7 @@ export const catalogApi = {
   species: () => api.get('/api/v1/species'),
   createSpecies: (body) => api.post('/api/v1/species', body),
   updateSpecies: (id, body) => api.put(`/api/v1/species/${id}`, body),
-  // Dịch vụ kèm giá đang áp dụng (v4.0: /api/v1/catalog/**); nhóm dịch vụ và lịch sử giá là tài nguyên riêng
+  // Dịch vụ kèm giá đang áp dụng (/api/v1/catalog/**); nhóm dịch vụ và lịch sử giá là tài nguyên riêng
   services: (includeInactive = false, categoryCode) => api.get('/api/v1/catalog/services', { includeInactive, categoryCode }),
   createService: (body) => api.post('/api/v1/catalog/services', body),
   updateService: (id, body) => api.put(`/api/v1/catalog/services/${id}`, body),
@@ -123,7 +123,7 @@ export const visitsApi = {
   discountServiceInvoice: (invoiceId, discountAmount) => api.post(`${CLIN}/service-invoices/${invoiceId}/discount`, { discountAmount }),
   // Màn hình thu ngân 3 mục: EXAM_FEE (chờ nộp phí khám), PARACLINIC (chờ nộp tiền XN / CĐHA), FINAL (đã chốt ca)
   cashierPending: (section) => api.get(`${CLIN}/cashier/pending`, { section }),
-  // Đơn thuốc (v4.0: thuộc clinical): lưu CẢ đơn, kê vượt tồn chỉ cảnh báo (stockWarnings), trùng dị ứng chỉ cảnh báo (allergyWarning)
+  // Đơn thuốc (thuộc clinical): lưu CẢ đơn, kê vượt tồn chỉ cảnh báo (stockWarnings), trùng dị ứng chỉ cảnh báo (allergyWarning)
   prescription: (visitId) => api.get(`${VISITS}/${visitId}/prescription`),
   savePrescription: (visitId, body) => api.put(`${VISITS}/${visitId}/prescription`, body),
   printPrescription: (visitId) => api.get(`${VISITS}/${visitId}/prescription/print`),
@@ -164,7 +164,7 @@ export const pharmacyApi = {
   createMedicine: (body) => api.post(`${PHARM}/medicines`, body),
   updateMedicine: (id, body) => api.put(`${PHARM}/medicines/${id}`, body),
   transactions: (id, query) => api.get(`${PHARM}/medicines/${id}/transactions`, query),
-  // Giá bán có lịch sử (đóng dòng đang mở + thêm dòng mới) và tồn kho tách bảng (v4.0)
+  // Giá bán có lịch sử (đóng dòng đang mở + thêm dòng mới) và tồn kho tách bảng
   medicinePrices: (id) => api.get(`${PHARM}/medicines/${id}/prices`),
   changeMedicinePrice: (id, body) => api.post(`${PHARM}/medicines/${id}/prices`, body),
   importStock: (medicineId, body) => api.post(`${PHARM}/medicines/${medicineId}/import`, body),
@@ -189,7 +189,7 @@ export const reportsApi = {
   revenueByCategory: (query) => api.get(`${REPORTS}/revenue/by-category`, query),
   doctorPerformance: (query) => api.get(`${REPORTS}/doctors/performance`, query),
   visitsSummary: (query) => api.get(`${REPORTS}/visits/summary`, query),
-  // Công cụ quản trị (Task 4.5.4): dựng lại báo cáo của `days` ngày gần nhất từ outbox của các service nguồn
+  // Công cụ quản trị: dựng lại báo cáo của `days` ngày gần nhất từ outbox của các service nguồn
   rebuild: (days) => api.post(`${REPORTS}/rebuild`, undefined, { query: { days } }),
 };
 

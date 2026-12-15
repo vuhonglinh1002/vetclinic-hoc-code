@@ -37,7 +37,7 @@ public class NotificationController {
 
     /**
      * Đánh dấu một thông báo là đã đọc (idempotent, trạng thái đọc riêng từng người dùng). Id không thuộc thông báo người đăng nhập
-     * nhìn thấy được thì trả 404. v3.0 không còn API gửi email công khai: email chỉ do sự kiện RabbitMQ kích hoạt.
+     * nhìn thấy được thì trả 404. Không có API gửi email công khai: email chỉ do sự kiện RabbitMQ kích hoạt.
      */
     @PostMapping("/{id}/read")
     @PreAuthorize("isAuthenticated()")

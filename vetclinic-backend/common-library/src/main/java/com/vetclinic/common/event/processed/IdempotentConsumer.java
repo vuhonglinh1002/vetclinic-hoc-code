@@ -8,7 +8,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Xử lý sự kiện đúng một lần dù RabbitMQ / outbox giao nhiều lần (Quy chuẩn v4.0 mục 9.2, EX-19, NFR-09).
+ * Xử lý sự kiện đúng một lần dù RabbitMQ / outbox giao nhiều lần (EX-19, NFR-09).
  * <pre>
  * &#64;RabbitListener(queues = "appointment.visit-checked-in")
  * public void on(VisitCheckedInEvent e) {

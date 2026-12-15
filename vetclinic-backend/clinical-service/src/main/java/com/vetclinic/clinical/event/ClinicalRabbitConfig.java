@@ -12,8 +12,8 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Queue của clinical-service (mẫu &lt;service&gt;.&lt;routing-key&gt;, bền vững, có DLQ). clinical NHẬN các sự kiện của auth-service để giữ
- * snapshot đúng và xử lý ngoại lệ phân tán (Kiến trúc v4.0 §5.2): {@code user.profile_updated} (bước 4.1: tên / SĐT chủ nuôi trên thú cưng;
- * bước 4.2: tên Bác sĩ trên đợt khám) và {@code user.status_changed} (bước 4.4, EX-17: Bác sĩ bị khóa thì gỡ phân công các ca đang chờ).
+ * snapshot đúng và xử lý ngoại lệ phân tán: {@code user.profile_updated} (tên / SĐT chủ nuôi trên thú cưng;
+ * tên Bác sĩ trên đợt khám) và {@code user.status_changed} (EX-17: Bác sĩ bị khóa thì gỡ phân công các ca đang chờ).
  */
 @Configuration
 public class ClinicalRabbitConfig {

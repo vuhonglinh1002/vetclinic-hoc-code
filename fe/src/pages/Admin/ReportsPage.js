@@ -24,7 +24,7 @@ function Bars({ rows, label, value, format }) {
 const REVENUE_TYPE = { SERVICE: 'Dịch vụ', MEDICINE: 'Thuốc' };
 const REPORT_VISIT_STATUS = { WAITING: 'Chưa hoàn tất', COMPLETED: 'Hoàn tất', CANCELLED: 'Đã hủy' };
 
-/** Doanh thu v4.0: MỘT nguồn (reporting-service), đã gộp dịch vụ + thuốc và trừ hoàn tiền (dòng âm). Gom tuần / tháng / quý làm ở giao diện. */
+/** Doanh thu: MỘT nguồn (reporting-service), đã gộp dịch vụ + thuốc và trừ hoàn tiền (dòng âm). Gom tuần / tháng / quý làm ở giao diện. */
 function Revenue({ range, groupBy }) {
   const query = { from: range.fromDate, to: range.toDate };
   const report = useAsync(async () => {

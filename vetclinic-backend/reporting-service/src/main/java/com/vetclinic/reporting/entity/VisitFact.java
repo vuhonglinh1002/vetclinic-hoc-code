@@ -14,7 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Một dòng / đợt khám (schema v4.0 mục 48). Tạo khi nhận VisitCheckedInEvent; cập nhật khi hoàn tất / hủy / đổi tên. Khóa = visit_id (không tự sinh). */
+/** Một dòng / đợt khám. Tạo khi nhận VisitCheckedInEvent; cập nhật khi hoàn tất / hủy / đổi tên. Khóa = visit_id (không tự sinh). */
 @Entity
 @Table(name = "visit_facts")
 @Getter

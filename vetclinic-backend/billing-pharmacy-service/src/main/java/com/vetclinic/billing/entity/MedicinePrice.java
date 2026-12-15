@@ -21,9 +21,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Một dòng của lịch sử giá bán thuốc (docs v4.0 mục 41), cùng quy tắc với {@code service_prices} bên clinical. Hiệu lực tại thời điểm t:
+ * Một dòng của lịch sử giá bán thuốc, cùng quy tắc với {@code service_prices} bên clinical. Hiệu lực tại thời điểm t:
  * {@code effectiveFrom <= t AND (effectiveTo IS NULL OR effectiveTo > t)}. Số tiền của một dòng KHÔNG bao giờ bị sửa hay xóa; đổi giá = đóng
- * dòng đang mở + thêm dòng mới (BR-38).
+ * dòng đang mở + thêm dòng mới (BR-28).
  */
 @Entity
 @Table(name = "medicine_prices")
