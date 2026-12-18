@@ -97,7 +97,7 @@ usePolling(list.refresh, 30000);
 
 **Tải hai nguồn** [dòng 31-37](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L31-L37): `visit` (đầu trang) và `statement` (bảng kê). `AsyncView` chỉ chờ `statement`; đầu trang hiện thêm tên thú cưng khi `visit.data` tới.
 
-**Hóa đơn nào được thu lúc này — `collectable`** [dòng 59-66](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L59-L66)
+**Hóa đơn nào được thu lúc này — `collectable`** [dòng 61-68](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L61-L68)
 
 ```js
 const status = st.visitStatus;
@@ -113,11 +113,11 @@ const waitingInRoom = pending.filter((invoice) => !collectable(invoice));
 2. ca chưa bị hủy;
 3. **hoặc** thuộc nhóm thu trước (`requiresPrepayment`: khám, XN, CĐHA), **hoặc** ca đã chốt (`closed`).
 
-Dịch vụ tại phòng (tiêm, tẩy giun…) khi ca chưa chốt → **không tích được** (ô `disabled`) và có khối vàng giải thích "thu khi bác sĩ chốt ca" ([dòng 93](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L93)). Backend cũng chặn bằng `BILL_1409`.
+Dịch vụ tại phòng (tiêm, tẩy giun…) khi ca chưa chốt → **không tích được** (ô `disabled`) và có khối vàng giải thích "thu khi bác sĩ chốt ca" ([dòng 95](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L95)). Backend cũng chặn bằng `BILL_1409`.
 
 `chosenTotal` cộng `Number(payableAmount)` chỉ để **hiển thị** "Đang chọn thu"; số tiền thật do backend tính lại khi thu.
 
-**Bảng hóa đơn** [dòng 78-88](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L78-L88): ô tích (chỉ hóa đơn `PENDING`), Dịch vụ (+ nhóm, mã hóa đơn, "thu trước" / "thu khi chốt ca"), SL, Đơn giá (+ "VAT 8%": `Math.round(Number(vatRate) * 100)` vì `vatRate` lưu dạng 0.08), Giảm giá, **Phải trả**, Trạng thái (`PAYMENT_STATUS` + giờ thu), nút "Giảm giá" (chỉ với hóa đơn đang thu được).
+**Bảng hóa đơn** [dòng 80-90](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L80-L90): ô tích (chỉ hóa đơn `PENDING`), Dịch vụ (+ nhóm, mã hóa đơn, "thu trước" / "thu khi chốt ca"), SL, Đơn giá (+ "VAT 8%": `Math.round(Number(vatRate) * 100)` vì `vatRate` lưu dạng 0.08), Giảm giá, **Phải trả**, Trạng thái (`PAYMENT_STATUS` + giờ thu), nút "Giảm giá" (chỉ với hóa đơn đang thu được).
 
 **Tự chọn sẵn — `useEffect`** [dòng 48-51](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L48-L51)
 
@@ -132,7 +132,7 @@ useEffect(() => {
 - Hóa đơn đã thu thì tự rơi khỏi `selected` (chỉ lấy `PENDING`).
 - Dạng `setSelected((current) => …)` (hàm cập nhật) để đọc giá trị **mới nhất** của state, không phụ thuộc biến bên ngoài.
 
-**Tổng kết** [dòng 89-92](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L89-L92): Còn phải thu, Đã thu, Đã hoàn tiền (chỉ khi > 0, dùng toán tử `...` để chèn có điều kiện vào mảng), Đang chọn thu.
+**Tổng kết** [dòng 91-94](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L91-L94): Còn phải thu, Đã thu, Đã hoàn tiền (chỉ khi > 0, dùng toán tử `...` để chèn có điều kiện vào mảng), Đang chọn thu.
 
 ### Bước 3–4: Giảm giá từng hóa đơn — `DiscountDialog`
 
@@ -157,7 +157,7 @@ const submit = async () => {
 
 ### Bước 5–7: Xác nhận thanh toán
 
-**Nút chính đổi theo tình huống** [dòng 94-98](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L94-L98)
+**Nút chính đổi theo tình huống** [dòng 96-100](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L96-L100)
 
 ```js
 {status === 'WAITING_PAYMENT' && pending.length === 0
@@ -165,11 +165,12 @@ const submit = async () => {
   : <Button … disabled={chosen.length === 0} onClick={() => setDialog({ type: 'pay' })}>Thu {chosen.length} hóa đơn đã chọn</Button>}
 ```
 
-**Thu tiền — `ConfirmDialog type 'pay'`** [dòng 109-120](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L109-L120)
+**Thu tiền — `ConfirmDialog type 'pay'`** [dòng 111-123](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L111-L123)
 
 ```js
 const before = new Set((st.tickets || []).map((ticket) => ticket.id));              // phiếu đã có TRƯỚC khi thu
-const result = await visitsApi.confirmServicePayment(visitId, chosen);
+let result;
+try { result = await visitsApi.confirmServicePayment(visitId, chosen); } catch (problem) { failed(problem); return; }
 const issued = (result?.tickets || []).filter((ticket) => !before.has(ticket.id));   // phiếu MỚI trong kết quả
 const expectsTicket = pending.some((invoice) => chosen.includes(invoice.id) && invoice.requiresPrepayment);
 if (expectsTicket && !issued.length) setIssuing({ before: before.size, until: Date.now() + 20000 });
@@ -178,13 +179,24 @@ done(result?.visitStatus === 'COMPLETED' && status === 'WAITING_PAYMENT' ? 'Đã
    : expectsTicket ? 'Đã thu tiền. Hệ thống đang cấp số thứ tự…' : 'Đã ghi nhận thanh toán.');
 ```
 Giải thích kỹ:
-1. Gửi **danh sách id hóa đơn đã chọn** trong một request → backend chuyển tất cả sang `PAID` trong **một giao dịch** (bước 6). Hóa đơn nào đã bị thu ở máy khác → cả lệnh bị từ chối (ngoại lệ 6.1).
+1. Gửi **danh sách id hóa đơn đã chọn** trong một request → backend chuyển tất cả sang `PAID` trong **một giao dịch** (bước 6). Hóa đơn nào đã bị thu ở máy khác → cả lệnh bị từ chối, `failed` xử lý (ngoại lệ 6.1, xem dưới).
 2. **Phiếu xếp hàng phát BẤT ĐỒNG BỘ** (bước 7): backend chỉ ghi hóa đơn + dòng outbox `ServiceInvoicePaidEvent`; `QueueIssuerListener` nhận sự kiện qua RabbitMQ rồi mới tạo phiếu trên Redis (thường < 1 giây). Vì vậy kết quả trả về **có thể chưa có** phiếu mới.
 3. `before` (Set id phiếu cũ) + `issued` (phiếu mới) giúp FE biết **phiếu nào vừa được phát** để đọc số cho khách.
 4. `expectsTicket`: chỉ chờ phiếu nếu có thu hóa đơn **thu trước**. Thu dịch vụ tại phòng lúc chốt ca thì không có phiếu nào để chờ.
 5. Bốn câu thông báo khác nhau tùy kết quả: ca hoàn tất / đã phát phiếu số mấy / đang cấp số / đã ghi nhận.
 
-**Chờ phiếu xuất hiện — `issuing`** [dòng 35](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L35), [dòng 40-45](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L40-L45), [dòng 72](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L72)
+**Khi thu bị từ chối — `failed`** [dòng 53-56](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L53-L56)
+
+```js
+const reloadAll = () => { visit.refresh(); statement.refresh(); };
+const done   = (text)    => { setDialog(null); action.setNotice({ type: 'success', text }); reloadAll(); };
+const failed = (problem) => { setDialog(null); action.setNotice({ type: 'error', text: errorText(problem) }); reloadAll(); };
+```
+- `done` và `failed` là một cặp: cùng đóng hộp thoại, cùng tải lại, chỉ khác màu thông báo.
+- Vì sao không để `ConfirmDialog` giữ mở và hiện lỗi như `DiscountDialog`? Lỗi giảm giá thì sửa số rồi bấm lại được; còn "hóa đơn đã được thu ở máy khác" thì bấm lại bao nhiêu lần cũng lỗi. Việc đúng là cho thu ngân thấy bảng kê mới, trong đó hóa đơn kia đã "Đã thanh toán" và tự rơi khỏi danh sách chọn.
+- `return` sau `failed(problem)`: không có nó, code sẽ chạy tiếp tới `done(...)` và báo "Đã thu tiền" sai sự thật.
+
+**Chờ phiếu xuất hiện — `issuing`** [dòng 35](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L35), [dòng 40-45](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L40-L45), [dòng 74](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L74)
 
 ```js
 useEffect(() => {
@@ -198,25 +210,25 @@ useEffect(() => {
 - Dừng khi **số phiếu tăng** so với `before` (đã thấy phiếu mới) **hoặc** quá **20 giây** (RabbitMQ / Redis đang lỗi — EX-18: phiếu sẽ được `QueueReconcileJob` bù sau, thu ngân tải lại trang sau ít phút).
 - Mỗi lần `data` đổi, effect chạy lại: hàm dọn dẹp xóa `setInterval` cũ trước khi tạo cái mới → không bị chồng nhiều bộ đếm.
 
-**Panel "Phiếu xếp hàng của ca"** [dòng 73-77](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L73-L77): thẻ lớn "Phòng xét nghiệm — Số 3" (+ huy hiệu ưu tiên) để thu ngân đọc / in cho khách.
+**Panel "Phiếu xếp hàng của ca"** [dòng 75-79](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L75-L79): thẻ lớn "Phòng xét nghiệm — Số 3" (+ huy hiệu ưu tiên) để thu ngân đọc / in cho khách.
 
 ### Luồng 5.a: Hoàn tất ca không thu thêm
 
-[dòng 105-108](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L105-L108)
+[dòng 107-110](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L107-L110)
 
 ```js
-await visitsApi.confirmServicePayment(visitId, []);                                  // invoiceIds rỗng
+try { await visitsApi.confirmServicePayment(visitId, []); } catch (problem) { failed(problem); return; }   // invoiceIds rỗng
 done('Ca khám đã hoàn tất (các khoản đã thu trước, không còn hóa đơn dịch vụ chờ thu).');
 ```
 Ca đã chốt (`WAITING_PAYMENT`) mà mọi hóa đơn đã thu trước / hủy / hoàn tiền (vd. ca chỉ có phí khám) → không còn gì để tích. Gửi mảng rỗng để backend chạy kiểm tra BR-20 và chuyển ca sang `COMPLETED` (T10). Không có API "hoàn tất" riêng; dùng chung API thu tiền với danh sách rỗng.
 
 ### Luồng 1.a: Thu công nợ
 
-Tab "Công nợ" → mở ca `COMPLETED` còn hóa đơn chờ. Trang hiện khối vàng "Khách đã bỏ về: các hóa đơn còn lại là công nợ. Thu bù tại đây; trạng thái ca giữ nguyên là Hoàn tất." ([dòng 92](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L92)). `closed` đúng với `COMPLETED` nên mọi hóa đơn `PENDING` đều tích được. Thu như luồng chính.
+Tab "Công nợ" → mở ca `COMPLETED` còn hóa đơn chờ. Trang hiện khối vàng "Khách đã bỏ về: các hóa đơn còn lại là công nợ. Thu bù tại đây; trạng thái ca giữ nguyên là Hoàn tất." ([dòng 94](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L94)). `closed` đúng với `COMPLETED` nên mọi hóa đơn `PENDING` đều tích được. Thu như luồng chính.
 
 ### Bước 8: In bảng kê
 
-Nút "In bảng kê" ở đầu trang ([dòng 68](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L68)) gọi thẳng `window.print()`. Các nút thao tác có class `ui-no-print` nên CSS in ẩn đi, chỉ còn bảng và tổng kết. (Email báo hoàn tất do notification-service gửi khi nhận `visit.completed`, FE không làm gì.)
+Nút "In bảng kê" ở đầu trang ([dòng 70](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L70)) gọi thẳng `window.print()`. Các nút thao tác có class `ui-no-print` nên CSS in ẩn đi, chỉ còn bảng và tổng kết. (Email báo hoàn tất do notification-service gửi khi nhận `visit.completed`, FE không làm gì.)
 
 ## 5. Ngoại lệ
 
@@ -224,8 +236,8 @@ Nút "In bảng kê" ở đầu trang ([dòng 68](../../../fe/src/pages/Receptio
 |---|---|---|
 | 4.1 Giảm giá vượt giá trị hóa đơn | FE + `BILL_1402` | lỗi đỏ trong `DiscountDialog`, hộp thoại giữ mở |
 | Giảm giá âm / không phải số | FE | "Số tiền giảm giá không hợp lệ." |
-| 6.1 Hóa đơn đã được thu ở máy khác | `BILL_1403` (409) | "Hóa đơn này đã được thanh toán." trong `ConfirmDialog`. Đóng hộp thoại **không** tự tải lại (trang này không có nút "Làm mới"): F5 hoặc quay lại danh sách để thấy trạng thái mới. Đây là chỗ có thể cải tiến (gọi `reloadAll()` khi gặp `BILL_1403`) |
-| Hóa đơn đã hủy | `BILL_1408` | "Hóa đơn này đã bị hủy." |
+| 6.1 Hóa đơn đã được thu ở máy khác | `BILL_1403` (409) | `failed`: hộp thoại đóng, thông báo đỏ "Hóa đơn này đã được thanh toán." và bảng kê **tự tải lại** để thấy trạng thái mới |
+| Hóa đơn đã hủy | `BILL_1408` | như trên, câu "Hóa đơn này đã bị hủy." |
 | Thu dịch vụ tại phòng khi chưa chốt ca | `BILL_1409` | FE đã khóa ô tích; nếu vẫn gửi: "Dịch vụ làm tại phòng và tiền thuốc chỉ thu khi Bác sĩ đã chốt chuyên môn." |
 | Thu xong nhưng phiếu chưa có sau 20 giây (EX-18) | – | thông báo "Đang cấp số" tự tắt; phiếu được job bù sau, tải lại trang để thấy |
 | Hai người cùng sửa | `SYS_1005` | "Dữ liệu vừa được người khác thay đổi…" |
@@ -240,16 +252,17 @@ Nút "In bảng kê" ở đầu trang ([dòng 68](../../../fe/src/pages/Receptio
 | effect `issuing` | [InvoiceDetailPage.js:40](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L40) | Tải lại tới khi có phiếu mới (≤ 20 s) |
 | effect chọn sẵn | [InvoiceDetailPage.js:48](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L48) | Tích mặc định hóa đơn PENDING, giữ lựa chọn cũ |
 | `reloadAll`, `done` | [InvoiceDetailPage.js:53-54](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L53-L54) | Tải lại + báo thành công |
-| `collectable` | [InvoiceDetailPage.js:62](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L62) | BR-16: hóa đơn nào thu được lúc này |
-| dialog `pay` | [InvoiceDetailPage.js:109](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L109) | Thu tiền, tìm phiếu mới |
-| dialog `finish` | [InvoiceDetailPage.js:105](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L105) | Hoàn tất ca với `invoiceIds: []` |
+| `failed` | [InvoiceDetailPage.js:56](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L56) | Đóng hộp thoại, báo lỗi, tải lại bảng kê |
+| `collectable` | [InvoiceDetailPage.js:64](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L64) | BR-16: hóa đơn nào thu được lúc này |
+| dialog `pay` | [InvoiceDetailPage.js:111](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L111) | Thu tiền, tìm phiếu mới |
+| dialog `finish` | [InvoiceDetailPage.js:107](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L107) | Hoàn tất ca với `invoiceIds: []` |
 
 ## 7. Thử tận tay
 
 1. `letan_hoa` tiếp nhận thú cưng Milo (vãng lai, UC-04) → `/reception/invoices` tab **Phí khám**: thấy ca mới (không F5).
 2. Mở ca → hóa đơn "Khám tổng quát" đã tích sẵn → **Giảm giá** thử nhập lớn hơn giá trị → lỗi; nhập 10 000 → "Phải trả" giảm.
 3. **Thu 1 hóa đơn đã chọn** → "Đã thu tiền và phát phiếu: Phòng khám bác sĩ số N" (hoặc thoáng thấy "Đang cấp số thứ tự…" rồi panel phiếu hiện ra).
-4. Mở cùng ca ở tab trình duyệt thứ hai **trước** khi thu, thu ở tab 1, rồi thu ở tab 2 → `BILL_1403`.
+4. Mở cùng ca ở tab trình duyệt thứ hai **trước** khi thu, thu ở tab 1, rồi thu ở tab 2 → `BILL_1403`: hộp thoại đóng, thông báo đỏ, bảng kê ở tab 2 tự đổi sang "Đã thanh toán".
 5. Sau UC-09 (ca chỉ có phí khám, đã thu trước): tab **Chốt ca** → nút "Xác nhận hoàn tất ca (không thu thêm)" → ca `Hoàn tất`.
 
 ## 8. Tự kiểm tra
@@ -258,5 +271,6 @@ Nút "In bảng kê" ở đầu trang ([dòng 68](../../../fe/src/pages/Receptio
 2. Viết lại điều kiện `collectable` bằng lời. Vì sao dịch vụ tại phòng không tích được khi ca còn đang khám?
 3. Vì sao sau khi thu phí khám, kết quả API có thể **chưa** có phiếu? FE xử lý bằng cách nào, và khi nào thì dừng chờ?
 4. Trong effect chọn sẵn, vì sao dùng `current[invoice.id] ?? true` chứ không `|| true`?
+5. Lỗi giảm giá thì hộp thoại giữ mở, lỗi thu tiền thì hộp thoại đóng. Vì sao xử lý khác nhau? Bỏ `return` sau `failed(problem)` thì sao?
 5. "Hoàn tất ca" gọi API nào, với tham số gì?
 6. Số "Đang chọn thu" ở FE có phải số tiền backend thu không? Ai tính tiền thật?

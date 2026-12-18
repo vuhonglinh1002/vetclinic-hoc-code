@@ -81,12 +81,24 @@ Mọi API trả `{ status, errorCode, message, data, timestamp }`. Lớp [client
 **Khái niệm.** Backend xử lý một số việc **bất đồng bộ** qua RabbitMQ: thu phí khám xong, phiếu số thứ tự được phát **sau đó** (thường < 1 giây); bác sĩ chốt ca xong, hóa đơn thuốc nháp tạo **sau đó**. Giao diện phải xử lý khoảng trễ này, không được báo lỗi.
 
 **Trong dự án.**
-- Thu ngân: thu xong mà chưa thấy phiếu → hiện "Đã thu tiền. Đang cấp số thứ tự…", tải lại bảng kê mỗi 1,5 giây tối đa 20 giây ([InvoiceDetailPage#L39-L45](../fe/src/pages/Reception/InvoiceDetailPage.js#L39-L45), [L109-L120](../fe/src/pages/Reception/InvoiceDetailPage.js#L109-L120)).
-- Bán thuốc: ca đã chốt mà chưa có hóa đơn nháp → "Đang tạo hóa đơn thuốc nháp từ đơn…", tải lại mỗi 2 giây ([MedicineSale#L98-L105](../fe/src/components/shared/MedicineSale.js#L98-L105)).
+- Thu ngân: thu xong mà chưa thấy phiếu → hiện "Đã thu tiền. Đang cấp số thứ tự…", tải lại bảng kê mỗi 1,5 giây tối đa 20 giây ([InvoiceDetailPage#L40-L45](../fe/src/pages/Reception/InvoiceDetailPage.js#L40-L45), [L111-L123](../fe/src/pages/Reception/InvoiceDetailPage.js#L111-L123)).
+- Bán thuốc: ca đã chốt mà chưa có hóa đơn nháp → "Đang tạo hóa đơn thuốc nháp từ đơn…", tải lại mỗi 2 giây ([MedicineSale#L103-L108](../fe/src/components/shared/MedicineSale.js#L103-L108)).
 
 ### B7. Đồng bộ màn hình: sự kiện realtime + polling dự phòng
 
 Bảng điều phối, hàng đợi Bác sĩ / Lab / CĐHA, thu ngân **tự làm mới** khi có thông báo đúng loại (`useNotificationEvents`) và còn hỏi lại định kỳ 15–30 giây khi tab đang hiển thị (`usePolling`) phòng khi WebSocket rớt. Ví dụ [Reception QueuePage#L75-L76](../fe/src/pages/Reception/QueuePage.js#L75-L76).
+
+### B8. Dữ liệu trên màn hình có thể đã cũ: lỗi thì tải lại
+
+**Khái niệm.** Nhiều người cùng thao tác trên một ca. Giữa lúc màn hình tải xong và lúc bấm nút, người khác có thể đã xử lý trước. Backend luôn chặn (409), nhưng nếu giao diện chỉ báo lỗi rồi thôi thì người dùng vẫn nhìn dữ liệu cũ và bấm lại, lại lỗi.
+
+**Trong dự án.** Các thao tác dễ tranh chấp đều theo một mẫu: **báo lỗi + tải lại dữ liệu mới nhất**.
+- Thu tiền dịch vụ: `failed` ([InvoiceDetailPage#L56](../fe/src/pages/Reception/InvoiceDetailPage.js#L56)).
+- Thu / hủy hóa đơn thuốc: `submit` ([MedicineSale#L51-L54](../fe/src/components/shared/MedicineSale.js#L51-L54)).
+- Duyệt / từ chối lịch hẹn: `failed`, còn hỏi lại trạng thái mới để báo "hiện là: Đã xác nhận" ([AppointmentsPage#L61-L66](../fe/src/pages/Reception/AppointmentsPage.js#L61-L66)).
+- Gọi / bắt đầu phiếu ở phòng XN, CĐHA: luôn `queue.refresh()` ([Paraclinic QueuePage#L59-L76](../fe/src/pages/Paraclinic/QueuePage.js#L59-L76)).
+
+Ngược lại, lỗi do **nhập sai** (giảm giá quá lớn, thiếu lý do) thì hộp thoại giữ mở để sửa tiếp.
 
 ---
 
@@ -95,7 +107,7 @@ Bảng điều phối, hàng đợi Bác sĩ / Lab / CĐHA, thu ngân **tự là
 | Kỹ thuật | Trong dự án | Mục đích |
 |---|---|---|
 | Huy hiệu trạng thái theo màu | [labels.js](../fe/src/lib/labels.js) (`tone`: green / amber / blue / red / violet / gray), [ui.css#L54-L57](../fe/src/styles/ui.css#L54-L57) | Nhìn màu biết trạng thái (thiết kế Tuần 5) |
-| Kết quả xét nghiệm tô màu | Cao đỏ, thấp vàng ([ui.css#L144-L145](../fe/src/styles/ui.css#L144-L145), [MedicalEntry#L39-L47](../fe/src/components/shared/MedicalEntry.js#L39-L47)) | Bác sĩ thấy ngay chỉ số bất thường |
+| Kết quả xét nghiệm tô màu | Cao đỏ, thấp vàng ([ui.css#L144-L145](../fe/src/styles/ui.css#L144-L145), [MedicalEntry#L62-L70](../fe/src/components/shared/MedicalEntry.js#L62-L70)) | Bác sĩ thấy ngay chỉ số bất thường |
 | Ca cấp cứu nổi bật | `rowClass` `emergency`, chữ "CẤP CỨU" | EX-04 |
 | Trạng thái đang tải / lỗi / rỗng | [AsyncView#L20-L26](../fe/src/components/ui/index.js#L20-L26) có nút "Thử lại" | Không màn hình trắng |
 | Chống bấm đúp | [useAction#L14](../fe/src/hooks/useAction.js#L14), nút hiện "Đang xử lý…" | Không thu tiền hai lần do bấm nhanh |
@@ -116,7 +128,7 @@ Chi tiết [10](10_UX_GIAO_DIEN_TRIEN_KHAI_KIEM_THU.md).
 - **Build tĩnh + nginx trong Docker** (multi-stage: Node build → nginx phục vụ) ([fe/Dockerfile](../fe/Dockerfile)). `REACT_APP_API_URL` **được nhúng lúc build**, nên phải là địa chỉ Gateway mà **trình duyệt** truy cập được (`http://localhost:8080`), không phải tên container `api-gateway`.
 - Cache: tệp `/static/*` có mã hash trong tên → cache 1 năm; `index.html` không cache → bản mới có hiệu lực ngay ([nginx.conf](../fe/nginx.conf)).
 - Header bảo mật: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (chống clickjacking), `Referrer-Policy` ([security-headers.conf](../fe/security-headers.conf)).
-- **36 unit test** (Jest + Testing Library): lớp API, STOMP, định dạng, id, phân quyền, kỳ báo cáo.
+- **77 unit test** (Jest + Testing Library): lớp API, STOMP, định dạng, id, phân quyền, kỳ báo cáo, xuất CSV, số tiền bằng chữ, và **luồng màn hình theo use case** ([useCaseFlows.test.js](../fe/src/pages/useCaseFlows.test.js)).
 - **E2E trên Chrome thật**: `e2e/fe_smoke_v4.mjs` (72 kiểm tra luồng khám qua giao diện) và `e2e/fe_pages_v4.mjs` (47 kiểm tra quét mọi trang theo 6 vai trò), đều đạt ngày 22/11/2026.
 
 ---
@@ -129,5 +141,5 @@ Chi tiết [10](10_UX_GIAO_DIEN_TRIEN_KHAI_KIEM_THU.md).
 | 401 và 403 khác nhau? | 401 = chưa đăng nhập / token hết hạn → FE tự refresh; 403 = sai vai trò → FE báo không có quyền |
 | Vì sao thu tiền xong phiếu không có ngay? | Phiếu phát bất đồng bộ qua RabbitMQ + Redis; FE hiện "Đang cấp số…" và tự tải lại |
 | Thông báo realtime đi đường nào? | Service nghiệp vụ → RabbitMQ → notification-service → WebSocket qua Gateway `/ws` → FE |
-| Ảnh X-quang bảo vệ thế nào khi thẻ `<img>` không gửi được JWT? | FE xin **URL ký tạm** (có hạn 1 giờ) qua API có JWT rồi gắn vào `<img>`; hết hạn tự xin lại ([MedicalEntry#L15-L37](../fe/src/components/shared/MedicalEntry.js#L15-L37)) |
-| Hai thu ngân cùng thu một hóa đơn? | Backend chặn (409, `BILL_1403`); FE hiện câu hướng dẫn và tải lại |
+| Ảnh X-quang bảo vệ thế nào khi thẻ `<img>` không gửi được JWT? | FE xin **URL ký tạm** (có hạn 1 giờ) qua API có JWT rồi gắn vào `<img>`; màn hình khám tự xin lại khi sắp hết hạn, còn bệnh án chỉ tải khi bấm "Xem ảnh" ([MedicalEntry#L16-L60](../fe/src/components/shared/MedicalEntry.js#L16-L60)) |
+| Hai thu ngân cùng thu một hóa đơn? | Backend chặn (409, `BILL_1403`); FE đóng hộp thoại, hiện câu hướng dẫn và tự tải lại bảng kê ([InvoiceDetailPage#L56](../fe/src/pages/Reception/InvoiceDetailPage.js#L56)) |

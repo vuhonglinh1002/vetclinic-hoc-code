@@ -17,31 +17,32 @@ Nghiệp vụ v4.0 cần nhớ để giải thích màn hình: **thu trước �
 
 ## 1. Tiếp nhận khách — [IntakePage.js](../fe/src/pages/Reception/IntakePage.js)
 
-Hai tab: **"Có lịch hẹn hôm nay"** và **"Khách vãng lai"** ([L105-L115](../fe/src/pages/Reception/IntakePage.js#L105-L115)).
+Hai tab: **"Có lịch hẹn hôm nay"** và **"Khách vãng lai"** ([L111-L121](../fe/src/pages/Reception/IntakePage.js#L111-L121)).
 
-### 1.1. Có lịch hẹn — [Appointments#L43-L74](../fe/src/pages/Reception/IntakePage.js#L43-L74)
+### 1.1. Có lịch hẹn — [Appointments#L47-L80](../fe/src/pages/Reception/IntakePage.js#L47-L80)
 
 ```
-GET /appointments?status=CONFIRMED&fromDate=hôm nay&toDate=hôm nay       (L44)
+GET /appointments?status=CONFIRMED&fromDate=hôm nay&toDate=hôm nay&size=100       (L48)
+→ ô tìm theo tên thú cưng / chủ nuôi / SĐT / mã lịch: lọc tại chỗ, bỏ dấu (matchesText, L62-L63)
 → Lễ tân chọn một dòng → nhập lý do (không bắt buộc), chọn Bác sĩ (không bắt buộc), tick cấp cứu
 → bấm "Tiếp nhận" → POST /api/v1/clinical/pet-visits/check-in
-     { appointmentId, isEmergency, reasonForVisit, doctorId | null }        (L50-L53)
+     { appointmentId, isEmergency, reasonForVisit, doctorId | null }        (L55-L58)
 ← ca mới: { visitCode "VIS-2026-…", status "WAITING", ticket: null | {...}, ... }
-→ màn hình "Đã tiếp nhận" + nút "Thu phí khám"
+→ màn hình "Đã tiếp nhận" (ca thường có nút "Thu phí khám")
 ```
 
-### 1.2. Khách vãng lai — [WalkIn#L76-L103](../fe/src/pages/Reception/IntakePage.js#L76-L103)
+### 1.2. Khách vãng lai — [WalkIn#L82-L109](../fe/src/pages/Reception/IntakePage.js#L82-L109)
 
-[OwnerPetPicker](../fe/src/components/shared/OwnerPetPicker.js): gõ ≥ 2 ký tự tên / SĐT để tìm chủ nuôi (`GET /auth/users?role=PET_OWNER&keyword=`, đợi gõ xong mới gọi), chọn thú cưng của người đó; chưa có thì tạo nhanh khách + thú cưng ngay tại quầy. Khách mới được cấp **mật khẩu tạm** sinh bằng `crypto.getRandomValues` ([normalize.js#L10-L15](../fe/src/api/normalize.js#L10-L15), [CustomerFormDialog#L34-L35](../fe/src/components/shared/CustomerFormDialog.js#L34-L35)), hiện **một lần** để đọc cho khách. Gửi check-in với `petId` thay cho `appointmentId`.
+[OwnerPetPicker](../fe/src/components/shared/OwnerPetPicker.js): gõ ≥ 2 ký tự tên / SĐT để tìm chủ nuôi (`GET /auth/users?role=PET_OWNER&keyword=`, đợi gõ xong mới gọi), chọn thú cưng của người đó; chưa có thì tạo nhanh khách + thú cưng ngay tại quầy. Khách mới được cấp **mật khẩu tạm** sinh bằng `crypto.getRandomValues` ([normalize.js#L10-L15](../fe/src/api/normalize.js#L10-L15), [CustomerFormDialog#L34-L37](../fe/src/components/shared/CustomerFormDialog.js#L34-L37)), hiện **một lần** để đọc cho khách. Gửi check-in với `petId` thay cho `appointmentId`. Chủ nuôi bị khóa tài khoản có huy hiệu cạnh tên nhưng **vẫn tiếp nhận được**; chỉ khi đặt lịch hộ (`activeOwnerOnly`) nút "Chọn" mới bị mờ.
 
-### 1.3. Chọn Bác sĩ ngay lúc tiếp nhận — [DoctorPick#L13-L23](../fe/src/pages/Reception/IntakePage.js#L13-L23)
+### 1.3. Chọn Bác sĩ ngay lúc tiếp nhận — [DoctorPick#L14-L24](../fe/src/pages/Reception/IntakePage.js#L14-L24)
 
 Lấy bảng điều phối (`GET /clinical/pet-visits/queue`), liệt kê Bác sĩ đang hoạt động kèm phòng và **số ca chờ**, đánh dấu **"gợi ý (ít người chờ nhất)"** theo `suggestedDoctorId` backend tính. Không chọn → ca vào "danh sách chờ phân công".
 
-### 1.4. Kết quả — [CheckedIn#L29-L41](../fe/src/pages/Reception/IntakePage.js#L29-L41)
+### 1.4. Kết quả — [CheckedIn#L30-L45](../fe/src/pages/Reception/IntakePage.js#L30-L45)
 
 - Ca thường: huy hiệu vàng **"Chờ nộp phí khám"**, dòng "Nộp phí khám xong sẽ được phát phiếu…", nút **"Thu phí khám"** dẫn sang trang thu tiền.
-- Ca cấp cứu: huy hiệu đỏ, đã có phiếu, "đứng đầu hàng đợi, thu phí sau".
+- Ca cấp cứu: huy hiệu đỏ, "Đang tự động phát phiếu ưu tiên cao nhất… (không chờ nộp phí khám)", "đứng đầu hàng đợi, thu phí sau"; **không** có nút "Thu phí khám". Phiếu phát qua sự kiện nên lúc vừa tiếp nhận chưa có trong phản hồi, một lát sau hiện trên bảng điều phối.
 
 Lỗi thường gặp hiện bằng câu hướng dẫn: `CLIN_1306` (thú cưng đang có đợt khám mở), `CLIN_1316` (Bác sĩ vừa bị khóa), `APPT_1205` (lịch không đúng ngày / chưa duyệt).
 
@@ -51,12 +52,12 @@ Lỗi thường gặp hiện bằng câu hướng dẫn: `CLIN_1306` (thú cưng
 
 Gọi **song song** (`Promise.all`) 4 API: bảng điều phối `GET /pet-visits/queue` (`{ awaitingPayment, unassigned, doctors: [{doctorId, fullName, roomNumber, status, waitingCount, visits}], suggestedDoctorId }`) và danh sách ca đang khám / chờ kết quả / chờ thanh toán.
 
-### 2.2. Bố cục ([L95-L152](../fe/src/pages/Reception/QueuePage.js#L95-L152))
+### 2.2. Bố cục ([L95-L153](../fe/src/pages/Reception/QueuePage.js#L95-L153))
 
 | Khối | Nội dung | Thao tác |
 |---|---|---|
 | Ô số liệu (`Stats`) | Chờ nộp phí, chờ phân công, tổng ca chờ (+ số cấp cứu), đang khám, chờ thanh toán, Bác sĩ rảnh | – |
-| Chờ nộp phí khám | Ca vừa tiếp nhận chưa có phiếu, thời gian chờ (phút) | Thu phí khám, Chọn / đổi Bác sĩ, Hủy |
+| Chờ nộp phí khám | Ca vừa tiếp nhận chưa có phiếu, thời gian chờ (phút) | Thu phí khám, Chọn / đổi Bác sĩ, Gỡ (nếu đã chọn Bác sĩ), Hủy |
 | Danh sách chờ phân công | Ca đã có phiếu nhưng chưa có Bác sĩ, dòng cấp cứu tô đỏ | Phân công (hiện tên Bác sĩ được gợi ý), Hủy |
 | Hàng đợi từng Bác sĩ | Mỗi Bác sĩ một bảng: số phiếu, trạng thái, huy hiệu "Có kết quả" (phiếu ưu tiên 1) | Đổi Bác sĩ, Gỡ phân công, Hủy; ca `RESULTS_READY`: "Khách bỏ về" |
 | Các ca đang xử lý | Đang khám / chờ kết quả / chờ thanh toán | Thu tiền, Thu tiền XN / CĐHA, Khách bỏ về, Lịch sử trạng thái |
@@ -91,16 +92,16 @@ Tìm theo mã ca / tên thú cưng (lọc phía FE, có `useDebounced`).
 
 `GET /pet-visits/{id}` + `GET /pet-visits/{id}/service-invoices` (bảng kê: danh sách hóa đơn dịch vụ, tổng còn phải thu / đã thu / đã hoàn, các phiếu xếp hàng của ca).
 
-### 4.2. Bảng hóa đơn dịch vụ ([L78-L88](../fe/src/pages/Reception/InvoiceDetailPage.js#L78-L88))
+### 4.2. Bảng hóa đơn dịch vụ ([L80-L90](../fe/src/pages/Reception/InvoiceDetailPage.js#L80-L90))
 
 **Mỗi dịch vụ một hóa đơn**: tên, nhóm, mã `SINV-…`, "thu trước" / "thu khi chốt ca", số lượng, đơn giá + VAT, giảm giá, phải trả, trạng thái (Chờ thanh toán / Đã thanh toán / Đã hủy / Đã hoàn tiền). Số tiền **do backend tính** (VIEW CSDL), FE chỉ hiển thị và cộng tổng các dòng đang chọn để xem trước.
 
-- Ô chọn: mặc định chọn mọi hóa đơn đang chờ ([L48-L51](../fe/src/pages/Reception/InvoiceDetailPage.js#L48-L51)); hóa đơn **chưa thu được** bị khóa: dịch vụ tại phòng khi Bác sĩ chưa chốt ([collectable#L62](../fe/src/pages/Reception/InvoiceDetailPage.js#L62)) — kèm cảnh báo giải thích.
+- Ô chọn: mặc định chọn mọi hóa đơn đang chờ ([L48-L51](../fe/src/pages/Reception/InvoiceDetailPage.js#L48-L51)); hóa đơn **chưa thu được** bị khóa: dịch vụ tại phòng khi Bác sĩ chưa chốt ([collectable#L64](../fe/src/pages/Reception/InvoiceDetailPage.js#L64)) — kèm cảnh báo giải thích.
 - **Giảm giá từng hóa đơn** [DiscountDialog#L13-L27](../fe/src/pages/Reception/InvoiceDetailPage.js#L13-L27): FE chặn số âm và vượt giá trị hóa đơn (đã gồm VAT); backend chặn lại lần nữa (`BILL_1402`, EX-14). `POST /clinical/service-invoices/{id}/discount`.
 
 ### 4.3. Thu tiền và "Đang cấp số thứ tự…" (điểm hay để trình bày)
 
-[Hộp thoại thu#L109-L120](../fe/src/pages/Reception/InvoiceDetailPage.js#L109-L120):
+[Hộp thoại thu#L111-L123](../fe/src/pages/Reception/InvoiceDetailPage.js#L111-L123):
 
 ```
 1. Nhớ các phiếu đã có (before)
@@ -109,16 +110,18 @@ Tìm theo mã ca / tên thú cưng (lọc phía FE, có `useDebounced`).
      → (bất đồng bộ) RabbitMQ → clinical phát phiếu trên Redis, thường < 1 giây
 3. Kết quả trả về đã có phiếu mới?  → "Đã thu tiền và phát phiếu: Phòng khám bác sĩ số 7"
    Chưa có mà có khoản "thu trước"?  → setIssuing({ before, until: now + 20 s })
-4. useEffect L39-L45: khi issuing ≠ null → tải lại bảng kê mỗi 1,5 s
+4. useEffect L40-L45: khi issuing ≠ null → tải lại bảng kê mỗi 1,5 s
      cho tới khi số phiếu > before, hoặc quá 20 s  → hiện khối "Phiếu xếp hàng của ca" (in / đọc số cho khách)
 ```
 
-Trong lúc chờ: dòng "Đã thu tiền. Đang cấp số thứ tự…" ([L72](../fe/src/pages/Reception/InvoiceDetailPage.js#L72)). Đây là cách giao diện xử lý **nhất quán sau** của backend microservice: không báo lỗi, không bắt người dùng bấm lại.
+Trong lúc chờ: dòng "Đã thu tiền. Đang cấp số thứ tự…" ([L74](../fe/src/pages/Reception/InvoiceDetailPage.js#L74)). Đây là cách giao diện xử lý **nhất quán sau** của backend microservice: không báo lỗi, không bắt người dùng bấm lại.
+
+**Thu bị từ chối** (hóa đơn vừa được thu ở quầy khác, `BILL_1403`): hàm `failed` ([L56](../fe/src/pages/Reception/InvoiceDetailPage.js#L56)) đóng hộp thoại, báo lỗi và tải lại bảng kê để thấy trạng thái mới.
 
 ### 4.4. Hoàn tất ca
 
 - Thu hết hóa đơn còn lại khi ca `WAITING_PAYMENT` → backend tự chuyển `COMPLETED` trong cùng giao dịch; FE báo "ca khám hoàn tất".
-- Mọi khoản đã thu trước, không còn gì thu → nút **"Xác nhận hoàn tất ca (không thu thêm)"** gửi `invoiceIds: []` ([L105-L108](../fe/src/pages/Reception/InvoiceDetailPage.js#L105-L108)).
+- Mọi khoản đã thu trước, không còn gì thu → nút **"Xác nhận hoàn tất ca (không thu thêm)"** gửi `invoiceIds: []` ([L107-L110](../fe/src/pages/Reception/InvoiceDetailPage.js#L107-L110)).
 - Ca đã đóng do khách bỏ về còn hóa đơn treo → cảnh báo "công nợ, thu bù tại đây".
 - "In bảng kê": `window.print()` + CSS `@media print` ẩn menu, nút.
 
@@ -128,16 +131,17 @@ Hóa đơn thuốc **nháp** do backend (billing) **tự tạo khi Bác sĩ ch�
 
 | Việc | Dòng | API |
 |---|---|---|
-| Hiện đơn thuốc Bác sĩ kê | [L93](../fe/src/components/shared/MedicineSale.js#L93), [L109-L113](../fe/src/components/shared/MedicineSale.js#L109-L113) | `GET /pet-visits/{id}/prescription` (404 = không kê đơn) |
-| Chờ hóa đơn nháp | [L98-L105](../fe/src/components/shared/MedicineSale.js#L98-L105) | ca đã chốt + có đơn + chưa thấy hóa đơn → tải lại mỗi 2 s, hiện "Đang tạo hóa đơn thuốc nháp từ đơn…" |
-| Sửa số lượng (0 = bỏ dòng), giảm giá | [save#L51-L57](../fe/src/components/shared/MedicineSale.js#L51-L57) | `PUT /billing/medicine-invoices/{id}/items`; FE chặn số âm, số lẻ, vượt tồn kho |
-| Cột tồn kho + cảnh báo | [StockCell#L14-L23](../fe/src/components/shared/MedicineSale.js#L14-L23) | "Hết hàng", "Vượt tồn kho", "Sau khi bán còn X, dưới mức tối thiểu" |
-| Thu tiền thuốc | [L81-L82](../fe/src/components/shared/MedicineSale.js#L81-L82) | `POST /medicine-invoices/{id}/confirm-payment` — **thu + trừ kho cùng một giao dịch**; giá lấy theo bảng giá **lúc thu**; thiếu kho → `PHARM_1406` (EX-15), thu trùng → 409 (EX-16) |
-| Khách mua ngoài | [L83-L84](../fe/src/components/shared/MedicineSale.js#L83-L84), [PrintDialog#L26-L35](../fe/src/components/shared/MedicineSale.js#L26-L35) | Hủy hóa đơn (kho không đổi) và in đơn cho khách |
+| Hiện đơn thuốc Bác sĩ kê | [L96](../fe/src/components/shared/MedicineSale.js#L96), [L112-L116](../fe/src/components/shared/MedicineSale.js#L112-L116) | `GET /pet-visits/{id}/prescription` (404 = không kê đơn) |
+| Chờ hóa đơn nháp | [L101-L108](../fe/src/components/shared/MedicineSale.js#L101-L108) | ca đã chốt + có đơn + chưa thấy hóa đơn → tải lại mỗi 2 s, hiện "Đang tạo hóa đơn thuốc nháp từ đơn…" |
+| Sửa số lượng (0 = bỏ dòng), giảm giá | [save#L42-L48](../fe/src/components/shared/MedicineSale.js#L42-L48) | `PUT /billing/medicine-invoices/{id}/items`; FE chặn số âm, số lẻ, vượt tồn kho |
+| Nhắc lưu trước khi thu | [dirty#L58-L59](../fe/src/components/shared/MedicineSale.js#L58-L59), [L76-L80](../fe/src/components/shared/MedicineSale.js#L76-L80) | Thu tiền dùng số lượng **đã lưu**, nên sửa mà chưa lưu thì nút "Thu tiền thuốc" bị khóa |
+| Cột tồn kho + cảnh báo | [StockCell#L16-L25](../fe/src/components/shared/MedicineSale.js#L16-L25) | "Hết hàng", "Vượt tồn kho", "Sau khi bán còn X, dưới mức tối thiểu" |
+| Thu tiền thuốc | [L84-L85](../fe/src/components/shared/MedicineSale.js#L84-L85), [submit#L51-L54](../fe/src/components/shared/MedicineSale.js#L51-L54) | `POST /medicine-invoices/{id}/confirm-payment` — **thu + trừ kho cùng một giao dịch**; giá lấy theo bảng giá **lúc thu**; thiếu kho → `PHARM_1406` (EX-15), thu trùng → 409 (EX-16); lỗi hiện ở thông báo đỏ và hóa đơn + tồn kho tự tải lại |
+| Khách mua ngoài | [L86-L87](../fe/src/components/shared/MedicineSale.js#L86-L87), [PrintDialog#L133-L151](../fe/src/components/shared/PrintDocuments.js#L133-L151) | Hủy hóa đơn (kho không đổi) và in đơn cho khách |
 
 ## 6. Lịch hẹn (Lễ tân)
 
-[Reception AppointmentsPage](../fe/src/pages/Reception/AppointmentsPage.js): duyệt lịch online (`POST /{id}/confirm` → `CONFIRMED`), từ chối / hủy có lý do, ghi nhận vắng mặt (`/no-show`, backend chỉ cho sau giờ hẹn + 30 phút: `APPT_1206`), đặt lịch hộ khách gọi điện (lịch tạo bởi Lễ tân vào thẳng `CONFIRMED`), xem lịch sử trạng thái.
+[Reception AppointmentsPage](../fe/src/pages/Reception/AppointmentsPage.js): duyệt lịch online (`POST /{id}/confirm` → `CONFIRMED`), từ chối / hủy có lý do, ghi nhận vắng mặt (`/no-show`, backend chỉ cho sau giờ hẹn + 30 phút: `APPT_1206`), đặt lịch hộ khách gọi điện (lịch tạo bởi Lễ tân vào thẳng `CONFIRMED`), xem lịch sử trạng thái. Lịch vừa được người khác xử lý thì `failed` ([L61-L66](../fe/src/pages/Reception/AppointmentsPage.js#L61-L66)) báo trạng thái mới nhất và tải lại danh sách.
 
 ## 7. Tự kiểm tra
 

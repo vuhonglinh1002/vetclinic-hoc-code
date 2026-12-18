@@ -8,7 +8,7 @@
 | Vai trò | URL | File | Nút |
 |---|---|---|---|
 | Chủ nuôi | `/portal/appointments` ([App.js:63](../../../fe/src/App.js#L63)) | [pages/Customer/AppointmentsPage.js](../../../fe/src/pages/Customer/AppointmentsPage.js) | "Đổi lịch", "Hủy" [dòng 36-38](../../../fe/src/pages/Customer/AppointmentsPage.js#L36-L38) |
-| Lễ tân | `/reception/appointments` ([App.js:70](../../../fe/src/App.js#L70)) | [pages/Reception/AppointmentsPage.js](../../../fe/src/pages/Reception/AppointmentsPage.js) | "Đổi lịch", "Từ chối" / "Hủy" [dòng 64-69](../../../fe/src/pages/Reception/AppointmentsPage.js#L64-L69) |
+| Lễ tân | `/reception/appointments` ([App.js:70](../../../fe/src/App.js#L70)) | [pages/Reception/AppointmentsPage.js](../../../fe/src/pages/Reception/AppointmentsPage.js) | "Đổi lịch", "Từ chối" / "Hủy" [dòng 71-76](../../../fe/src/pages/Reception/AppointmentsPage.js#L71-L76) |
 
 **Hai hộp thoại dùng chung cho cả hai vai trò**: [components/shared/AppointmentDialogs.js](../../../fe/src/components/shared/AppointmentDialogs.js) — `CancelAppointmentDialog` (prop `staff`) và `RescheduleAppointmentDialog`.
 
@@ -65,27 +65,31 @@ Chỉ lịch **Chờ xác nhận** hoặc **Đã xác nhận**. FE **không** t�
 
 ### 3.2. Hủy lịch — `CancelAppointmentDialog`
 
-[AppointmentDialogs.js:8-22](../../../fe/src/components/shared/AppointmentDialogs.js#L8-L22)
+[AppointmentDialogs.js:8-26](../../../fe/src/components/shared/AppointmentDialogs.js#L8-L26)
 
 ```js
 const OWNER_REASONS = ['Bận việc đột xuất', 'Thú cưng đã khỏi', 'Đổi cơ sở khác'];
-export function CancelAppointmentDialog({ appointment, staff = false, onClose, onDone }) {
+export function CancelAppointmentDialog({ appointment, staff = false, onClose, onDone, onFailed }) {
   const [reason, setReason] = useState('');
   const submit = async () => {
     if (!reason.trim()) throw new Error('Nhập lý do.');
-    await appointmentsApi.cancel(appointment.id, reason.trim());
+    try { await appointmentsApi.cancel(appointment.id, reason.trim()); } catch (problem) {
+      if (!onFailed) throw problem;                 // chủ nuôi: hộp thoại giữ mở, hiện lỗi
+      await onFailed(problem); return;              // Lễ tân: trang cha báo lỗi + tải lại, hộp thoại đóng
+    }
     onDone(`Đã hủy lịch ${appointment.appointmentCode}.`);
   };
   …{!staff && <div className="ui-actions">{OWNER_REASONS.map((text) => <Button … onClick={() => setReason(text)}>{text}</Button>)}</div>}
 ```
 - **Lý do bắt buộc** (backend cũng bắt buộc). Trống → `throw` → `FormDialog` giữ mở + lỗi đỏ.
 - **Chủ nuôi** (`staff = false`): có 3 nút **lý do nhanh**, bấm là điền sẵn vào ô (vẫn sửa được).
-- **Lễ tân** (`staff`, [Reception/AppointmentsPage.js:99](../../../fe/src/pages/Reception/AppointmentsPage.js#L99)): không có lý do nhanh, tiêu đề "Từ chối / hủy". Trên trang Lễ tân, nút đổi chữ thành **"Từ chối"** khi lịch còn `PENDING` ([dòng 67](../../../fe/src/pages/Reception/AppointmentsPage.js#L67)) — cùng một API `cancel`.
+- **Lễ tân** (`staff`, [Reception/AppointmentsPage.js:106](../../../fe/src/pages/Reception/AppointmentsPage.js#L106)): không có lý do nhanh, tiêu đề "Từ chối / hủy". Trên trang Lễ tân, nút đổi chữ thành **"Từ chối"** khi lịch còn `PENDING` ([dòng 74](../../../fe/src/pages/Reception/AppointmentsPage.js#L74)) — cùng một API `cancel`.
+- **Lỗi từ máy chủ xử lý khác nhau theo trang** nhờ prop tùy chọn `onFailed`: trang chủ nuôi không truyền nên lỗi (ví dụ `APPT_1204` "còn dưới 2 giờ") hiện ngay trong hộp thoại; trang Lễ tân truyền `onFailed` để đóng hộp thoại, báo trạng thái mới nhất của lịch và tải lại danh sách (giải thích ở [UC-03 mục 4](../01_DAT_LICH_VA_TIEP_DON/UC-03_DUYET_LICH_HEN.md)).
 - Câu xác nhận nói rõ "sẽ bị hủy **và trả lại chỗ trống**" (sức chứa khung được hoàn lại ở backend).
 
 ### 3.3. Đổi lịch — `RescheduleAppointmentDialog`
 
-[AppointmentDialogs.js:24-38](../../../fe/src/components/shared/AppointmentDialogs.js#L24-L38)
+[AppointmentDialogs.js:28-42](../../../fe/src/components/shared/AppointmentDialogs.js#L28-L42)
 
 ```js
 const [date, setDate] = useState(appointment.appointmentDate >= todayIso() ? appointment.appointmentDate : todayIso());
@@ -103,19 +107,19 @@ Giải thích kỹ:
 2. **`SlotPicker`** (đã học ở [UC-01](../01_DAT_LICH_VA_TIEP_DON/UC-01_DAT_LICH_TRUC_TUYEN.md)): tải 14 khung của ngày, khung hết chỗ / đã qua bị khóa. **Đổi ngày thì xóa khung đã chọn** (`setStartTime('')`) — khung "09:00" của ngày cũ không còn ý nghĩa với ngày mới.
 3. Lý do đổi lịch **không bắt buộc** (`|| null`).
 4. Hộp thoại rộng (`wide`) để lưới khung giờ đủ chỗ.
-5. **Trạng thái lịch giữ nguyên** sau khi đổi (câu [dòng 34](../../../fe/src/components/shared/AppointmentDialogs.js#L34)): lịch `CONFIRMED` đổi xong vẫn `CONFIRMED`.
-6. Lễ tân dùng **đúng hộp thoại này** ([Reception/AppointmentsPage.js:100](../../../fe/src/pages/Reception/AppointmentsPage.js#L100)); quy tắc 2 giờ chỉ áp cho chủ nuôi (backend phân biệt theo vai trò).
+5. **Trạng thái lịch giữ nguyên** sau khi đổi (câu [dòng 38](../../../fe/src/components/shared/AppointmentDialogs.js#L38)): lịch `CONFIRMED` đổi xong vẫn `CONFIRMED`.
+6. Lễ tân dùng **đúng hộp thoại này** ([Reception/AppointmentsPage.js:107](../../../fe/src/pages/Reception/AppointmentsPage.js#L107)); quy tắc 2 giờ chỉ áp cho chủ nuôi (backend phân biệt theo vai trò).
 7. Khung vừa hết chỗ giữa lúc chọn và lúc bấm (người khác đặt trước) → `APPT_1203`; FE hiện lỗi trong hộp thoại, chọn khung khác.
 
 ### 3.4. Phía Lễ tân: các nút khác trên cùng dòng
-[Reception/AppointmentsPage.js:64-69](../../../fe/src/pages/Reception/AppointmentsPage.js#L64-L69): "Xác nhận" (UC-03), "Đổi lịch", "Từ chối/Hủy" (UC-P03), "Vắng mặt" (ghi tay NO_SHOW — xem [UC-P12](../07_PHU_TRO_QUAN_TRI_KHO_VAN_HANH/UC-P12_TU_DONG_QUET_VANG_MAT.md)), "Lịch sử" (`HistoryDialog`: mọi lần đổi trạng thái, ai đổi, lý do — bước "ghi lịch sử trạng thái" của đặc tả).
+[Reception/AppointmentsPage.js:71-76](../../../fe/src/pages/Reception/AppointmentsPage.js#L71-L76): "Xác nhận" (UC-03), "Đổi lịch", "Từ chối/Hủy" (UC-P03), "Vắng mặt" (ghi tay NO_SHOW — xem [UC-P12](../07_PHU_TRO_QUAN_TRI_KHO_VAN_HANH/UC-P12_TU_DONG_QUET_VANG_MAT.md)), "Lịch sử" (`HistoryDialog`: mọi lần đổi trạng thái, ai đổi, lý do — bước "ghi lịch sử trạng thái" của đặc tả).
 
 ## 4. Ngoại lệ
 
 | Tình huống | Mã | FE hiển thị |
 |---|---|---|
 | Còn dưới 2 giờ tới giờ hẹn (chủ nuôi) | `APPT_1204` | lỗi đỏ trong hộp thoại |
-| Lịch đã đổi trạng thái (đã tiếp nhận / đã hủy ở nơi khác) | `APPT_1206` | lỗi đỏ; đóng hộp thoại, danh sách còn trạng thái cũ cho tới lần tải lại |
+| Lịch đã đổi trạng thái (đã tiếp nhận / đã hủy ở nơi khác) | `APPT_1206` | **Chủ nuôi**: lỗi đỏ trong hộp thoại, danh sách còn trạng thái cũ cho tới lần tải lại. **Lễ tân** khi hủy: hộp thoại đóng, thông báo "(APT-… hiện là: …)" và danh sách tự tải lại. Đổi lịch: lỗi đỏ trong hộp thoại ở cả hai trang (`RescheduleAppointmentDialog` không có `onFailed`) |
 | Khung mới hết chỗ | `APPT_1203` | lỗi đỏ, chọn khung khác |
 | Khung không hợp lệ / đã qua | `APPT_1208` | lỗi đỏ |
 | Thú cưng đã có lịch khác cùng ngày | `APPT_1207` | lỗi đỏ |
@@ -129,7 +133,7 @@ Giải thích kỹ:
 | `AppointmentsPage` (`list`, `done`) | [Customer/AppointmentsPage.js:13](../../../fe/src/pages/Customer/AppointmentsPage.js#L13) | Danh sách + mở hộp thoại |
 | `OWNER_REASONS` | [AppointmentDialogs.js:8](../../../fe/src/components/shared/AppointmentDialogs.js#L8) | Lý do nhanh cho chủ nuôi |
 | `CancelAppointmentDialog` | [AppointmentDialogs.js:10](../../../fe/src/components/shared/AppointmentDialogs.js#L10) | Hủy / từ chối |
-| `RescheduleAppointmentDialog` | [AppointmentDialogs.js:24](../../../fe/src/components/shared/AppointmentDialogs.js#L24) | Đổi ngày + khung |
+| `RescheduleAppointmentDialog` | [AppointmentDialogs.js:28](../../../fe/src/components/shared/AppointmentDialogs.js#L28) | Đổi ngày + khung |
 | `SlotPicker` | [SlotPicker.js](../../../fe/src/components/shared/SlotPicker.js) | Lưới khung giờ còn chỗ |
 
 ## 6. Thử tận tay
@@ -142,7 +146,7 @@ Giải thích kỹ:
 ## 7. Tự kiểm tra
 
 1. Vì sao FE không tự ẩn nút "Hủy" khi còn dưới 2 giờ?
-2. Prop `staff` thay đổi những gì trong `CancelAppointmentDialog`?
+2. Prop `staff` thay đổi những gì trong `CancelAppointmentDialog`? Còn `onFailed`?
 3. Vì sao đổi ngày trong `RescheduleAppointmentDialog` phải xóa `startTime`?
 4. Chủ nuôi xem lịch hẹn không gửi `ownerId`. Backend dựa vào đâu để chỉ trả lịch của họ?
 5. Đổi lịch có đổi trạng thái lịch không?

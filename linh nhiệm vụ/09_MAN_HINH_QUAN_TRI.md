@@ -6,7 +6,7 @@ Vai trò `ADMIN`, tài khoản demo `admin / Admin@123`. Layout `StaffLayout are
 |---|---|---|
 | Tổng quan | [DashboardPage](../fe/src/pages/Admin/DashboardPage.js#L12-L21) | trạng thái Bác sĩ, thuốc sắp hết, số ca + doanh thu hôm nay, số tài khoản theo vai trò |
 | Tài khoản & nhân sự | [UsersPage](../fe/src/pages/Admin/UsersPage.js) | `/api/v1/staff`, `/api/v1/users/{id}/...` |
-| Đợt khám | [VisitsPage](../fe/src/pages/Admin/VisitsPage.js) | `GET /pet-visits` (lọc), mở lại hồ sơ |
+| Đợt khám | [VisitsPage](../fe/src/pages/Admin/VisitsPage.js) | `GET /pet-visits` (lọc), mở lại hồ sơ (chỉ ca đang chờ thanh toán; hóa đơn dịch vụ giữ nguyên, đơn thuốc đã thanh toán không sửa được), dựng lại hàng đợi |
 | Dịch vụ | [ServicesPage](../fe/src/pages/Admin/ServicesPage.js) | `/api/v1/catalog/services`, `/prices`, `/service-categories` |
 | Xét nghiệm & tham chiếu | [LabConfigPage](../fe/src/pages/Admin/LabConfigPage.js) | `/clinical/lab-test-items`, `/ranges/{speciesId}`, `/services/{id}/lab-test-items` |
 | Loài thú cưng | [SpeciesPage](../fe/src/pages/Admin/SpeciesPage.js) | `/api/v1/species` |

@@ -50,8 +50,8 @@ Chưa có thú cưng → `AsyncView` hiện "Bạn cần có hồ sơ thú cưng
 
 [AppointmentsPage.js#L13-L40](../fe/src/pages/Customer/AppointmentsPage.js#L13-L40): tab lọc theo trạng thái, phân trang; nút "Đổi lịch" / "Hủy" chỉ hiện với lịch `PENDING` / `CONFIRMED`.
 
-- Hủy: [CancelAppointmentDialog#L10-L22](../fe/src/components/shared/AppointmentDialogs.js#L10-L22) — bắt buộc lý do, có nút lý do gợi ý.
-- Đổi: [RescheduleAppointmentDialog#L24-L38](../fe/src/components/shared/AppointmentDialogs.js#L24-L38) — dùng lại `SlotPicker`.
+- Hủy: [CancelAppointmentDialog#L10-L26](../fe/src/components/shared/AppointmentDialogs.js#L10-L26) — bắt buộc lý do, có nút lý do gợi ý. Backend từ chối thì lỗi hiện ngay trong hộp thoại (trang Lễ tân dùng chung hộp thoại này nhưng truyền `onFailed` để đóng lại và tải danh sách mới).
+- Đổi: [RescheduleAppointmentDialog#L28-L42](../fe/src/components/shared/AppointmentDialogs.js#L28-L42) — dùng lại `SlotPicker`.
 - **Quy tắc 2 giờ** (chỉ đổi / hủy trước giờ hẹn ≥ 2 giờ) **do backend kiểm** (`APPT_1204`); FE ghi chú cho người dùng biết và hiện lỗi nếu vi phạm. Không kiểm ở FE vì đồng hồ máy khách có thể sai.
 
 ## 3. Thú cưng
@@ -62,15 +62,19 @@ Chưa có thú cưng → `AsyncView` hiện "Bạn cần có hồ sơ thú cưng
 
 [MedicalHistoryPage](../fe/src/pages/Customer/MedicalHistoryPage.js#L9-L19): chọn thú cưng → `GET /pets/{id}/medical-history?page=&size=5` → mỗi đợt khám vẽ bằng [MedicalEntry](../fe/src/components/shared/MedicalEntry.js) (cũng dùng cho Lễ tân, Bác sĩ tra cứu):
 
-- **Bảng xét nghiệm** [LabResultsTable#L39-L47](../fe/src/components/shared/MedicalEntry.js#L39-L47): giá trị, khoảng tham chiếu theo loài, huy hiệu `Thấp` (vàng) / `Bình thường` (xanh) / `Cao` (đỏ) từ trường `evaluation` backend tính sẵn.
-- **Ảnh CĐHA** [AttachmentView#L15-L37](../fe/src/components/shared/MedicalEntry.js#L15-L37):
+- **Thu gọn sẵn** ([L110-L131](../fe/src/components/shared/MedicalEntry.js#L110-L131)): mỗi đợt khám chỉ hiện mã ca, ngày, Bác sĩ, trạng thái; bấm **"Xem chi tiết"** mới mở. Dữ liệu đã có sẵn nên mở không gọi thêm API.
+- **Bảng xét nghiệm** [LabResultsTable#L62-L70](../fe/src/components/shared/MedicalEntry.js#L62-L70): giá trị, khoảng tham chiếu theo loài, huy hiệu `Thấp` (vàng) / `Bình thường` (xanh) / `Cao` (đỏ) từ trường `evaluation` backend tính sẵn.
+- **Ảnh CĐHA** [AttachmentView#L16-L60](../fe/src/components/shared/MedicalEntry.js#L16-L60):
 
 ```
+0. Bệnh án (onDemand): mỗi tệp chỉ là nút "Xem ảnh" / "Lấy tệp", bấm mới làm bước 1. Màn hình khám của Bác sĩ: làm bước 1 ngay
 1. paraclinicApi.attachmentUrl(id)  →  GET /api/v1/clinical/imaging-attachments/{id}/url   (có JWT, backend kiểm quyền:
                                                                                                chủ nuôi chỉ xem ảnh thú cưng của mình)
    ← { url: "/files/imaging/2026/11/<uuid>.jpg?exp=1764560000&sig=...", expiresAt }
 2. <img src={API_URL + url}>   →  GET /files/...  (KHÔNG có JWT, Gateway cho qua, backend kiểm chữ ký + hạn)
-3. Hẹn giờ xin URL mới trước khi hết hạn 1 phút (refreshDelay L9); ảnh báo lỗi (onError) cũng xin lại
+3. Hết hạn 1 giờ:
+     - bệnh án       → ẩn ảnh, báo "Liên kết xem … đã hết hạn." + nút "Xem ảnh" để bấm lại
+     - màn hình khám → tự xin URL mới trước hạn 1 phút (refreshDelay L9); ảnh báo lỗi (onError) cũng xin lại
 4. DICOM không xem trực tiếp được → chỉ hiện link tải về
 ```
 

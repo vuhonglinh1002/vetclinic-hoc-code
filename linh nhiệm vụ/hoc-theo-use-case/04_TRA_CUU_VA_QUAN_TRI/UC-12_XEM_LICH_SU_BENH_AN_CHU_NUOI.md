@@ -33,8 +33,10 @@ sequenceDiagram
   MH->>GW: GET /api/v1/pets/{petId}/medical-history?page=0&size=5
   Note over GW: kiểm quyền sở hữu; PET_OWNER chỉ nhận ca COMPLETED, mới nhất trước
   GW-->>MH: PageResponse<{visit, doctorName, prescription}>
-  MH->>ME: mỗi entry một thẻ MedicalEntry
-  ME->>GW: GET /clinical/imaging-attachments/{id}/url (mỗi ảnh)
+  MH->>ME: mỗi entry một thẻ MedicalEntry (thu gọn)
+  CN->>ME: "Xem chi tiết" → mở thẻ (không gọi API)
+  CN->>ME: "Xem ảnh"
+  ME->>GW: GET /clinical/imaging-attachments/{id}/url (chỉ ảnh vừa bấm)
   GW-->>ME: {url có chữ ký, expiresAt}
   ME->>ME: <img src="/files/imaging/...?exp&sig">
 ```
@@ -81,21 +83,35 @@ và cách gọi [dòng 29](../../../fe/src/pages/Customer/MedicalHistoryPage.js#
 
 ### Bước 3–4: Chi tiết một đợt khám — `MedicalEntry`
 
-[MedicalEntry.js:84-104](../../../fe/src/components/shared/MedicalEntry.js#L84-L104). Không có bước "bấm để mở chi tiết": mỗi đợt khám hiện **sẵn đầy đủ** trong một thẻ (`<article className="ui-panel">`).
+[MedicalEntry.js:110-131](../../../fe/src/components/shared/MedicalEntry.js#L110-L131). Mỗi đợt khám là một thẻ **thu gọn sẵn**: chỉ hiện tiêu đề (mã ca, giờ, Bác sĩ, trạng thái). Bấm **"Xem chi tiết"** mới mở phần thân, bấm "Thu gọn" để đóng.
+
+```js
+const [open, setOpen] = useState(false);                                      // mỗi thẻ tự giữ trạng thái mở / đóng của mình
+…
+<Button className="small" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Thu gọn' : 'Xem chi tiết'}</Button>
+…
+{open && <div className="ui-panel-body ui-stack">… sinh hiệu, dịch vụ, XN, ảnh, đơn thuốc …</div>}
+```
+- **Không gọi thêm API khi mở**: API lịch sử đã trả đủ chi tiết từng đợt, FE chỉ quyết định vẽ hay không.
+- `{open && …}` nghĩa là khi thu gọn, phần thân **không tồn tại trong DOM** (không phải ẩn bằng CSS), nên `AttachmentView` bên trong cũng chưa chạy.
+- State nằm trong từng `MedicalEntry` nên mở thẻ này không ảnh hưởng thẻ khác, mở nhiều thẻ để so sánh được.
+- `aria-expanded` cho trình đọc màn hình biết nút đang mở hay đóng.
+
+Khi mở, thẻ hiện:
 
 | Phần | Nguồn dữ liệu | Dòng |
 |---|---|---|
-| Tiêu đề: mã ca · giờ tiếp nhận; "Bác sĩ phụ trách" (+ huy hiệu đỏ "Đã khóa" nếu `doctorActive === false`), "Cấp cứu"; trạng thái | `visit`, `doctorName` | [90](../../../fe/src/components/shared/MedicalEntry.js#L90) |
-| Lý do, bệnh sử, khám lâm sàng, chẩn đoán sơ bộ / xác định, phác đồ, lời dặn, hẹn tái khám | `visit.medicalRecord` | [92-93](../../../fe/src/components/shared/MedicalEntry.js#L92-L93) |
-| Sinh hiệu | `VitalSignsTable` | [94](../../../fe/src/components/shared/MedicalEntry.js#L94) |
-| Dịch vụ đã thực hiện (**bỏ dịch vụ đã hủy**), SL, thành tiền, trạng thái | `visit.services` lọc `!== 'CANCELLED'` ([dòng 86](../../../fe/src/components/shared/MedicalEntry.js#L86)) | [95-98](../../../fe/src/components/shared/MedicalEntry.js#L95-L98) |
-| Kết quả xét nghiệm + **nhãn đánh giá** (BR-13) | `LabResultsTable` | [99](../../../fe/src/components/shared/MedicalEntry.js#L99) |
-| Chẩn đoán hình ảnh (mô tả, kết luận, ảnh) | `ImagingResults` | [100](../../../fe/src/components/shared/MedicalEntry.js#L100) |
-| Đơn thuốc + lời dặn | `PrescriptionView` (không có đơn → "Không có đơn thuốc cho đợt khám này.") | [101](../../../fe/src/components/shared/MedicalEntry.js#L101) |
+| Tiêu đề: mã ca · giờ tiếp nhận; "Bác sĩ phụ trách" (+ huy hiệu đỏ "Đã khóa" nếu `doctorActive === false`), "Cấp cứu"; trạng thái | `visit`, `doctorName` | [117](../../../fe/src/components/shared/MedicalEntry.js#L117) |
+| Lý do, bệnh sử, khám lâm sàng, chẩn đoán sơ bộ / xác định, phác đồ, lời dặn, hẹn tái khám | `visit.medicalRecord` | [119-120](../../../fe/src/components/shared/MedicalEntry.js#L119-L120) |
+| Sinh hiệu | `VitalSignsTable` | [121](../../../fe/src/components/shared/MedicalEntry.js#L121) |
+| Dịch vụ đã thực hiện (**bỏ dịch vụ đã hủy**), SL, thành tiền, trạng thái | `visit.services` lọc `!== 'CANCELLED'` ([dòng 113](../../../fe/src/components/shared/MedicalEntry.js#L113)) | [122-125](../../../fe/src/components/shared/MedicalEntry.js#L122-L125) |
+| Kết quả xét nghiệm + **nhãn đánh giá** (BR-13) | `LabResultsTable` | [126](../../../fe/src/components/shared/MedicalEntry.js#L126) |
+| Chẩn đoán hình ảnh (mô tả, kết luận, ảnh) | `ImagingResults` | [127](../../../fe/src/components/shared/MedicalEntry.js#L127) |
+| Đơn thuốc + lời dặn | `PrescriptionView` (không có đơn → "Không có đơn thuốc cho đợt khám này.") | [128](../../../fe/src/components/shared/MedicalEntry.js#L128) |
 
 Tên Bác sĩ: `doctorName || visit.doctorName || (visit.doctorId ? '#id' : 'Chưa ghi nhận')` — ưu tiên tên backend tra sẵn, rồi tới bản chụp trên đợt khám.
 
-**Nhãn xét nghiệm — `LabResultsTable`** [MedicalEntry.js:39-47](../../../fe/src/components/shared/MedicalEntry.js#L39-L47)
+**Nhãn xét nghiệm — `LabResultsTable`** [MedicalEntry.js:62-70](../../../fe/src/components/shared/MedicalEntry.js#L62-L70)
 
 ```js
 { title: 'Kết quả', render: (row) => <span className={row.evaluation === 'HIGH' ? 'ui-lab-high' : row.evaluation === 'LOW' ? 'ui-lab-low' : ''}>{formatNumber(row.value, 2)} {row.unit}</span> },
@@ -106,12 +122,13 @@ Tên Bác sĩ: `doctorName || visit.doctorName || (visit.doctorId ? '#id' : 'Ch�
 
 ### Bước 5–6: Xem ảnh CĐHA — `AttachmentView`
 
-[MedicalEntry.js:15-37](../../../fe/src/components/shared/MedicalEntry.js#L15-L37) (giải thích đầy đủ ở [UC-08 mục 4](../02_KHAM_VA_CAN_LAM_SANG/UC-08_CHAN_DOAN_HINH_ANH.md#sau-uc-08-bác-sĩ-xem-ảnh--imagingresults-và-attachmentview)). Tóm tắt:
-- Mỗi ảnh gọi `GET /clinical/imaging-attachments/{id}/url`. **Backend kiểm quyền ở bước này** (chủ nuôi chỉ xin được URL ảnh của thú cưng mình — bước 6 "kiểm tra quyền sở hữu, cấp quyền truy cập tạm thời").
+[MedicalEntry.js:16-60](../../../fe/src/components/shared/MedicalEntry.js#L16-L60) (giải thích đầy đủ ở [UC-08 mục 4](../02_KHAM_VA_CAN_LAM_SANG/UC-08_CHAN_DOAN_HINH_ANH.md#sau-uc-08-bác-sĩ-xem-ảnh--imagingresults-và-attachmentview)). Tóm tắt:
+- `MedicalEntry` truyền `onDemand` ([dòng 127](../../../fe/src/components/shared/MedicalEntry.js#L127)): lúc đầu mỗi tệp chỉ là nút **"Xem ảnh …"** (DICOM: "Lấy tệp …"), đúng bước 5 của đặc tả "chọn xem ảnh".
+- Bấm nút mới gọi `GET /clinical/imaging-attachments/{id}/url`. **Backend kiểm quyền ở bước này** (chủ nuôi chỉ xin được URL ảnh của thú cưng mình — bước 6 "kiểm tra quyền sở hữu, cấp quyền truy cập tạm thời").
 - Nhận URL ký tạm (1 giờ) → `<img src>` tải thẳng qua `/files/**` (Gateway cho qua không cần token).
 - JPEG / PNG: ảnh xem trước, bấm mở tab mới; DICOM: chỉ link tải.
 
-**Ngoại lệ 6.1 (liên kết hết hạn)**: FE **tự xử lý** thay vì chỉ báo lỗi — hẹn giờ xin URL mới trước hạn 1 phút, và `onError` của thẻ `img` xin lại ngay. Chỉ khi xin lại cũng lỗi mới hiện "Không tải được tệp …".
+**Ngoại lệ 6.1 (liên kết hết hạn)**: đúng lúc hết hạn, ảnh được ẩn, hiện "Liên kết xem … đã hết hạn." và nút "Xem ảnh" để chủ nuôi bấm xin lại. Ảnh tải lỗi thì hiện "Không tải được tệp …" kèm nút đó. Khác màn hình khám của Bác sĩ, nơi URL tự gia hạn ngầm (so sánh hai chế độ ở UC-08).
 
 ## 4. Ngoại lệ
 
@@ -120,7 +137,8 @@ Tên Bác sĩ: `doctorName || visit.doctorName || (visit.doctorId ? '#id' : 'Ch�
 | 2.1 Thú cưng không thuộc quyền sở hữu (sửa tay `?petId=` thành id của người khác) | `APPT_1201` "Không tìm thấy hồ sơ thú cưng" (404) | `AsyncView` của `History` hiện lỗi. Backend cố ý trả **"không tìm thấy"** chứ không phải "cấm" để không lộ việc hồ sơ đó có tồn tại |
 | Chưa có đợt khám hoàn tất | – | "Chưa có đợt khám nào hoàn tất. Kết quả khám xuất hiện ở đây sau khi bé khám xong và thanh toán." |
 | Chưa có thú cưng | – | câu `empty` + link "Thêm thú cưng" |
-| 6.1 URL ảnh hết hạn | – | tự xin lại; lỗi hẳn → "Không tải được tệp …" |
+| 6.1 URL ảnh hết hạn | – | "Liên kết xem … đã hết hạn." + nút "Xem ảnh" để xin lại |
+| Ảnh tải lỗi | – | "Không tải được tệp …" + nút "Xem ảnh" để thử lại |
 
 ## 5. Bảng hàm
 
@@ -128,16 +146,16 @@ Tên Bác sĩ: `doctorName || visit.doctorName || (visit.doctorId ? '#id' : 'Ch�
 |---|---|---|
 | `History` | [MedicalHistoryPage.js:9](../../../fe/src/pages/Customer/MedicalHistoryPage.js#L9) | Tải + phân trang lịch sử của một thú cưng |
 | `MedicalHistoryPage` (`petId`, `choose`) | [MedicalHistoryPage.js:17](../../../fe/src/pages/Customer/MedicalHistoryPage.js#L17) | Chọn thú cưng, đồng bộ `?petId=` |
-| `MedicalEntry` | [MedicalEntry.js:84](../../../fe/src/components/shared/MedicalEntry.js#L84) | Thẻ một đợt khám |
-| `LabResultsTable` | [MedicalEntry.js:39](../../../fe/src/components/shared/MedicalEntry.js#L39) | Bảng XN + nhãn đánh giá |
-| `ImagingResults`, `AttachmentView` | [MedicalEntry.js:49](../../../fe/src/components/shared/MedicalEntry.js#L49), [:15](../../../fe/src/components/shared/MedicalEntry.js#L15) | Kết quả + ảnh CĐHA |
-| `PrescriptionView`, `VitalSignsTable` | [MedicalEntry.js:57](../../../fe/src/components/shared/MedicalEntry.js#L57), [:70](../../../fe/src/components/shared/MedicalEntry.js#L70) | Đơn thuốc, sinh hiệu |
+| `MedicalEntry` (`open`) | [MedicalEntry.js:110](../../../fe/src/components/shared/MedicalEntry.js#L110) | Thẻ một đợt khám, thu gọn / mở chi tiết |
+| `LabResultsTable` | [MedicalEntry.js:62](../../../fe/src/components/shared/MedicalEntry.js#L62) | Bảng XN + nhãn đánh giá |
+| `ImagingResults`, `AttachmentView` | [MedicalEntry.js:72](../../../fe/src/components/shared/MedicalEntry.js#L72), [:16](../../../fe/src/components/shared/MedicalEntry.js#L16) | Kết quả + ảnh CĐHA (bấm mới tải ảnh) |
+| `PrescriptionView`, `VitalSignsTable` | [MedicalEntry.js:80](../../../fe/src/components/shared/MedicalEntry.js#L80), [:93](../../../fe/src/components/shared/MedicalEntry.js#L93) | Đơn thuốc, sinh hiệu |
 
 ## 6. Thử tận tay
 
 1. Sau khi chạy trọn một ca cho **Lu** (UC-04 → UC-10), đăng nhập `khach_lan` / `Admin@123` → **Lịch sử khám**.
 2. `khach_lan` có 2 thú cưng (Lu, Milo) nên phải chọn; URL đổi thành `?petId=…`. F5 → vẫn giữ lựa chọn.
-3. Thẻ đợt khám hiện đủ: sinh hiệu, chẩn đoán, XN (giá trị cao tô đỏ, nhãn "Cao"), ảnh CĐHA, đơn thuốc.
+3. Thẻ đợt khám đang thu gọn. Mở tab Network rồi bấm **Xem chi tiết**: hiện đủ sinh hiệu, chẩn đoán, XN (giá trị cao tô đỏ, nhãn "Cao"), đơn thuốc mà **không có request mới**. Bấm **Xem ảnh** → lúc này mới thấy request `/imaging-attachments/{id}/url` rồi `/files/imaging/...`.
 4. Copy `petId` của thú cưng người khác (lấy bằng tài khoản lễ tân) dán vào URL → lỗi "không tìm thấy".
 5. Một ca **đang khám dở** của Lu không xuất hiện ở đây (nhưng xuất hiện ở trang tra cứu của nhân viên — UC-13).
 
@@ -147,4 +165,5 @@ Tên Bác sĩ: `doctorName || visit.doctorName || (visit.doctorId ? '#id' : 'Ch�
 2. `petId` trên trang này là state hay giá trị suy ra? Vì sao thiết kế như vậy?
 3. Bỏ `key={petId}` ở `<History>` thì lỗi gì xảy ra khi đổi thú cưng?
 4. Ai tính nhãn Thấp / Bình thường / Cao? FE làm gì với nó?
-5. Vì sao backend trả "không tìm thấy" (404) chứ không trả "không có quyền" (403) khi chủ nuôi xem thú cưng của người khác?
+5. Mở "Xem chi tiết" có gọi API không? Vì sao ảnh CĐHA lại chờ bấm "Xem ảnh" mới tải?
+6. Vì sao backend trả "không tìm thấy" (404) chứ không trả "không có quyền" (403) khi chủ nuôi xem thú cưng của người khác?

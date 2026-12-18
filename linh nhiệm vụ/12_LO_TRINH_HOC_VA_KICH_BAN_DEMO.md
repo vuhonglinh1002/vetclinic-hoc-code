@@ -15,7 +15,7 @@ Phần backend nên đọc thêm (mức hiểu, không cần code): [hoc-microse
 
 - [ ] `docker compose down -v && docker compose up -d --build`, chờ `docker compose ps` đủ 13 container `healthy`; mở `http://localhost:3000`.
 - [ ] Đăng nhập thử đủ 6 tài khoản (mật khẩu `Admin@123`): `admin`, `letan_hoa`, `bs_tien`, `ktv_lab_minh`, `ktv_cdha_dung`, `khach_lan`.
-- [ ] Chạy được FE ở chế độ dev: `cd fe && npm install && npm start`; chạy test `CI=true npm test` (36 đạt).
+- [ ] Chạy được FE ở chế độ dev: `cd fe && npm install && npm start`; chạy test `CI=true npm test` (77 đạt).
 - [ ] Mở VS Code, ghim các tab: `api/client.js`, `api/stomp.js`, `contexts/AuthContext.js`, `contexts/NotificationContext.js`, `hooks/useAsync.js`, `pages/Reception/InvoiceDetailPage.js`, `pages/Reception/QueuePage.js`, `pages/Paraclinic/QueuePage.js`.
 
 ---
@@ -58,7 +58,7 @@ Phần backend nên đọc thêm (mức hiểu, không cần code): [hoc-microse
 | 0:00 – 0:40 | **Thiết kế**: khảo sát biểu mẫu thật, User Journey Map chủ nuôi và lễ tân, prototype Figma, quy chuẩn màu trạng thái (vàng chờ, xanh dương đang xử lý, xanh lá xong, đỏ khẩn) | Ảnh Figma + bảng màu |
 | 0:40 – 1:30 | **Công nghệ và kiến trúc FE**: React SPA, 6 khu vực theo vai trò, chặn trang theo vai trò (bảo mật thật ở backend), mọi request đi qua **một** cổng Gateway | Sơ đồ Trình duyệt → Gateway |
 | 1:30 – 2:20 | **Ba điểm kỹ thuật**: (1) tự làm mới token **một lời gọi duy nhất** vì backend xoay vòng refresh token; (2) **thông báo realtime** STOMP tự viết + polling dự phòng; (3) xử lý **nhất quán sau**: "Đang cấp số thứ tự…" sau khi thu tiền | Code `client.js` / ảnh toast |
-| 2:20 – 3:00 | **Kiểm thử và kết quả**: 36 unit test, e2e điều khiển Chrome thật (72 kiểm tra luồng khám, 47 kiểm tra quét trang), responsive, in phiếu → chuyển sang demo | Ảnh kết quả test |
+| 2:20 – 3:00 | **Kiểm thử và kết quả**: 77 unit test, e2e điều khiển Chrome thật (72 kiểm tra luồng khám, 47 kiểm tra quét trang), responsive, in phiếu → chuyển sang demo | Ảnh kết quả test |
 
 Câu mở gợi ý: *"Em phụ trách toàn bộ giao diện, từ khảo sát, thiết kế Figma đến cài đặt React và kết nối với hệ thống microservice qua API Gateway. Em xin trình bày ngắn rồi demo trực tiếp một ca khám."*
 
@@ -89,7 +89,7 @@ Chuẩn bị: **3 cửa sổ trình duyệt** (Chrome thường, Chrome ẩn dan
 | 11 | B | Toast **"Có ca đã đủ kết quả"** → hàng đợi: ca có huy hiệu Có kết quả đứng đầu → **Bắt đầu giai đoạn 2** → xem kết quả (RBC tô vàng, ảnh X-quang) | "Ảnh dùng URL ký tạm vì thẻ img không gửi được token" |
 | 12 | B | Tab Kết luận (chẩn đoán) → Đơn thuốc (chọn 1 thuốc, liều, tần suất) → Chốt ca | "Nháp kết luận lưu sessionStorage; chốt ca khóa hồ sơ" |
 | 13 | A | Thu ngân → tab Chốt ca → mở ca → **Xác nhận hoàn tất ca** (hoặc thu phần còn lại) → mục Thuốc theo đơn: hóa đơn nháp tự xuất hiện → **Thu tiền thuốc** | "Hóa đơn thuốc do hệ thống tự tạo khi Bác sĩ chốt ca; thu tiền và trừ kho cùng một giao dịch" |
-| 14 | C | Đăng xuất → `khach_lan` → Lịch sử khám bệnh → Lu: kết quả tô màu + ảnh; Thông báo: dòng thời gian các thông báo | "Chủ nuôi chỉ xem được thú cưng của mình" |
+| 14 | C | Đăng xuất → `khach_lan` → Lịch sử khám bệnh → Lu → **Xem chi tiết** ở đợt khám mới nhất: kết quả tô màu → **Xem ảnh**; Thông báo: dòng thời gian các thông báo | "Chủ nuôi chỉ xem được thú cưng của mình; ảnh chỉ được cấp liên kết tạm khi bấm xem" |
 | 15 | C | Đăng xuất → `admin` → Báo cáo & thống kê: doanh thu hôm nay; Thuốc & kho: tồn kho đã giảm | "Báo cáo đọc từ CSDL riêng dựng từ sự kiện" |
 | 16 | bất kỳ | Thu nhỏ cửa sổ (responsive), đổi theme sáng / tối | "Giao diện dùng được trên máy tính bảng" |
 
@@ -115,7 +115,8 @@ Bước 4 → 5 → 6 → 7 → (nói "thu tiền CLS tương tự") 8 → 9 →
 | Mọi API báo lỗi CORS | Mở FE ở cổng / địa chỉ khác `localhost:3000` | Dùng đúng `http://localhost:3000` |
 | Chấm chuông màu xám, không có toast | WebSocket chưa kết nối | Tải lại trang; polling vẫn cập nhật sau 15–30 giây; bấm "Làm mới" |
 | Thu tiền xong chưa thấy số thứ tự | Phiếu phát bất đồng bộ | Chờ 1–2 giây (giao diện tự tải lại); nhấn mạnh đây là thiết kế |
-| Ảnh không hiện | URL ký tạm hết hạn hoặc tải trang lâu | Tải lại trang (giao diện tự xin URL mới) |
+| Ảnh không hiện | Trong bệnh án phải bấm "Xem ảnh" mới tải; hoặc URL ký tạm đã hết hạn | Bấm "Xem ảnh" (bệnh án) hoặc tải lại trang (màn hình khám) |
+| Nút "Thu tiền thuốc" bị mờ | Vừa sửa số lượng / giảm giá mà chưa lưu | Bấm "Lưu thay đổi" trước |
 | Bị đưa về trang đăng nhập | Refresh Token hết hạn / đăng nhập cùng tài khoản ở nơi khác rồi đăng xuất | Đăng nhập lại; mỗi vai trò dùng một cửa sổ riêng |
 | Đăng nhập báo sai quá nhiều lần (429) | Gõ sai 5 lần | Chờ 15 phút hoặc nhờ Khởi `docker compose restart auth-service` |
 | Máy / mạng hỏng hẳn | – | Chiếu video demo dự phòng |
@@ -136,7 +137,7 @@ Bước 4 → 5 → 6 → 7 → (nói "thu tiền CLS tương tự") 8 → 9 →
 - [ ] Ảnh qua URL ký tạm
 - [ ] Hệ màu trạng thái, responsive, in, accessibility
 - [ ] Docker multi-stage, nginx SPA fallback, cache, header bảo mật
-- [ ] 36 unit test, 2 bộ e2e trên Chrome thật
+- [ ] 77 unit test, 2 bộ e2e trên Chrome thật
 
 **Làm được trên máy:**
 - [ ] Chạy demo đầy đủ không vấp, dưới thời lượng cho phép

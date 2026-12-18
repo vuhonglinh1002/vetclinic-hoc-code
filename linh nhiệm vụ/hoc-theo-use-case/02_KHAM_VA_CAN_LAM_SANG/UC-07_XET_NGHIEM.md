@@ -100,7 +100,7 @@ Vì sao cần: backend trả **mỗi dịch vụ một dòng**, nhưng một ca 
 - `head` dùng để hiển thị thông tin chung (số phiếu, tên thú cưng, cấp cứu, giờ gọi).
 - `serviceNames(rows)` ([dòng 43](../../../fe/src/pages/Paraclinic/QueuePage.js#L43)) nối tên dịch vụ bằng " + " cho câu thông báo.
 
-**Chia hai khu** [QueuePage.js:77-81](../../../fe/src/pages/Paraclinic/QueuePage.js#L77-L81)
+**Chia hai khu** [QueuePage.js:84-88](../../../fe/src/pages/Paraclinic/QueuePage.js#L84-L88)
 
 ```js
 const workingGroups = groupByTicket(items.filter((item) => item.status === 'IN_PROGRESS'));   // đã bấm Bắt đầu
@@ -109,31 +109,36 @@ const urgent = waitingGroups.filter((g) => g.head.emergency);
 ```
 Ba ô thống kê: Đang thực hiện / Đang chờ / Cấp cứu (đỏ khi > 0).
 
-**Gọi** [QueuePage.js:59-65](../../../fe/src/pages/Paraclinic/QueuePage.js#L59-L65)
+**Gọi** [QueuePage.js:60-68](../../../fe/src/pages/Paraclinic/QueuePage.js#L60-L68)
 
 ```js
 const callNext = async () => {
   const ticket = await action.run(() => queueTicketsApi.callNext(room.queueType));            // 'LABORATORY'
-  if (ticket && ticket !== true) { action.setNotice({ type: 'success', text: `Đã gọi số ${ticket.ticketNo} (${ticket.petName}).` }); queue.refresh(); }
+  if (ticket && ticket !== true) { action.setNotice({ type: 'success', text: `Đã gọi số ${ticket.ticketNo} (${ticket.petName}).` }); }
+  queue.refresh();                                                                            // LUÔN tải lại, kể cả khi lỗi
 };
 const call = async (group) => {
-  if (await action.run(() => queueTicketsApi.call(group.key), `Đã gọi số ${group.head.ticketNo} (${group.head.petName}) vào phòng.`)) queue.refresh();
+  await action.run(() => queueTicketsApi.call(group.key), `Đã gọi số ${group.head.ticketNo} (${group.head.petName}) vào phòng.`);
+  queue.refresh();
 };
 ```
+**Vì sao lỗi cũng `queue.refresh()`?** Lỗi ở đây hầu như luôn là "phiếu vừa được KTV khác gọi / bắt đầu / hủy", tức là màn hình của bạn đang cũ. Tải lại ngay thì phiếu đó về đúng chỗ, không phải chờ lượt polling 15 giây. `action.run` không ném lỗi ra ngoài (nó hiện Notice đỏ và trả `undefined`), nên dòng `queue.refresh()` phía sau luôn chạy mà không cần `try/catch`. `refresh` (khác `reload`) tải âm thầm nên thông báo lỗi vẫn còn trên màn hình.
+
 Giống trang Bác sĩ (UC-06): **gọi không đổi thứ tự / trạng thái**, chỉ ghi `lastCalledAt` và báo chủ nuôi. `group.key` chính là `ticketId`.
 
-**Bảng hàng đợi** [QueuePage.js:94-109](../../../fe/src/pages/Paraclinic/QueuePage.js#L94-L109): cột Số (+ huy hiệu ưu tiên `TICKET_PRIORITY`), Thú cưng (+ "CẤP CỨU", + huy hiệu vàng "Đã gọi lúc …" từ `calledLabel` [dòng 70](../../../fe/src/pages/Paraclinic/QueuePage.js#L70)), Dịch vụ (mỗi dòng một dịch vụ, kèm ghi chú của Bác sĩ), Phát phiếu lúc, **Giai đoạn** (`QUEUE_STAGE`: Đang chờ / Đang lấy mẫu / Đang phân tích), và các nút. Dòng cấp cứu tô đỏ qua `rowClass`.
+**Bảng hàng đợi** [QueuePage.js:101-116](../../../fe/src/pages/Paraclinic/QueuePage.js#L101-L116): cột Số (+ huy hiệu ưu tiên `TICKET_PRIORITY`), Thú cưng (+ "CẤP CỨU", + huy hiệu vàng "Đã gọi lúc …" từ `calledLabel` [dòng 77](../../../fe/src/pages/Paraclinic/QueuePage.js#L77)), Dịch vụ (mỗi dòng một dịch vụ, kèm ghi chú của Bác sĩ), Phát phiếu lúc, **Giai đoạn** (`QUEUE_STAGE`: Đang chờ / Đang lấy mẫu / Đang phân tích), và các nút. Dòng cấp cứu tô đỏ qua `rowClass`.
 
 ### Luồng 1.a: Khách vắng
-Bấm **"Gọi"** trên phiếu khác; phiếu vắng giữ chỗ. Khách quay lại → nút đã đổi thành **"Gọi lại"** ([dòng 106](../../../fe/src/pages/Paraclinic/QueuePage.js#L106)).
+Bấm **"Gọi"** trên phiếu khác; phiếu vắng giữ chỗ. Khách quay lại → nút đã đổi thành **"Gọi lại"** ([dòng 113](../../../fe/src/pages/Paraclinic/QueuePage.js#L113)).
 
 ### Bước 3–4: "Bắt đầu thực hiện"
 
-[QueuePage.js:66-68](../../../fe/src/pages/Paraclinic/QueuePage.js#L66-L68)
+[QueuePage.js:69-72](../../../fe/src/pages/Paraclinic/QueuePage.js#L69-L72)
 
 ```js
 const start = async (group) => {
-  if (await action.run(() => queueTicketsApi.start(group.key), `Đã bắt đầu ${serviceNames(group.rows)} cho ${group.head.petName}.`)) queue.refresh();
+  await action.run(() => queueTicketsApi.start(group.key), `Đã bắt đầu ${serviceNames(group.rows)} cho ${group.head.petName}.`);
+  queue.refresh();
 };
 ```
 - Một lần bấm → **cả phiếu** sang `IN_SERVICE` và **mọi dịch vụ XN trong phiếu** sang `IN_PROGRESS` (BR-10). Sau `refresh`, nhóm này chuyển từ khung "Hàng đợi" lên khung **"Đang thực hiện"**.
@@ -141,10 +146,13 @@ const start = async (group) => {
 
 ### Bước 5–6: "Xác nhận đã lấy mẫu"
 
-[QueuePage.js:69](../../../fe/src/pages/Paraclinic/QueuePage.js#L69), nút ở [dòng 89](../../../fe/src/pages/Paraclinic/QueuePage.js#L89)
+[QueuePage.js:73-76](../../../fe/src/pages/Paraclinic/QueuePage.js#L73-L76), nút ở [dòng 96](../../../fe/src/pages/Paraclinic/QueuePage.js#L96)
 
 ```js
-const sample = async (item) => { if (await action.run(() => paraclinicApi.sampleCollected(item.serviceDetailId), `Đã ghi nhận lấy mẫu của ${item.petName}.`)) queue.refresh(); };
+const sample = async (item) => {
+  await action.run(() => paraclinicApi.sampleCollected(item.serviceDetailId), `Đã ghi nhận lấy mẫu của ${item.petName}.`);
+  queue.refresh();
+};
 …
 {kind === 'lab' && row.stage === 'SAMPLING' && <Button className="small" onClick={() => sample(row)}>Đã lấy mẫu</Button>}
 ```
@@ -155,7 +163,7 @@ const sample = async (item) => { if (await action.run(() => paraclinicApi.sample
 
 ### Bước 7–8: "Nhập kết quả" → form chỉ số
 
-Nút là **đường link** (không gọi API) [QueuePage.js:90](../../../fe/src/pages/Paraclinic/QueuePage.js#L90): `${room.base}/entry/${row.serviceDetailId}` → `/lab/entry/<id>`.
+Nút là **đường link** (không gọi API) [QueuePage.js:97](../../../fe/src/pages/Paraclinic/QueuePage.js#L97): `${room.base}/entry/${row.serviceDetailId}` → `/lab/entry/<id>`.
 
 **Tìm lại dòng hàng đợi — `useQueueItem`** [EntryPage.js:16-23](../../../fe/src/pages/Paraclinic/EntryPage.js#L16-L23)
 
@@ -224,11 +232,11 @@ Giải thích:
 4. Gửi `labTestItemId` + `resultValue` (số) + `notes`. **Không gửi nhãn đánh giá**: backend chụp `min/max` của loài vào kết quả (BR-13) và nhãn `LOW/NORMAL/HIGH` được tính khi hiển thị.
 5. Thành công → `onDone()` = `back()` → về hàng đợi. Phía backend cùng lúc: dịch vụ `COMPLETED`, phiếu đóng nếu mọi dịch vụ trong phiếu xong / hủy, và nếu **mọi CLS của ca** đã xong → ca `RESULTS_READY` + phiếu DOCTOR ưu tiên 1 cho Bác sĩ (Bác sĩ nhận thông báo `RESULTS_READY`).
 
-Kết quả sau đó hiện ở trang Bác sĩ qua `LabResultsTable` [MedicalEntry.js:39-47](../../../fe/src/components/shared/MedicalEntry.js#L39-L47): giá trị `HIGH` tô class `ui-lab-high`, `LOW` tô `ui-lab-low`, cột "Đánh giá" dùng `LAB_EVALUATION` (Thấp / Bình thường / Cao).
+Kết quả sau đó hiện ở trang Bác sĩ qua `LabResultsTable` [MedicalEntry.js:62-70](../../../fe/src/components/shared/MedicalEntry.js#L62-L70): giá trị `HIGH` tô class `ui-lab-high`, `LOW` tô `ui-lab-low`, cột "Đánh giá" dùng `LAB_EVALUATION` (Thấp / Bình thường / Cao).
 
 ### Luồng 3.a: Hủy dịch vụ xét nghiệm
 
-Nút "Hủy" có ở **cả hai khu**: khu "Đang thực hiện" theo từng dịch vụ ([dòng 91](../../../fe/src/pages/Paraclinic/QueuePage.js#L91)); khu "Hàng đợi" thì phiếu 1 dịch vụ có "Hủy" ở cột thao tác ([dòng 108](../../../fe/src/pages/Paraclinic/QueuePage.js#L108)), phiếu nhiều dịch vụ có "Hủy dịch vụ" cạnh từng dòng ([dòng 100](../../../fe/src/pages/Paraclinic/QueuePage.js#L100)).
+Nút "Hủy" có ở **cả hai khu**: khu "Đang thực hiện" theo từng dịch vụ ([dòng 98](../../../fe/src/pages/Paraclinic/QueuePage.js#L98)); khu "Hàng đợi" thì phiếu 1 dịch vụ có "Hủy" ở cột thao tác ([dòng 115](../../../fe/src/pages/Paraclinic/QueuePage.js#L115)), phiếu nhiều dịch vụ có "Hủy dịch vụ" cạnh từng dòng ([dòng 107](../../../fe/src/pages/Paraclinic/QueuePage.js#L107)).
 
 **`CancelDialog`** [QueuePage.js:22-35](../../../fe/src/pages/Paraclinic/QueuePage.js#L22-L35)
 
@@ -247,14 +255,14 @@ const [reasonType, setReasonType] = useState('CUSTOMER');                 // m�
 | `CLINIC` | Đã hủy | **Đã hoàn tiền** (`REFUNDED`, phát `ServiceInvoiceRefundedEvent` → báo cáo trừ doanh thu) |
 
 - Dòng gợi ý (`hint`) đổi theo lựa chọn để KTV hiểu hậu quả trước khi bấm.
-- Gửi: [dòng 110](../../../fe/src/pages/Paraclinic/QueuePage.js#L110) `paraclinicApi.cancel(dialog.item.serviceDetailId, reason, reasonType)` → `done(...)` đóng hộp thoại, báo thành công, tải lại.
+- Gửi: [dòng 117](../../../fe/src/pages/Paraclinic/QueuePage.js#L117) `paraclinicApi.cancel(dialog.item.serviceDetailId, reason, reasonType)` → `done(...)` đóng hộp thoại, báo thành công, tải lại.
 - Sau khi hủy, backend kiểm tra lại như bước 10: nếu đây là dịch vụ CLS cuối còn dở → ca chuyển `RESULTS_READY` với các kết quả đã có.
 
 ## 6. Ngoại lệ
 
 | Ngoại lệ đặc tả | Mã lỗi | FE hiển thị / xử lý |
 |---|---|---|
-| 4.1 Phiếu đã được KTV khác bắt đầu | `CLIN_1313` | "Phiếu này không còn ở trạng thái chờ…"; `refresh` đưa phiếu lên khu "Đang thực hiện" |
+| 4.1 Phiếu đã được KTV khác bắt đầu | `CLIN_1313` | "Phiếu này không còn ở trạng thái chờ…"; hàng đợi **tự tải lại ngay** (`queue.refresh()` chạy cả khi lỗi) nên phiếu chuyển lên khu "Đang thực hiện" |
 | Mở link nhập kết quả của ca đã xong / hủy | (FE) | "Ca này không còn trong hàng đợi…" từ `useQueueItem` |
 | Mở link khi chưa "Bắt đầu" | (FE) | cảnh báo vàng + link về hàng đợi |
 | 9.1 Thiếu chỉ số / giá trị sai | FE + `SYS_1001` | "Nhập ít nhất một chỉ số", "Giá trị đo phải là số không âm", hoặc câu backend "còn thiếu: …" |
@@ -270,14 +278,14 @@ const [reasonType, setReasonType] = useState('CUSTOMER');                 // m�
 | `CancelDialog` | [QueuePage.js:22](../../../fe/src/pages/Paraclinic/QueuePage.js#L22) | Hủy dịch vụ kèm nguyên nhân (quyết định hoàn tiền) |
 | `groupByTicket` | [QueuePage.js:38](../../../fe/src/pages/Paraclinic/QueuePage.js#L38) | Gom dịch vụ cùng phiếu |
 | `serviceNames` | [QueuePage.js:43](../../../fe/src/pages/Paraclinic/QueuePage.js#L43) | "Công thức máu + Sinh hóa" |
-| `callNext`, `call`, `start` | [QueuePage.js:59-68](../../../fe/src/pages/Paraclinic/QueuePage.js#L59-L68) | Gọi / bắt đầu theo phiếu |
-| `sample` | [QueuePage.js:69](../../../fe/src/pages/Paraclinic/QueuePage.js#L69) | Ghi nhận đã lấy mẫu |
-| `calledLabel` | [QueuePage.js:70](../../../fe/src/pages/Paraclinic/QueuePage.js#L70) | "Đã gọi lúc …" |
+| `callNext`, `call`, `start` | [QueuePage.js:60-72](../../../fe/src/pages/Paraclinic/QueuePage.js#L60-L72) | Gọi / bắt đầu theo phiếu; luôn tải lại hàng đợi |
+| `sample` | [QueuePage.js:73](../../../fe/src/pages/Paraclinic/QueuePage.js#L73) | Ghi nhận đã lấy mẫu |
+| `calledLabel` | [QueuePage.js:77](../../../fe/src/pages/Paraclinic/QueuePage.js#L77) | "Đã gọi lúc …" |
 | `useQueueItem` | [EntryPage.js:16](../../../fe/src/pages/Paraclinic/EntryPage.js#L16) | Hook tìm dòng hàng đợi theo `detailId` |
 | `Header` | [EntryPage.js:25](../../../fe/src/pages/Paraclinic/EntryPage.js#L25) | Thông tin ca + ghi chú Bác sĩ |
 | `LabForm` | [EntryPage.js:30](../../../fe/src/pages/Paraclinic/EntryPage.js#L30) | Form nhập chỉ số và lưu |
 | `EntryPage` | [EntryPage.js:98](../../../fe/src/pages/Paraclinic/EntryPage.js#L98) | Chọn form theo `kind`, chặn khi chưa bắt đầu |
-| `LabResultsTable` | [MedicalEntry.js:39](../../../fe/src/components/shared/MedicalEntry.js#L39) | Hiện kết quả + đánh giá (trang Bác sĩ, bệnh án) |
+| `LabResultsTable` | [MedicalEntry.js:62](../../../fe/src/components/shared/MedicalEntry.js#L62) | Hiện kết quả + đánh giá (trang Bác sĩ, bệnh án) |
 
 ## 8. Thử tận tay
 
@@ -286,7 +294,8 @@ const [reasonType, setReasonType] = useState('CUSTOMER');                 // m�
 3. **Gọi** → **Bắt đầu** → nhóm lên khu "Đang thực hiện", giai đoạn "Đang lấy mẫu" → **Đã lấy mẫu** → "Đang phân tích".
 4. **Nhập kết quả**: thử bỏ trống một chỉ số rồi lưu → lỗi "còn thiếu: …". Nhập đủ → về hàng đợi, phiếu biến mất.
 5. Đăng nhập `bs_tien`: ca của Lu đứng đầu với huy hiệu "Có kết quả"; mở hồ sơ thấy bảng kết quả, giá trị vượt ngưỡng tô màu.
-6. Làm lại với ca khác, bấm **Hủy** chọn "Phòng khám không thực hiện được" → ở màn hình thu ngân, hóa đơn XN đó thành "Đã hoàn tiền".
+6. Ngoại lệ 4.1: mở hai tab `/lab/queue`. Tab 1 bấm **Bắt đầu** một phiếu, rồi bấm **Bắt đầu** cùng phiếu đó ngay ở tab 2 (trong vòng 15 giây) → lỗi đỏ và phiếu tự chuyển lên khu "Đang thực hiện".
+7. Làm lại với ca khác, bấm **Hủy** chọn "Phòng khám không thực hiện được" → ở màn hình thu ngân, hóa đơn XN đó thành "Đã hoàn tiền".
 
 ## 9. Tự kiểm tra
 
@@ -296,3 +305,4 @@ const [reasonType, setReasonType] = useState('CUSTOMER');                 // m�
 4. `stage` (SAMPLING / ANALYZING) được lưu ở cột nào trong CSDL?
 5. Vì sao FE không tự kiểm tra "nhập đủ mọi chỉ số của gói" mà để backend?
 6. KTV hủy XN đã thu tiền và chọn "Khách tự hủy" — hóa đơn thành trạng thái gì?
+7. Vì sao `start` gọi `queue.refresh()` cả khi API lỗi? Vì sao không cần `try/catch`?

@@ -7,7 +7,7 @@
 
 | Mục | Giá trị |
 |---|---|
-| Vị trí | Panel **"Thuốc theo đơn"** cuối trang [InvoiceDetailPage.js:102](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L102): `<MedicineSale visitId={visitId} visitStatus={status} />` |
+| Vị trí | Panel **"Thuốc theo đơn"** cuối trang [InvoiceDetailPage.js:104](../../../fe/src/pages/Reception/InvoiceDetailPage.js#L104): `<MedicineSale visitId={visitId} visitStatus={status} />` |
 | File chính | [components/shared/MedicineSale.js](../../../fe/src/components/shared/MedicineSale.js): `MedicineSale`, `InvoiceEditor`, `StockCell` |
 | File in | [components/shared/PrintDocuments.js](../../../fe/src/components/shared/PrintDocuments.js): `PrintDialog`, `MedicineInvoiceDocument`, `PrescriptionDocument`; [lib/numberToWords.js](../../../fe/src/lib/numberToWords.js) (số tiền bằng chữ) |
 | API | `billingApi` [endpoints.js:175-182](../../../fe/src/api/endpoints.js#L175-L182) (billing-pharmacy-service), `visitsApi.prescription` |
@@ -57,7 +57,7 @@ sequenceDiagram
 
 ### Bước 1–2: Mở phần bán thuốc — `MedicineSale`
 
-[MedicineSale.js:85-113](../../../fe/src/components/shared/MedicineSale.js#L85-L113)
+[MedicineSale.js:95-123](../../../fe/src/components/shared/MedicineSale.js#L95-L123)
 
 ```js
 const prescription = useAsync(() => visitsApi.prescription(visitId).catch((problem) => { if (problem.status === 404) return null; throw problem; }), [visitId]);
@@ -66,7 +66,7 @@ const closed = CLOSED.includes(visitStatus);                                 // 
 const hasPrescription = Boolean(prescription.data);
 const missingDraft = closed && hasPrescription && Array.isArray(invoices.data) && invoices.data.length === 0;
 ```
-Ba tình huống hiển thị ([dòng 102-109](../../../fe/src/components/shared/MedicineSale.js#L102-L109)):
+Ba tình huống hiển thị ([dòng 112-119](../../../fe/src/components/shared/MedicineSale.js#L112-L119)):
 
 | Tình huống | Hiện gì |
 |---|---|
@@ -75,7 +75,7 @@ Ba tình huống hiển thị ([dòng 102-109](../../../fe/src/components/shared
 | Có đơn, đã chốt, chưa có hóa đơn | "Đang tạo hóa đơn thuốc nháp từ đơn…" + **tự tải lại** |
 | Có hóa đơn | `InvoiceEditor` |
 
-**Chờ hóa đơn nháp** [dòng 93-98](../../../fe/src/components/shared/MedicineSale.js#L93-L98)
+**Chờ hóa đơn nháp** [dòng 103-108](../../../fe/src/components/shared/MedicineSale.js#L103-L108)
 
 ```js
 useEffect(() => {
@@ -86,13 +86,13 @@ useEffect(() => {
 ```
 Cùng kỹ thuật với "Đang cấp số thứ tự…" ở UC-10: kết quả đến **bất đồng bộ** qua sự kiện, nên FE hỏi lại định kỳ cho tới khi có (`missingDraft` thành `false` → effect dừng và dọn `setInterval`). `Array.isArray(invoices.data)` để không nhầm lúc **đang tải** (`data` chưa có) với "không có hóa đơn".
 
-`const invoice = invoices.data?.[0];` ([dòng 100](../../../fe/src/components/shared/MedicineSale.js#L100)): một đơn chỉ có **một** hóa đơn thuốc (`prescription_id UNIQUE`), nên lấy phần tử đầu.
+`const invoice = invoices.data?.[0];` ([dòng 110](../../../fe/src/components/shared/MedicineSale.js#L110)): một đơn chỉ có **một** hóa đơn thuốc (`prescription_id UNIQUE`), nên lấy phần tử đầu.
 
-Nút **"In đơn thuốc"** luôn có khi có đơn ([dòng 106](../../../fe/src/components/shared/MedicineSale.js#L106)), dùng cho khách mua ngoài.
+Nút **"In đơn thuốc"** luôn có khi có đơn ([dòng 116](../../../fe/src/components/shared/MedicineSale.js#L116)), dùng cho khách mua ngoài.
 
 ### Bước 2: Chi tiết hóa đơn nháp — `InvoiceEditor`
 
-[MedicineSale.js:31-79](../../../fe/src/components/shared/MedicineSale.js#L31-L79)
+[MedicineSale.js:31-89](../../../fe/src/components/shared/MedicineSale.js#L31-L89)
 
 **Nạp số lượng vào form** [dòng 37-40](../../../fe/src/components/shared/MedicineSale.js#L37-L40)
 ```js
@@ -103,9 +103,9 @@ useEffect(() => {
 ```
 `quantities` là object `{ [medicineId]: "3" }` (chuỗi vì gắn vào `<input>`). Mỗi lần `invoice` đổi (sau khi lưu / thu) thì nạp lại từ máy chủ. Dòng thuốc được định danh theo **`medicineId`** (mỗi thuốc một dòng).
 
-**Thông tin tổng** [dòng 53-54](../../../fe/src/components/shared/MedicineSale.js#L53-L54): mã hóa đơn, trạng thái, trước VAT, VAT, giảm giá, **phải trả**, giờ thu, tên thu ngân (chỉ biết tên nếu chính người đang đăng nhập thu; FE không có API tra tên người khác).
+**Thông tin tổng** [dòng 62-63](../../../fe/src/components/shared/MedicineSale.js#L62-L63): mã hóa đơn, trạng thái, trước VAT, VAT, giảm giá, **phải trả**, giờ thu, tên thu ngân (chỉ biết tên nếu chính người đang đăng nhập thu; FE không có API tra tên người khác).
 
-**Bảng thuốc** [dòng 55-62](../../../fe/src/components/shared/MedicineSale.js#L55-L62)
+**Bảng thuốc** [dòng 64-71](../../../fe/src/components/shared/MedicineSale.js#L64-L71)
 
 | Cột | Khi hóa đơn `PENDING` | Khi đã thu / hủy |
 |---|---|---|
@@ -146,27 +146,53 @@ Giải thích:
 1. Gửi **mọi dòng** kèm số lượng mới (`PUT …/items` — thay cả danh sách dòng, là ngoại lệ được dùng `PUT` của quy chuẩn).
 2. **Số lượng 0 = bỏ dòng** (khách không mua thuốc đó). Không có nút xóa dòng riêng.
 3. Khách được mua **nhiều hơn / ít hơn / bằng** số bác sĩ kê; số kê chỉ để tham khảo. Giới hạn duy nhất là **tồn kho** (BR-24, ngoại lệ 4.1) → FE chặn trước, backend kiểm lại.
-4. Giảm giá nhập ô riêng ([dòng 64](../../../fe/src/components/shared/MedicineSale.js#L64)), áp cho **cả hóa đơn thuốc**; vượt tổng tiền → backend `BILL_1402` (ngoại lệ 4.2). Ô trống → `Number('') || 0` = 0.
+4. Giảm giá nhập ô riêng ([dòng 73](../../../fe/src/components/shared/MedicineSale.js#L73)), áp cho **cả hóa đơn thuốc**; vượt tổng tiền → backend `BILL_1402` (ngoại lệ 4.2). Ô trống → `Number('') || 0` = 0.
 5. Đặt **0 cho mọi dòng** → backend từ chối: "Hóa đơn phải còn ít nhất một dòng thuốc; nếu khách mua ngoài hãy hủy hóa đơn" (ngoại lệ 4.3).
-6. `onChanged` ([dòng 108](../../../fe/src/components/shared/MedicineSale.js#L108)) = tải lại hóa đơn và đơn thuốc → effect ở bước 2 nạp lại số lượng từ máy chủ.
+6. `onChanged` ([dòng 118](../../../fe/src/components/shared/MedicineSale.js#L118)) = tải lại hóa đơn và đơn thuốc → effect ở bước 2 nạp lại số lượng từ máy chủ.
+
+**Nhắc phải lưu trước khi thu — biến `dirty`** [dòng 56-59](../../../fe/src/components/shared/MedicineSale.js#L56-L59)
+
+```js
+const pending = invoice.paymentStatus === 'PENDING';
+// Thu tiền dùng số lượng / giảm giá ĐÃ LƯU trên máy chủ, nên còn thay đổi chưa lưu thì chưa cho thu
+const dirty = pending && (invoice.items.some((item) => quantities[item.medicineId] !== undefined && quantities[item.medicineId] !== String(item.quantity))
+  || (discount !== '' && Number(discount) !== Number(invoice.discountAmount ?? 0)));
+```
+`dirty` = "form khác với dữ liệu đã lưu trên máy chủ". Nó **không phải state** mà tính lại mỗi lần vẽ từ `quantities`, `discount` (đang nhập) và `invoice` (đã lưu), nên không bao giờ lệch. Khi `dirty` ([dòng 76-80](../../../fe/src/components/shared/MedicineSale.js#L76-L80)):
+- nút **"Thu tiền thuốc"** bị khóa;
+- nút **"Lưu thay đổi"** đổi thành nút chính (màu nổi);
+- hiện dòng "Bạn vừa sửa số lượng hoặc giảm giá: bấm “Lưu thay đổi” trước khi thu tiền." (`role="status"` để trình đọc màn hình đọc được).
+
+Sửa rồi gõ lại đúng số cũ → `dirty` tự về `false`, thu được ngay. Điều kiện `quantities[...] !== undefined` để tránh báo nhầm ở lần vẽ đầu, khi `useEffect` chưa kịp nạp số lượng vào form.
 
 ### Bước 5–7: "Thu tiền thuốc" — thu + trừ kho trong một thao tác
 
-[dòng 67](../../../fe/src/components/shared/MedicineSale.js#L67), [dòng 74-75](../../../fe/src/components/shared/MedicineSale.js#L74-L75)
+[dòng 76](../../../fe/src/components/shared/MedicineSale.js#L76), [dòng 84-85](../../../fe/src/components/shared/MedicineSale.js#L84-L85)
 
 ```js
 {dialog === 'pay' && <ConfirmDialog title="Thu tiền thuốc" confirmLabel="Đã thu tiền" …
-  onConfirm={async () => { await billingApi.confirmMedicinePayment(invoice.id); action.setNotice({ type: 'success', text: 'Đã thu tiền thuốc và trừ kho.' }); onChanged(); }}>
+  onConfirm={() => submit(() => billingApi.confirmMedicinePayment(invoice.id), 'Đã thu tiền thuốc và trừ kho.')}>
   Thu <strong>{formatMoney(invoice.payableAmount)}</strong> (theo giá hiện hành lúc thu) … Kho bị trừ ngay trong cùng thao tác và không hoàn tác được.</ConfirmDialog>}
 ```
-- Không gửi body: billing dùng **số lượng đã lưu** trên hóa đơn. ⚠️ Vì vậy nếu thu ngân sửa số lượng mà **chưa bấm "Lưu thay đổi"** rồi bấm "Thu tiền thuốc", số lượng vừa gõ **không** được dùng. Khi demo / hướng dẫn: luôn Lưu trước, rồi Thu.
+**`submit` — hàm chung cho thu và hủy** [dòng 50-54](../../../fe/src/components/shared/MedicineSale.js#L50-L54)
+
+```js
+const submit = async (request, text) => {
+  try { await request(); action.setNotice({ type: 'success', text }); }
+  catch (problem) { action.setNotice({ type: 'error', text: errorText(problem) }); }
+  onChanged();                                                              // thành công hay lỗi đều tải lại
+};
+```
+`submit` tự bắt lỗi nên `ConfirmDialog` luôn đóng; lỗi hiện ở Notice phía trên hóa đơn, và `onChanged()` tải lại hóa đơn + tồn kho. Nhờ vậy khi thiếu kho (`PHARM_1406`), cột "Tồn kho" hiện ngay con số mới để Lễ tân sửa số lượng.
+
+- Không gửi body: billing dùng **số lượng đã lưu** trên hóa đơn. Vì vậy mới cần `dirty` ở trên: nếu cho thu khi chưa lưu, khách sẽ trả tiền theo số lượng cũ.
 - Phía backend là **một `@Transactional` duy nhất** (bước 6–7): làm mới giá theo bảng giá hiện hành (BR-22) → `PAID` → trừ kho bằng `UPDATE … SET quantity_on_hand = quantity_on_hand - :qty WHERE … AND quantity_on_hand >= :qty` → ghi `inventory_transactions` (BR-23). Một thuốc thiếu kho → **rollback toàn bộ**, không trừ gì (EX-15, `PHARM_1406`, ngoại lệ 6.1).
 - Hai máy cùng bấm thu → một máy thành công, máy kia 409 (EX-16, ngoại lệ 6.2).
 - Sau đó billing phát `pharmacy.medicine_invoice_paid` (báo cáo doanh thu, email phiếu thu) và `pharmacy.low_stock` nếu thuốc xuống dưới mức tối thiểu. **Trạng thái đợt khám không đổi** (BR-20: ca hoàn tất chỉ phụ thuộc hóa đơn dịch vụ).
 
 ### Bước 8: In hóa đơn thuốc
 
-Nút "In hóa đơn thuốc" chỉ hiện khi `PAID` ([dòng 71-72](../../../fe/src/components/shared/MedicineSale.js#L71-L72)) → `MedicineInvoicePrintDialog` ([PrintDocuments.js:165-171](../../../fe/src/components/shared/PrintDocuments.js#L165-L171)).
+Nút "In hóa đơn thuốc" chỉ hiện khi `PAID` ([dòng 81-82](../../../fe/src/components/shared/MedicineSale.js#L81-L82)) → `MedicineInvoicePrintDialog` ([PrintDocuments.js:165-171](../../../fe/src/components/shared/PrintDocuments.js#L165-L171)).
 
 **Cơ chế in — `PrintDialog`** [PrintDocuments.js:133-151](../../../fe/src/components/shared/PrintDocuments.js#L133-L151)
 
@@ -193,11 +219,11 @@ useEffect(() => {
 
 ### Luồng 3.a: Khách mua thuốc ngoài
 
-[dòng 69](../../../fe/src/components/shared/MedicineSale.js#L69), [dòng 76-77](../../../fe/src/components/shared/MedicineSale.js#L76-L77)
+[dòng 78](../../../fe/src/components/shared/MedicineSale.js#L78), [dòng 86-87](../../../fe/src/components/shared/MedicineSale.js#L86-L87)
 ```js
-onConfirm={async () => { await billingApi.cancelMedicineInvoice(invoice.id); action.setNotice({ type: 'success', text: 'Đã hủy hóa đơn thuốc (kho không đổi).' }); onChanged(); }}
+onConfirm={() => submit(() => billingApi.cancelMedicineInvoice(invoice.id), 'Đã hủy hóa đơn thuốc (kho không đổi).')}
 ```
-- Hóa đơn → `CANCELLED`, **kho không đổi**, và đơn này **không lập lại** hóa đơn được nữa (thông báo [dòng 73](../../../fe/src/components/shared/MedicineSale.js#L73)).
+- Hóa đơn → `CANCELLED`, **kho không đổi**, và đơn này **không lập lại** hóa đơn được nữa (thông báo [dòng 83](../../../fe/src/components/shared/MedicineSale.js#L83)).
 - Khách cầm **đơn in** (`PrescriptionPrintDialog`, mẫu `PrescriptionDocument` [PrintDocuments.js:45-86](../../../fe/src/components/shared/PrintDocuments.js#L45-L86): chủ nuôi, thú cưng, loài/giống, tuổi, cân nặng gần nhất `latestWeight`, dị ứng, chẩn đoán, bảng thuốc, lời dặn, hẹn tái khám, chữ ký Bác sĩ).
 
 ## 5. Ngoại lệ
@@ -208,8 +234,9 @@ onConfirm={async () => { await billingApi.cancelMedicineInvoice(invoice.id); act
 | Số lượng âm / lẻ | FE | "Số lượng phải là số nguyên không âm (0 = bỏ dòng…)" |
 | 4.2 Giảm giá vượt tổng | `BILL_1402` | "Số tiền giảm giá vượt quá giá trị của hóa đơn này." |
 | 4.3 Bỏ hết các dòng | `SYS_1001` | "Hóa đơn phải còn ít nhất một dòng thuốc; nếu khách mua ngoài hãy hủy hóa đơn" |
-| 6.1 Kho vừa bị bán / điều chỉnh, không đủ lúc thu (EX-15) | `PHARM_1406` | "Kho không đủ thuốc để bán. Hãy sửa số lượng trong hóa đơn hoặc báo kho nhập thêm." — không trừ gì |
-| 6.2 Đã thu / đã hủy ở máy khác (EX-16) | `BILL_1403` / `BILL_1408` (409) | message trong `ConfirmDialog` |
+| 6.1 Kho vừa bị bán / điều chỉnh, không đủ lúc thu (EX-15) | `PHARM_1406` | "Kho không đủ thuốc để bán. Hãy sửa số lượng trong hóa đơn hoặc báo kho nhập thêm." ở Notice đỏ; hộp thoại đóng, tồn kho tải lại; không trừ gì |
+| Sửa số lượng / giảm giá mà chưa lưu | FE (`dirty`) | nút "Thu tiền thuốc" khóa + dòng nhắc "bấm “Lưu thay đổi” trước khi thu tiền" |
+| 6.2 Đã thu / đã hủy ở máy khác (EX-16) | `BILL_1403` / `BILL_1408` (409) | Notice đỏ; hộp thoại đóng, hóa đơn tải lại thành "Đã thanh toán" / "Đã hủy" |
 | Thuốc chưa có giá hiện hành | `PHARM_1412` | "Thuốc này chưa có giá bán đang áp dụng…" |
 | Hóa đơn nháp chưa tới | – | "Đang tạo hóa đơn thuốc nháp từ đơn…" + tự tải lại 2 giây |
 
@@ -221,7 +248,9 @@ onConfirm={async () => { await billingApi.cancelMedicineInvoice(invoice.id); act
 | `StockCell` | [MedicineSale.js:16](../../../fe/src/components/shared/MedicineSale.js#L16) | Tồn kho + cảnh báo khi gõ |
 | `InvoiceEditor` | [MedicineSale.js:31](../../../fe/src/components/shared/MedicineSale.js#L31) | Sửa / thu / hủy / in hóa đơn thuốc |
 | `save` | [MedicineSale.js:42](../../../fe/src/components/shared/MedicineSale.js#L42) | Lưu số lượng + giảm giá |
-| `MedicineSale` | [MedicineSale.js:85](../../../fe/src/components/shared/MedicineSale.js#L85) | Chọn hiển thị, chờ hóa đơn nháp |
+| `submit` | [MedicineSale.js:51](../../../fe/src/components/shared/MedicineSale.js#L51) | Gọi API thu / hủy, báo kết quả, luôn tải lại |
+| `dirty` | [MedicineSale.js:58](../../../fe/src/components/shared/MedicineSale.js#L58) | Còn thay đổi chưa lưu → chưa cho thu |
+| `MedicineSale` | [MedicineSale.js:95](../../../fe/src/components/shared/MedicineSale.js#L95) | Chọn hiển thị, chờ hóa đơn nháp |
 | `PrescriptionDocument` | [PrintDocuments.js:45](../../../fe/src/components/shared/PrintDocuments.js#L45) | Mẫu đơn thuốc A5 |
 | `MedicineInvoiceDocument` | [PrintDocuments.js:88](../../../fe/src/components/shared/PrintDocuments.js#L88) | Mẫu hóa đơn bán lẻ thuốc |
 | `PrintDialog` | [PrintDocuments.js:133](../../../fe/src/components/shared/PrintDocuments.js#L133) | Xem trước + in qua `createPortal` |
@@ -232,16 +261,16 @@ onConfirm={async () => { await billingApi.cancelMedicineInvoice(invoice.id); act
 
 1. Làm UC-09 với đơn 2 thuốc cho Lu, chốt ca.
 2. `letan_hoa` → `/reception/invoices` tab **Chốt ca** → mở ca: cuối trang thấy đơn + hóa đơn nháp (có thể thoáng thấy "Đang tạo hóa đơn thuốc nháp…").
-3. Gõ số lượng lớn hơn tồn → `StockCell` đỏ; **Lưu thay đổi** → bị chặn. Đặt 0 cho một thuốc + giảm giá 5 000 → **Lưu thay đổi**.
+3. Gõ số lượng lớn hơn tồn → `StockCell` đỏ; **Lưu thay đổi** → bị chặn. Đặt 0 cho một thuốc + giảm giá 5 000: để ý nút "Thu tiền thuốc" mờ đi và có dòng nhắc → **Lưu thay đổi** → nút sáng lại.
 4. **Thu tiền thuốc** → "Đã thu tiền thuốc và trừ kho." → **In hóa đơn thuốc**: xem dòng "Số tiền viết bằng chữ".
 5. Đăng nhập `admin` → Thuốc: tồn giảm đúng số đã bán, có dòng nhật ký "Bán thuốc".
-6. Thử EX-15: mở hóa đơn ở tab A; ở tab B (Admin) điều chỉnh kho thuốc đó về 0; quay lại tab A bấm **Thu tiền thuốc** → `PHARM_1406`, kho không đổi.
+6. Thử EX-15: mở hóa đơn ở tab A; ở tab B (Admin) điều chỉnh kho thuốc đó về 0; quay lại tab A bấm **Thu tiền thuốc** → `PHARM_1406`, kho không đổi, cột Tồn kho ở tab A tự cập nhật "Hết hàng".
 
 ## 8. Tự kiểm tra
 
 1. Ai tạo hóa đơn thuốc nháp, khi nào, bằng cơ chế gì? Vì sao FE phải tải lại mỗi 2 giây?
 2. Vì sao cột đơn giá ghi "cập nhật lúc thu"? Quy tắc nào?
-3. Thu ngân gõ số lượng mới rồi bấm thẳng "Thu tiền thuốc" (không Lưu) thì billing dùng số lượng nào?
+3. Billing dùng số lượng nào khi thu: số đang gõ hay số đã lưu? FE ngăn thu ngân thu nhầm bằng biến nào, và vì sao biến đó không cần là `useState`?
 4. Bỏ một thuốc khỏi hóa đơn bằng cách nào? Bỏ hết thì sao?
 5. Vì sao "thu tiền + trừ kho + nhật ký kho" phải là một giao dịch? Nếu tách làm hai lệnh thì rủi ro gì?
 6. `PrintDialog` dùng `createPortal` và `setTimeout(…, 50)` để làm gì?

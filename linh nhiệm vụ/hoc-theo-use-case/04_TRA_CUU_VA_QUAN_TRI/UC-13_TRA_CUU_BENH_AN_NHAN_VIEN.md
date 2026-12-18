@@ -10,7 +10,7 @@
 | Lễ tân | `/reception/history` (menu **Tra cứu bệnh án**) | [App.js:76](../../../fe/src/App.js#L76) | [Reception/HistoryPage.js](../../../fe/src/pages/Reception/HistoryPage.js) |
 | Bác sĩ | `/vet/history` (và `?petId=` từ nút "Bệnh án trước đây" trong hồ sơ khám) | [App.js:83](../../../fe/src/App.js#L83) | [Veterinarian/HistoryPage.js](../../../fe/src/pages/Veterinarian/HistoryPage.js) |
 
-Hai trang vỏ chỉ 10 dòng, khác nhau ở `StaffLayout area` (menu) và câu giới thiệu. **Toàn bộ logic nằm ở một component dùng chung**: [components/shared/HistoryLookup.js](../../../fe/src/components/shared/HistoryLookup.js) (42 dòng). Đây là mẫu "một component, nhiều vai trò": sửa một chỗ, cả Lễ tân và Bác sĩ cùng được cập nhật.
+Hai trang vỏ chỉ 10 dòng, khác nhau ở `StaffLayout area` (menu) và câu giới thiệu. **Toàn bộ logic nằm ở một component dùng chung**: [components/shared/HistoryLookup.js](../../../fe/src/components/shared/HistoryLookup.js) (47 dòng). Đây là mẫu "một component, nhiều vai trò": sửa một chỗ, cả Lễ tân và Bác sĩ cùng được cập nhật.
 
 Nút dẫn vào từ trang khám: [VisitPage.js:377](../../../fe/src/pages/Veterinarian/VisitPage.js#L377) `<Link to={`/vet/history?petId=${v.petId}`}>Bệnh án trước đây</Link>` → mở thẳng bệnh án của thú cưng đang khám.
 
@@ -18,7 +18,7 @@ Nút dẫn vào từ trang khám: [VisitPage.js:377](../../../fe/src/pages/Veter
 
 | | UC-12 Chủ nuôi | UC-13 Nhân viên |
 |---|---|---|
-| Chọn thú cưng | ô chọn trong danh sách thú cưng **của mình** | **tìm kiếm** mọi thú cưng theo tên / mã / microchip |
+| Chọn thú cưng | ô chọn trong danh sách thú cưng **của mình** | **tìm kiếm** mọi thú cưng theo tên / mã / microchip, hoặc SĐT chủ nuôi |
 | Đợt khám trả về | chỉ `COMPLETED` | **mọi trạng thái** (đang khám, chờ kết quả, đã hủy…) |
 | Thông tin thú cưng ở đầu | không | có: tên, loài, giống, tuổi, mã, lưu ý |
 
@@ -34,8 +34,12 @@ sequenceDiagram
   participant GW as Gateway → clinical-service
   NV->>HL: gõ "mil" vào ô tìm
   Note over HL: useDebounced chờ 350 ms; < 2 ký tự thì skip
-  HL->>GW: GET /api/v1/pets?keyword=mil&size=8
-  GW-->>HL: tối đa 8 thú cưng (tên / mã / microchip chứa "mil")
+  alt gõ đủ 10 số (0xxxxxxxxx)
+    HL->>GW: GET /api/v1/pets?ownerPhone=09…&page=0&size=8
+  else tên / mã
+    HL->>GW: GET /api/v1/pets?keyword=mil&page=0&size=8
+  end
+  GW-->>HL: trang kết quả, 8 thú cưng mỗi trang, kèm tên + SĐT chủ nuôi
   NV->>HL: "Xem bệnh án" trên một dòng
   HL->>HL: setParams({petId}) → URL ?petId=…
   HL->>TL: <Timeline key={petId} petId={petId}>
@@ -50,27 +54,31 @@ sequenceDiagram
 
 ### Bước 1: Tìm thú cưng — `HistoryLookup`
 
-[HistoryLookup.js:23-42](../../../fe/src/components/shared/HistoryLookup.js#L23-L42)
+[HistoryLookup.js:23-47](../../../fe/src/components/shared/HistoryLookup.js#L23-L47)
 
 ```js
 const [params, setParams] = useSearchParams();
 const petId = params.get('petId');                                      // thú cưng đang xem lấy thẳng từ URL
 const [keyword, setKeyword] = useState('');
+const [page, setPage] = useState(0);
 const search = useDebounced(keyword);
-const pets = useAsync(() => petsApi.list({ keyword: search, size: 8 }), [search], { skip: search.trim().length < 2 });
-const found = search.trim().length >= 2 ? pets.data?.items || [] : [];
+const term = search.trim();
+const byPhone = /^0\d{9}$/.test(term);                                   // đủ 10 số, bắt đầu bằng 0 → coi là SĐT chủ nuôi
+const pets = useAsync(() => petsApi.list({ keyword: byPhone ? undefined : term, ownerPhone: byPhone ? term : undefined, page, size: 8 }),
+                      [term, page], { skip: term.length < 2 });
+const found = term.length >= 2 ? pets.data?.items || [] : [];
 ```
 Giải thích kỹ:
 1. **`useDebounced`** (350 ms): gõ "milo" không bắn 4 request ("m", "mi", "mil", "milo"), chỉ bắn khi người dùng **ngừng gõ**.
 2. **`skip` khi < 2 ký tự**: một chữ cái khớp quá nhiều thú cưng, vô ích. `useAsync` có tùy chọn `skip` nên không gọi API.
 3. `found` cũng kiểm `>= 2` lần nữa: khi người dùng xóa bớt về 1 ký tự, `pets.data` vẫn còn kết quả cũ → không được hiện.
-4. `size: 8`: ô tìm nhanh, không phân trang. Muốn ra đúng thì gõ thêm.
-5. **`petId` đọc từ URL, không có state riêng**: nút "Xem bệnh án" chỉ `setParams({ petId: row.id })` ([dòng 37](../../../fe/src/components/shared/HistoryLookup.js#L37)). Nhờ vậy link `/vet/history?petId=…` từ trang khám mở thẳng bệnh án, và nút Back của trình duyệt quay lại thú cưng trước.
+4. **Phân trang 8 dòng / trang** bằng `Pager` ([dòng 42](../../../fe/src/components/shared/HistoryLookup.js#L42)). Gõ từ khóa mới thì `setPage(0)` ngay trong `onChange` của ô tìm ([dòng 36](../../../fe/src/components/shared/HistoryLookup.js#L36)): không về trang đầu thì từ khóa mới có thể chỉ có 1 trang mà ta đang đứng ở trang 3, màn hình trống.
+5. **`petId` đọc từ URL, không có state riêng**: nút "Xem bệnh án" chỉ `setParams({ petId: row.id })` ([dòng 42](../../../fe/src/components/shared/HistoryLookup.js#L42)). Nhờ vậy link `/vet/history?petId=…` từ trang khám mở thẳng bệnh án, và nút Back của trình duyệt quay lại thú cưng trước.
 6. Backend tìm `keyword` trong **tên, mã thú cưng (`PET-…`), số microchip** ([PetServiceImpl.java:251-255](../../../vetclinic-backend/clinical-service/src/main/java/com/vetclinic/clinical/service/impl/PetServiceImpl.java#L251-L255)).
 
-Ba trạng thái hiển thị ([dòng 33-38](../../../fe/src/components/shared/HistoryLookup.js#L33-L38)): "Đang tìm…", bảng kết quả (tên + mã, loài + giống, nút), "Không tìm thấy thú cưng nào." (ngoại lệ 2.1).
+**Tìm theo số điện thoại chủ nuôi** (đặc tả bước 1: "tên, mã thú cưng **hoặc số điện thoại chủ nuôi**"): backend tách thành hai tham số. `keyword` so **gần đúng** (chứa chuỗi), `ownerPhone` so **chính xác** với SĐT chụp trên hồ sơ thú cưng ([PetServiceImpl.java:247-250](../../../vetclinic-backend/clinical-service/src/main/java/com/vetclinic/clinical/service/impl/PetServiceImpl.java#L247-L250)). Người dùng chỉ có **một** ô nhập, nên FE đoán ý định bằng biểu thức chính quy `/^0\d{9}$/`: `^` đầu chuỗi, `0` số 0 đầu, `\d{9}` đúng 9 chữ số, `$` hết chuỗi. Mới gõ một phần SĐT thì chưa khớp, hệ thống vẫn tìm theo `keyword` và không ra kết quả; phụ đề panel ghi rõ "đủ số điện thoại". Tham số là `undefined` thì `client.js` bỏ khỏi URL, nên mỗi lần chỉ gửi một trong hai. Trang Thú cưng của Lễ tân (UC-P06) dùng cùng quy tắc.
 
-**Chỗ lệch với đặc tả**: UC-13 bước 1 ghi "tìm theo tên, mã thú cưng **hoặc số điện thoại chủ nuôi**". `HistoryLookup` chỉ gửi `keyword`; tìm theo SĐT cần tham số riêng `ownerPhone` (backend đã hỗ trợ, so khớp **chính xác** với SĐT chụp trên hồ sơ thú cưng, [PetServiceImpl.java:247-250](../../../vetclinic-backend/clinical-service/src/main/java/com/vetclinic/clinical/service/impl/PetServiceImpl.java#L247-L250)) nhưng FE trang này chưa gửi. Trang **Khách hàng / Thú cưng** của Lễ tân (UC-P05, UC-P06) có tìm theo SĐT. Nếu muốn bổ sung: khi chuỗi nhập toàn chữ số thì gọi `petsApi.list({ ownerPhone: search, size: 8 })`.
+Ba trạng thái hiển thị ([dòng 37-43](../../../fe/src/components/shared/HistoryLookup.js#L37-L43)): "Đang tìm…", bảng kết quả (tên + mã, loài + giống, **chủ nuôi + SĐT**, nút), "Không tìm thấy thú cưng nào." (ngoại lệ 2.1). Cột Chủ nuôi giúp phân biệt hai bé trùng tên.
 
 ### Bước 2–4: Toàn bộ đợt khám — `Timeline`
 
@@ -87,11 +95,11 @@ function Timeline({ petId }) {
 ```
 - Hai `useAsync` **độc lập**, mỗi cái một `AsyncView`: dòng giới thiệu và danh sách tải / báo lỗi riêng, cái này chậm không chặn cái kia.
 - `formatAge(dateOfBirth)` ([lib/format.js](../../../fe/src/lib/format.js)) đổi ngày sinh thành "2 tuổi 3 tháng".
-- `<Timeline key={petId} …>` ([dòng 40](../../../fe/src/components/shared/HistoryLookup.js#L40)): như UC-12, đổi thú cưng thì `page` về 0.
-- Mỗi thẻ `MedicalEntry` có **Bác sĩ phụ trách** (bước 2 "kèm thông tin Bác sĩ phụ trách") và huy hiệu "Đã khóa" nếu tài khoản Bác sĩ đó đã bị khóa (EX-17). Thẻ hiện cả ca đang dở / đã hủy với huy hiệu trạng thái tương ứng.
+- `<Timeline key={petId} …>` ([dòng 45](../../../fe/src/components/shared/HistoryLookup.js#L45)): như UC-12, đổi thú cưng thì `page` về 0.
+- Mỗi thẻ `MedicalEntry` có **Bác sĩ phụ trách** (bước 2 "kèm thông tin Bác sĩ phụ trách") và huy hiệu "Đã khóa" nếu tài khoản Bác sĩ đó đã bị khóa (EX-17). Thẻ hiện cả ca đang dở / đã hủy với huy hiệu trạng thái tương ứng. Thẻ thu gọn sẵn, bấm "Xem chi tiết" để mở (như UC-12): lướt nhanh được cả quá trình bệnh trước khi đọc kỹ một đợt.
 
 ### Bước 5–6: Xem ảnh
-Giống UC-12 / UC-08: `AttachmentView` xin URL ký tạm; nhân viên được cấp URL cho mọi thú cưng.
+Giống UC-12: bấm "Xem ảnh" thì `AttachmentView` (chế độ `onDemand`) mới xin URL ký tạm; nhân viên được cấp URL cho mọi thú cưng.
 
 ## 5. Trang phụ: "Ca đã xử lý" (Lễ tân) / "Ca đã khám" (Bác sĩ)
 
@@ -142,7 +150,7 @@ Không có API thống kê riêng: gọi danh sách với **`size: 1`** rồi l�
 | Gõ < 2 ký tự | không tìm (gợi ý "từ 2 ký tự" ở phụ đề panel) |
 | Thú cưng chưa có đợt khám | "Thú cưng này chưa có đợt khám nào." |
 | `?petId=` sai / đã xóa | `AsyncView` của `Timeline` báo lỗi "Không tìm thấy hồ sơ thú cưng" (`APPT_1201`) |
-| 6.1 URL ảnh hết hạn | `AttachmentView` tự xin lại |
+| 6.1 URL ảnh hết hạn | "Liên kết xem … đã hết hạn." + nút "Xem ảnh" để xin lại |
 | (Ca đã xử lý) khoảng ngày sai / > 366 ngày | khối đỏ, không gọi API, nút Xuất CSV khóa |
 
 ## 7. Bảng hàm
@@ -150,7 +158,7 @@ Không có API thống kê riêng: gọi danh sách với **`size: 1`** rồi l�
 | Tên | File:dòng | Làm gì |
 |---|---|---|
 | `Timeline` | [HistoryLookup.js:10](../../../fe/src/components/shared/HistoryLookup.js#L10) | Thông tin thú cưng + các đợt khám |
-| `HistoryLookup` | [HistoryLookup.js:23](../../../fe/src/components/shared/HistoryLookup.js#L23) | Ô tìm + chọn thú cưng qua `?petId=` |
+| `HistoryLookup` | [HistoryLookup.js:23](../../../fe/src/components/shared/HistoryLookup.js#L23) | Ô tìm (tên / mã / SĐT chủ nuôi), phân trang, chọn thú cưng qua `?petId=` |
 | `ProcessedVisitsView` | [ProcessedVisitsView.js:54](../../../fe/src/components/shared/ProcessedVisitsView.js#L54) | Lọc, thống kê, danh sách, xuất CSV |
 | `RANGES`, `daysBetween` | [ProcessedVisitsView.js:22](../../../fe/src/components/shared/ProcessedVisitsView.js#L22), [:47](../../../fe/src/components/shared/ProcessedVisitsView.js#L47) | Khoảng ngày nhanh, đếm ngày |
 | `csvCell`, `toCsv`, `downloadCsv`, `fetchAllPages` | [exportCsv.js](../../../fe/src/lib/exportCsv.js) | Tạo và tải tệp CSV |
@@ -159,7 +167,7 @@ Không có API thống kê riêng: gọi danh sách với **`size: 1`** rồi l�
 
 1. `letan_hoa` → **Tra cứu bệnh án** → gõ "l" (không tìm), gõ "lu" → kết quả → **Xem bệnh án**: thấy cả ca đang khám dở (nếu có), khác với `khach_lan` ở UC-12.
 2. `bs_tien` đang khám một ca → bấm **Bệnh án trước đây** → mở `/vet/history?petId=…` đúng thú cưng đó. Bấm Back → quay lại hồ sơ khám.
-3. Thử gõ số điện thoại `khach_lan` vào ô tìm → "Không tìm thấy" (chỗ lệch đã nêu ở mục 4).
+3. Gõ đủ số điện thoại của `khach_lan` vào ô tìm → ra Lu và Milo; tab Network thấy `ownerPhone=` thay cho `keyword=`. Xóa bớt một số → "Không tìm thấy thú cưng nào."
 4. `letan_hoa` → **Ca đã xử lý** → bấm "7 ngày", lọc một Bác sĩ, tích "Chỉ ca tôi tiếp nhận" → **Xuất Excel (CSV)** → mở bằng Excel: tiếng Việt đúng, SĐT giữ số 0.
 
 ## 9. Tự kiểm tra
@@ -170,3 +178,4 @@ Không có API thống kê riêng: gọi danh sách với **`size: 1`** rồi l�
 4. Cùng một API `medical-history`, vì sao Lễ tân thấy ca đã hủy còn chủ nuôi không?
 5. Trang "Ca đã xử lý" đếm số ca hoàn tất bằng cách nào khi không có API thống kê?
 6. `csvCell` xử lý ba vấn đề gì của Excel?
+7. Một ô nhập duy nhất, FE biết người dùng đang tìm theo SĐT bằng cách nào? Vì sao không gửi cả `keyword` lẫn `ownerPhone`?

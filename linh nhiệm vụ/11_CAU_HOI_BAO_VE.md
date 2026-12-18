@@ -63,7 +63,7 @@ Backend trả `errorCode` (ví dụ `CLIN_1306`); `client.js` ném `ApiError`; `
 Không phải lỗi. Backend phát phiếu **bất đồng bộ** (sự kiện RabbitMQ → clinical ghi Redis), thường < 1 giây. Giao diện hiện "Đã thu tiền. Đang cấp số thứ tự…" và tự tải lại mỗi 1,5 giây tới khi thấy phiếu (tối đa 20 giây). Đây là **nhất quán sau** của microservice được xử lý trên giao diện. Tương tự hóa đơn thuốc nháp sau khi chốt ca.
 
 **C5 ★★ Hai thu ngân cùng thu một hóa đơn?**
-Nút có chống bấm đúp ở FE; nếu hai máy khác nhau thì backend chặn (409 `BILL_1403` / `SYS_1005`), FE hiện "Hóa đơn này đã được thanh toán" và tải lại.
+Nút có chống bấm đúp ở FE; nếu hai máy khác nhau thì backend chặn (409 `BILL_1403` / `SYS_1005`), FE đóng hộp thoại, hiện "Hóa đơn này đã được thanh toán" và tự tải lại bảng kê.
 
 **C6 ★★ Id trong hệ thống là gì, FE xử lý ra sao?**
 UUID dạng chuỗi. Không ép sang số; so sánh bằng `sameId` (chuỗi) vì id từ URL / ô chọn luôn là chuỗi.
@@ -91,7 +91,7 @@ Chỉ cần 3 lệnh, backend dùng WebSocket thuần (không SockJS); ~60 dòng
 ## E. Nghiệp vụ trên màn hình (hội đồng hay hỏi khi xem demo)
 
 **E1 ★ Vì sao ca vừa tiếp nhận chưa có trong hàng đợi Bác sĩ?**
-Quy tắc v4.0: nộp phí khám xong mới phát phiếu. Ca nằm ở mục "Chờ nộp phí khám" trên bảng điều phối. Ca cấp cứu thì có phiếu ngay.
+Quy tắc v4.0: nộp phí khám xong mới phát phiếu. Ca nằm ở mục "Chờ nộp phí khám" trên bảng điều phối. Ca cấp cứu thì không chờ nộp phí: hệ thống tự phát phiếu ưu tiên cao nhất ngay sau khi tiếp nhận (qua sự kiện, thường dưới 1 giây).
 
 **E2 ★ Gợi ý Bác sĩ ít người chờ nhất lấy ở đâu?**
 Backend tính (`suggestedDoctorId`) từ số phiếu chờ trên Redis; FE chỉ đánh dấu "gợi ý". Lễ tân vẫn được chọn Bác sĩ khác, kể cả đang bận.
@@ -103,13 +103,13 @@ Backend tính (`suggestedDoctorId`) từ số phiếu chờ trên Redis; FE ch�
 Backend so giá trị với khoảng tham chiếu **theo loài** và trả `LOW / NORMAL / HIGH`; FE tô vàng / xanh / đỏ.
 
 **E5 ★★ Ảnh X-quang hiển thị bằng cách nào khi `<img>` không gửi được token?**
-Xin URL ký tạm (hạn 1 giờ) qua API có JWT rồi gắn vào `<img>`; gần hết hạn hoặc ảnh lỗi thì tự xin lại.
+Xin URL ký tạm (hạn 1 giờ) qua API có JWT rồi gắn vào `<img>`; ở màn hình khám, gần hết hạn hoặc ảnh lỗi thì tự xin lại. Trong bệnh án, ảnh chỉ tải khi bấm "Xem ảnh" (một thú cưng có thể có hàng chục ảnh); hết hạn thì báo và bấm lại.
 
 **E6 ★★ Hủy dịch vụ X-quang đã nộp tiền thì có hoàn không?**
 Hộp thoại bắt chọn nguyên nhân: khách tự hủy → không hoàn; phòng khám không làm được → hoàn tiền (hóa đơn "Đã hoàn tiền"). Phí khám không bao giờ hoàn.
 
 **E7 ★ Thiếu thuốc trong kho khi thu tiền thuốc?**
-FE cảnh báo trước (vượt tồn, dưới mức tối thiểu) và chặn lưu số vượt tồn; nếu vẫn thiếu lúc thu, backend rollback (`PHARM_1406`), FE hiện "Kho không đủ thuốc… hãy sửa số lượng".
+FE cảnh báo trước (vượt tồn, dưới mức tối thiểu) và chặn lưu số vượt tồn; nếu vẫn thiếu lúc thu, backend rollback (`PHARM_1406`), FE hiện "Kho không đủ thuốc… hãy sửa số lượng" và tải lại tồn kho mới. Sửa số lượng mà chưa bấm "Lưu thay đổi" thì nút thu tiền bị khóa, vì backend thu theo số đã lưu.
 
 ## F. Thiết kế, UX, kiểm thử
 
@@ -123,7 +123,7 @@ CSS media query ≤ 860 px: 1 cột, sidebar thành menu trượt, bảng cuộn
 Skip link, `<dialog>` gốc quản lý focus, `role="alert"` / `"status"`, nhãn cho mọi ô nhập, `aria-*`.
 
 **F4 ★ Kiểm thử frontend thế nào?**
-36 unit test (lớp API, STOMP, định dạng, phân quyền, kỳ báo cáo) + 2 bộ e2e điều khiển Chrome thật: luồng khám đầy đủ (72 kiểm tra) và quét mọi trang theo 6 vai trò (47 kiểm tra), đều đạt.
+77 unit test (lớp API, STOMP, định dạng, phân quyền, kỳ báo cáo, và các luồng màn hình theo từng use case như "hóa đơn đã thu ở nơi khác thì báo lỗi và tải lại") + 2 bộ e2e điều khiển Chrome thật: luồng khám đầy đủ (72 kiểm tra) và quét mọi trang theo 6 vai trò (47 kiểm tra), đều đạt.
 
 **F5 ★★ Triển khai giao diện thế nào?**
 Docker multi-stage: Node build → nginx phục vụ tệp tĩnh, SPA fallback, cache theo hash, header bảo mật; cổng 3000; địa chỉ Gateway nhúng lúc build.

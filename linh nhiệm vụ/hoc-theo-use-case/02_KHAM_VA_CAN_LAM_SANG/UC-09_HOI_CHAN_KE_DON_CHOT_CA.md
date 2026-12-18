@@ -7,7 +7,7 @@
 
 | Đường vào | Khi nào | Code |
 |---|---|---|
-| **Luồng chính** | ca `RESULTS_READY` (đủ kết quả CLS) → "Bắt đầu giai đoạn 2" | [TodayPage.js:45-50](../../../fe/src/pages/Veterinarian/TodayPage.js#L45-L50) hoặc [VisitPage.js:404-408](../../../fe/src/pages/Veterinarian/VisitPage.js#L404-L408) |
+| **Luồng chính** | ca `RESULTS_READY` (đủ kết quả CLS) → "Bắt đầu giai đoạn 2" | [TodayPage.js:45-50](../../../fe/src/pages/Veterinarian/TodayPage.js#L45-L50) hoặc [VisitPage.js:405-409](../../../fe/src/pages/Veterinarian/VisitPage.js#L405-L409) |
 | **Luồng 1.a** | ca không làm CLS, vẫn `IN_PROGRESS` từ UC-06 | Bác sĩ chỉ việc chuyển sang tab "Kết luận" |
 
 | Mục | Giá trị |
@@ -47,7 +47,7 @@ sequenceDiagram
 
 ## 3. Trang `VisitPage` hiển thị gì theo trạng thái ca
 
-[VisitPage.js:354-434](../../../fe/src/pages/Veterinarian/VisitPage.js#L354-L434). Một component, nhiều khối hiện / ẩn theo `v.status` và `mine`:
+[VisitPage.js:354-435](../../../fe/src/pages/Veterinarian/VisitPage.js#L354-L435). Một component, nhiều khối hiện / ẩn theo `v.status` và `mine`:
 
 | Trạng thái | `mine` (Bác sĩ phụ trách) | Hiện gì | Dòng |
 |---|---|---|---|
@@ -55,11 +55,11 @@ sequenceDiagram
 | có `doctorId` khác mình | false | cảnh báo "Ca này thuộc bác sĩ khác — bạn chỉ xem được" | [384](../../../fe/src/pages/Veterinarian/VisitPage.js#L384) |
 | `WAITING` | true | `StartExam` (UC-06) | [386-389](../../../fe/src/pages/Veterinarian/VisitPage.js#L386-L389) |
 | `IN_PROGRESS` | true | **6 tab** + nút "Hủy ca / chuyển viện" | [391-400](../../../fe/src/pages/Veterinarian/VisitPage.js#L391-L400) |
-| `WAITING_RESULTS` | – | thông báo "Đang chờ kỹ thuật viên…" | [402](../../../fe/src/pages/Veterinarian/VisitPage.js#L402) |
-| `RESULTS_READY` | true | panel "Đã có đủ kết quả": **Bắt đầu giai đoạn 2** / **Khách bỏ về — đóng ca** | [404-408](../../../fe/src/pages/Veterinarian/VisitPage.js#L404-L408) |
-| `WAITING_PAYMENT`, `COMPLETED` | – | "Hồ sơ đã chốt…" + nút **Mở lại hồ sơ** (chỉ `WAITING_PAYMENT`) + `PrescriptionSummaryPanel` | [410-411](../../../fe/src/pages/Veterinarian/VisitPage.js#L410-L411), [417](../../../fe/src/pages/Veterinarian/VisitPage.js#L417) |
-| khác `IN_PROGRESS` | – | các panel chỉ xem: Sinh hiệu, Hồ sơ khám, Dịch vụ | [413-419](../../../fe/src/pages/Veterinarian/VisitPage.js#L413-L419) |
-| có kết quả CLS | – | "Kết quả cận lâm sàng" (`LabResultsTable`, `ImagingResults`) | [420-422](../../../fe/src/pages/Veterinarian/VisitPage.js#L420-L422) |
+| `WAITING_RESULTS` | – | panel "Đang chờ kết quả"; nếu là Bác sĩ phụ trách (`mine`) có nút **Khách bỏ về — đóng ca** | [402-403](../../../fe/src/pages/Veterinarian/VisitPage.js#L402-L403) |
+| `RESULTS_READY` | true | panel "Đã có đủ kết quả": **Bắt đầu giai đoạn 2** / **Khách bỏ về — đóng ca** | [405-409](../../../fe/src/pages/Veterinarian/VisitPage.js#L405-L409) |
+| `WAITING_PAYMENT`, `COMPLETED` | – | "Hồ sơ đã chốt…" + nút **Mở lại hồ sơ** (chỉ `WAITING_PAYMENT`) + `PrescriptionSummaryPanel` | [411-412](../../../fe/src/pages/Veterinarian/VisitPage.js#L411-L412), [418](../../../fe/src/pages/Veterinarian/VisitPage.js#L418) |
+| khác `IN_PROGRESS` | – | các panel chỉ xem: Sinh hiệu, Hồ sơ khám, Dịch vụ | [414-420](../../../fe/src/pages/Veterinarian/VisitPage.js#L414-L420) |
+| có kết quả CLS | – | "Kết quả cận lâm sàng" (`LabResultsTable`, `ImagingResults`) | [421-423](../../../fe/src/pages/Veterinarian/VisitPage.js#L421-L423) |
 
 Các biến tính sẵn trong hàm render [dòng 370-375](../../../fe/src/pages/Veterinarian/VisitPage.js#L370-L375):
 ```js
@@ -76,25 +76,32 @@ const latest = (key) => [...vitals].reverse().find((row) => row[key] != null)?.[
 
 Hai nơi gọi cùng một API:
 - Trang hàng đợi [TodayPage.js:45-50](../../../fe/src/pages/Veterinarian/TodayPage.js#L45-L50): nút đổi chữ thành **"Bắt đầu giai đoạn 2"** khi `visit.status === 'RESULTS_READY'`, gọi `startPhase2` **rồi** mới chuyển trang; lỗi thì ở lại (`if (!(await …)) return;`).
-- Trang hồ sơ [VisitPage.js:406](../../../fe/src/pages/Veterinarian/VisitPage.js#L406):
+- Trang hồ sơ [VisitPage.js:407](../../../fe/src/pages/Veterinarian/VisitPage.js#L407):
 ```js
 <Button variant="primary" busy={action.busy} onClick={async () => { if (await action.run(() => visitsApi.startPhase2(v.id), 'Đã bắt đầu giai đoạn 2.')) visit.refresh(); }}>Bắt đầu giai đoạn 2</Button>
 ```
-Sau `visit.refresh()`, ca là `IN_PROGRESS` → 6 tab hiện lại. **Bệnh án tổng hợp** (bước 2) nằm ngay trong các tab: Sinh hiệu (mọi lần đo), Dịch vụ (trạng thái từng XN / CĐHA), còn kết quả XN và ảnh CĐHA hiện ở panel "Kết quả cận lâm sàng" khi ca không ở `IN_PROGRESS`, và trong bệnh án ([MedicalEntry.js](../../../fe/src/components/shared/MedicalEntry.js)).
+Sau `visit.refresh()`, ca là `IN_PROGRESS` → 6 tab hiện lại. **Bệnh án tổng hợp** (bước 2) nằm ngay trong các tab: Sinh hiệu (mọi lần đo), Dịch vụ (trạng thái từng XN / CĐHA), còn kết quả XN và ảnh CĐHA hiện ở panel "Kết quả cận lâm sàng" ngay dưới khu tab ([dòng 421-423](../../../fe/src/pages/Veterinarian/VisitPage.js#L421-L423), chỉ cần có kết quả là hiện, ảnh tải ngay), và trong bệnh án ([MedicalEntry.js](../../../fe/src/components/shared/MedicalEntry.js)).
 
 Backend kiểm BR-09: Bác sĩ đang có ca khác `IN_PROGRESS` → `CLIN_1302`.
 
 ### Luồng 1.b: Đóng ca khi khách bỏ về
 
-[VisitPage.js:407](../../../fe/src/pages/Veterinarian/VisitPage.js#L407), [:424-425](../../../fe/src/pages/Veterinarian/VisitPage.js#L424-L425)
+Nút "Khách bỏ về — đóng ca" có ở **hai trạng thái**: đang chờ kết quả `WAITING_RESULTS` ([VisitPage.js:403](../../../fe/src/pages/Veterinarian/VisitPage.js#L403)) và đã đủ kết quả `RESULTS_READY` ([:408](../../../fe/src/pages/Veterinarian/VisitPage.js#L408)); cả hai mở cùng hộp thoại [:425-426](../../../fe/src/pages/Veterinarian/VisitPage.js#L425-L426)
 
 ```js
 {dialog === 'abandon' && <ConfirmDialog title="Đóng ca — khách bỏ về" danger confirmLabel="Đóng ca" …
   onConfirm={async () => { await visitsApi.abandon(v.id); backToQueue(); }}>
-  Chỉ dùng khi chủ nuôi đã bỏ về … hóa đơn dịch vụ đã làm giữ chờ thanh toán (công nợ), không tạo hóa đơn mới.</ConfirmDialog>}
+  Chỉ dùng khi chủ nuôi đã bỏ về … Kết quả cận lâm sàng đã có được lưu vào bệnh án; chỉ định chưa làm bị hủy kèm hóa đơn chưa thu;
+  hóa đơn dịch vụ đã làm mà chưa thu được giữ làm công nợ.</ConfirmDialog>}
 ```
-- `POST /pet-visits/{id}/abandon` (T08 / T12) → ca `COMPLETED`, hóa đơn chưa thu giữ làm **công nợ** (BR-21), kết quả CLS vẫn lưu vào bệnh án.
-- Lễ tân cũng làm được việc này trên bảng điều phối ([Reception/QueuePage.js:135](../../../fe/src/pages/Reception/QueuePage.js#L135), [:149](../../../fe/src/pages/Reception/QueuePage.js#L149), [:157](../../../fe/src/pages/Reception/QueuePage.js#L157)), vì thường là quầy lễ tân biết khách đã về.
+| Thứ đang có trong ca | Sau khi đóng |
+|---|---|
+| Kết quả CLS đã có | lưu vào bệnh án |
+| Chỉ định chưa làm | hủy, hóa đơn chưa thu hủy theo |
+| Dịch vụ đã làm, chưa thu | hóa đơn giữ lại làm **công nợ** |
+
+- `POST /pet-visits/{id}/abandon` (T08 / T12) → ca `COMPLETED` (BR-21).
+- Lễ tân cũng làm được việc này trên bảng điều phối ([Reception/QueuePage.js:136](../../../fe/src/pages/Reception/QueuePage.js#L136), [:150](../../../fe/src/pages/Reception/QueuePage.js#L150), [:158](../../../fe/src/pages/Reception/QueuePage.js#L158)), vì thường là quầy lễ tân biết khách đã về.
 - `ConfirmDialog` (không phải `FormDialog`): không cần nhập lý do, chỉ xác nhận. `onConfirm` ném lỗi thì hộp thoại giữ mở và hiện lỗi.
 
 ### Bước 3–4: Kết luận — `ConclusionTab` + bản nháp
@@ -258,7 +265,7 @@ const blocked = Object.keys(errors).length > 0;
 
 ### Luồng 9.a: Mở lại hồ sơ
 
-[VisitPage.js:410-411](../../../fe/src/pages/Veterinarian/VisitPage.js#L410-L411), [:428-429](../../../fe/src/pages/Veterinarian/VisitPage.js#L428-L429)
+[VisitPage.js:411-412](../../../fe/src/pages/Veterinarian/VisitPage.js#L411-L412), [:429-430](../../../fe/src/pages/Veterinarian/VisitPage.js#L429-L430)
 
 ```js
 {v.status === 'WAITING_PAYMENT' && (mine || user.role === 'ADMIN') && <Button className="small" onClick={() => setDialog('reopen')}>Mở lại hồ sơ</Button>}
@@ -267,7 +274,7 @@ const blocked = Object.keys(errors).length > 0;
 ```
 - Chỉ khi ca `WAITING_PAYMENT` (chưa thu xong). `POST …/reopen {reason}` (T14) → ca về `IN_PROGRESS`, 6 tab hiện lại, Bác sĩ sửa rồi chốt lại.
 - Lý do **bắt buộc** (`ReasonDialog` chặn lý do trống).
-- Hóa đơn dịch vụ đã thu giữ nguyên; dịch vụ thêm mới có hóa đơn mới. Đơn thuốc đã có hóa đơn thuốc chưa hủy thì không sửa được (`PHARM_1411`).
+- Hóa đơn dịch vụ đã thu giữ nguyên; dịch vụ thêm mới có hóa đơn mới. Đơn thuốc khách **đã thanh toán** thì không sửa được (`PHARM_1411`); hộp thoại báo trước điều này ở cả trang Bác sĩ lẫn trang Admin.
 - Lưu ý khi đọc code: điều kiện `user.role === 'ADMIN'` ở đây **gần như không bao giờ dùng tới**, vì route `/vet/visits/:visitId` chỉ cho người có vai trò `VETERINARIAN` ([App.js:82](../../../fe/src/App.js#L82)). Nó chỉ có tác dụng với tài khoản vừa có vai trò Bác sĩ vừa có vai trò chính là ADMIN (dữ liệu seed không có tài khoản nào như vậy). Admin bình thường mở lại hồ sơ ở trang riêng: [Admin/VisitsPage.js:13](../../../fe/src/pages/Admin/VisitsPage.js#L13) (hộp thoại), [:54](../../../fe/src/pages/Admin/VisitsPage.js#L54) (nút "Mở lại").
 
 ## 5. Ngoại lệ
@@ -299,7 +306,7 @@ const blocked = Object.keys(errors).length > 0;
 | `CloseTab` | [VisitPage.js:321](../../../fe/src/pages/Veterinarian/VisitPage.js#L321) | Kiểm BR-15, xem lại, chốt ca |
 | `VisitPage` (`setDraft`, `backToQueue`) | [VisitPage.js:354](../../../fe/src/pages/Veterinarian/VisitPage.js#L354) | Khung trang, chọn khối theo trạng thái, các hộp thoại abandon / cancel-exam / reopen |
 | `validateConclusion` | [visitValidation.js:11](../../../fe/src/lib/visitValidation.js#L11) | Kiểm chẩn đoán + ngày tái khám |
-| `PrescriptionView` | [MedicalEntry.js:57](../../../fe/src/components/shared/MedicalEntry.js#L57) | Bảng đơn thuốc chỉ xem |
+| `PrescriptionView` | [MedicalEntry.js:80](../../../fe/src/components/shared/MedicalEntry.js#L80) | Bảng đơn thuốc chỉ xem |
 | `PrescriptionPrintDialog` | [PrintDocuments.js:154](../../../fe/src/components/shared/PrintDocuments.js#L154) | In đơn thuốc A5 |
 
 ## 7. Thử tận tay
@@ -309,6 +316,7 @@ const blocked = Object.keys(errors).length > 0;
 3. Tab **Đơn thuốc**: kê một thuốc với số lượng lớn hơn tồn → lưu được, có "Cảnh báo tồn kho". Thử chọn cùng một thuốc ở 2 dòng: lựa chọn bị mờ.
 4. Tab **Chốt ca** → **Chốt ca và chuyển thanh toán** → về hàng đợi. Đăng nhập `letan_hoa` → Thu ngân mục "Đã chốt ca" thấy ca; mục hóa đơn thuốc có hóa đơn nháp.
 5. Mở lại ca bằng `bs_tien` → "Mở lại hồ sơ" (nhập lý do) → 6 tab hiện lại.
+6. Luồng 1.b: với một ca đang **Chờ kết quả**, `bs_tien` mở hồ sơ → **Khách bỏ về — đóng ca** → ca hoàn tất, chỉ định chưa làm chuyển "Đã hủy".
 
 ## 8. Tự kiểm tra
 

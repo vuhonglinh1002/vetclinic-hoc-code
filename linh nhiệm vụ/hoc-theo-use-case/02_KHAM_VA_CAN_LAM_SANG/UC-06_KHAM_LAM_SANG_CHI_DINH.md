@@ -269,13 +269,14 @@ if (await action.run(() => visitsApi.inRoomServices(visit.id, services), 'Đã c
 
 ### Luồng 5.a: Hủy đợt khám ở giai đoạn 1
 
-Nút đỏ dưới khung tab [VisitPage.js:399](../../../fe/src/pages/Veterinarian/VisitPage.js#L399) → [dòng 426-427](../../../fe/src/pages/Veterinarian/VisitPage.js#L426-L427):
+Nút đỏ dưới khung tab [VisitPage.js:399](../../../fe/src/pages/Veterinarian/VisitPage.js#L399) → [dòng 427-428](../../../fe/src/pages/Veterinarian/VisitPage.js#L427-L428):
 
 ```js
 {dialog === 'cancel-exam' && <ReasonDialog title={`Hủy ca ${v.visitCode}`} submitLabel="Hủy ca" danger …
   onSubmit={async (reason) => { await visitsApi.cancelExam(v.id, reason); backToQueue(); }}> …</ReasonDialog>}
 ```
 - `POST /pet-visits/{id}/cancel-exam {reason}` (T11). Backend từ chối nếu đã có dịch vụ tại phòng `COMPLETED`.
+- Câu trong hộp thoại nói trước hậu quả về tiền: "Dịch vụ chưa hoàn tất và hóa đơn chưa thu bị hủy; **phí khám đã nộp không hoàn lại**" (BR-19), để Bác sĩ giải thích được cho khách.
 - `backToQueue` ([dòng 364](../../../fe/src/pages/Veterinarian/VisitPage.js#L364)) = `navigate('/vet/today', { replace: true })`: ca đã hủy, Bác sĩ rảnh, quay về gọi ca khác.
 
 ## 5. Ngoại lệ
@@ -310,7 +311,7 @@ Nút đỏ dưới khung tab [VisitPage.js:399](../../../fe/src/pages/Veterinari
 | `ServicePicker` | [VisitPage.js:129](../../../fe/src/pages/Veterinarian/VisitPage.js#L129) | Chọn nhiều dịch vụ (+ SL, ghi chú) |
 | `ServicesTab` | [VisitPage.js:141](../../../fe/src/pages/Veterinarian/VisitPage.js#L141) | `orderInRoom`, `orderParaclinical`, `perform`, hủy dịch vụ |
 | `backToQueue` | [VisitPage.js:364](../../../fe/src/pages/Veterinarian/VisitPage.js#L364) | Về `/vet/today` (thay lịch sử) |
-| `VitalSignsTable` | [MedicalEntry.js:70](../../../fe/src/components/shared/MedicalEntry.js#L70) | Bảng các lần đo |
+| `VitalSignsTable` | [MedicalEntry.js:93](../../../fe/src/components/shared/MedicalEntry.js#L93) | Bảng các lần đo |
 
 ## 7. Thử tận tay (dữ liệu seed)
 

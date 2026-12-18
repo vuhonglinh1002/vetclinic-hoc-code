@@ -16,29 +16,29 @@ Máy trạng thái của ca khám (backend) mà màn hình bám theo: `WAITING �
 - Đang có ca `IN_PROGRESS` thì mọi nút Gọi / Bắt đầu bị khóa: **một Bác sĩ một ca tại một thời điểm** (backend cũng chặn: `CLIN_1302`).
 - Tự làm mới khi có `TICKET_ISSUED`, `RESULTS_READY`, `PATIENT_CALLED` + polling 20 s.
 
-## 2. Hồ sơ khám — [VisitPage.js](../fe/src/pages/Veterinarian/VisitPage.js) (trang lớn nhất, 400 dòng)
+## 2. Hồ sơ khám — [VisitPage.js](../fe/src/pages/Veterinarian/VisitPage.js) (trang lớn nhất, 435 dòng)
 
-[VisitPage#L321](../fe/src/pages/Veterinarian/VisitPage.js#L321): tải `GET /pet-visits/{id}`, polling 15 s; hiển thị theo trạng thái và theo **"ca này có phải của tôi không"** (`sameId(v.doctorId, user.id)`) — Bác sĩ khác chỉ xem.
+[VisitPage#L354](../fe/src/pages/Veterinarian/VisitPage.js#L354): tải `GET /pet-visits/{id}`, polling 15 s; hiển thị theo trạng thái và theo **"ca này có phải của tôi không"** (`sameId(v.doctorId, user.id)`) — Bác sĩ khác chỉ xem.
 
 | Trạng thái ca | Giao diện |
 |---|---|
-| `WAITING` có phiếu | Form **Bắt đầu khám** [StartExam#L23-L51](../fe/src/pages/Veterinarian/VisitPage.js#L23-L51): cân nặng, thân nhiệt, bệnh sử (tùy chọn) → `POST /{id}/start-exam` |
+| `WAITING` có phiếu | Form **Bắt đầu khám** [StartExam#L25-L53](../fe/src/pages/Veterinarian/VisitPage.js#L25-L53): cân nặng, thân nhiệt, bệnh sử (tùy chọn) → `POST /{id}/start-exam` |
 | `WAITING` chưa có phiếu | Cảnh báo "Khách chưa nộp phí khám…" (backend cũng chặn `CLIN_1314`) |
 | `IN_PROGRESS` | 6 tab (mục 2.1) + nút "Hủy ca / chuyển viện" |
-| `WAITING_RESULTS` | "Đang chờ kỹ thuật viên…" — Bác sĩ được giải phóng, gọi ca khác |
-| `RESULTS_READY` | Kết quả CLS + nút "Bắt đầu giai đoạn 2" |
+| `WAITING_RESULTS` | Panel "Đang chờ kết quả" — Bác sĩ được giải phóng, gọi ca khác; Bác sĩ phụ trách có nút "Khách bỏ về — đóng ca" ([L402-L403](../fe/src/pages/Veterinarian/VisitPage.js#L402-L403)) |
+| `RESULTS_READY` | Kết quả CLS + nút "Bắt đầu giai đoạn 2" / "Khách bỏ về — đóng ca" |
 | `WAITING_PAYMENT` / `COMPLETED` | Hồ sơ đã khóa; Bác sĩ phụ trách / Admin có "Mở lại hồ sơ" (bắt buộc lý do, T14) |
 
 ### 2.1. Sáu tab khi đang khám
 
 | Tab | Component | API | Điểm cần nói |
 |---|---|---|---|
-| Sinh hiệu | [VitalsTab#L56](../fe/src/pages/Veterinarian/VisitPage.js#L56) | `POST /{id}/vital-signs` | Mỗi lần đo một dòng; **phải có ít nhất một lần đủ cân nặng + thân nhiệt** trước khi chỉ định CLS hoặc chốt (`CLIN_1308`) |
-| Hồ sơ khám | [RecordTab#L97](../fe/src/pages/Veterinarian/VisitPage.js#L97) | `PUT /{id}/medical-record` | Gửi kèm **`version`** ([L105](../fe/src/pages/Veterinarian/VisitPage.js#L105)) — **khóa lạc quan**: ai lưu sau mà dữ liệu đã bị người khác sửa thì nhận `SYS_1005` "Dữ liệu vừa được người khác thay đổi" |
-| Dịch vụ & cận lâm sàng | [ServicesTab#L139-L160](../fe/src/pages/Veterinarian/VisitPage.js#L139-L160) | `POST /{id}/in-room-services`, `POST /{id}/paraclinical-orders`, `POST /service-details/{id}/perform` | Dịch vụ tại phòng (tiêm, tẩy giun) làm ngay, bấm "Đã thực hiện". Chỉ định XN / CĐHA → ca sang `WAITING_RESULTS`, **tự quay về hàng đợi** để gọi ca khác |
-| Kết luận | [ConclusionTab#L280](../fe/src/pages/Veterinarian/VisitPage.js#L280) | (chưa gửi) | **Nháp lưu `sessionStorage`** theo từng ca ([DRAFT_KEY#L270-L278](../fe/src/pages/Veterinarian/VisitPage.js#L270-L278)) — lỡ tải lại trang không mất chữ |
-| Đơn thuốc | [PrescriptionTab#L193](../fe/src/pages/Veterinarian/VisitPage.js#L193) | `PUT /{id}/prescription` | Lưu **cả đơn**; FE chặn thuốc trùng dòng, thiếu liều / tần suất; backend trả **cảnh báo** kê vượt tồn (`stockWarnings`, EX-13) và trùng dị ứng (`allergyWarning`) — chỉ cảnh báo, không chặn |
-| Chốt ca | [CloseTab#L294-L320](../fe/src/pages/Veterinarian/VisitPage.js#L294-L320) | `POST /{id}/close-visit` | Kiểm trước: thiếu chẩn đoán xác định (đỏ, khóa nút — `CLIN_1307`, EX-12), thiếu sinh hiệu (đỏ), còn dịch vụ tại phòng chưa xong (vàng); xác nhận → hồ sơ khóa, ca sang chờ thanh toán; billing tự tạo hóa đơn thuốc nháp |
+| Sinh hiệu | [VitalsTab#L58](../fe/src/pages/Veterinarian/VisitPage.js#L58) | `POST /{id}/vital-signs` | Mỗi lần đo một dòng; **phải có ít nhất một lần đủ cân nặng + thân nhiệt** trước khi chỉ định CLS hoặc chốt (`CLIN_1308`) |
+| Hồ sơ khám | [RecordTab#L99](../fe/src/pages/Veterinarian/VisitPage.js#L99) | `PUT /{id}/medical-record` | Gửi kèm **`version`** ([L107](../fe/src/pages/Veterinarian/VisitPage.js#L107)) — **khóa lạc quan**: ai lưu sau mà dữ liệu đã bị người khác sửa thì nhận `SYS_1005` "Dữ liệu vừa được người khác thay đổi" |
+| Dịch vụ & cận lâm sàng | [ServicesTab#L141-L190](../fe/src/pages/Veterinarian/VisitPage.js#L141-L190) | `POST /{id}/in-room-services`, `POST /{id}/paraclinical-orders`, `POST /service-details/{id}/perform` | Dịch vụ tại phòng (tiêm, tẩy giun) làm ngay, bấm "Đã thực hiện". Chỉ định XN / CĐHA → ca sang `WAITING_RESULTS`, **tự quay về hàng đợi** để gọi ca khác |
+| Kết luận | [ConclusionTab#L297](../fe/src/pages/Veterinarian/VisitPage.js#L297) | (chưa gửi) | **Nháp lưu `sessionStorage`** theo từng ca ([DRAFT_KEY#L287-L294](../fe/src/pages/Veterinarian/VisitPage.js#L287-L294)) — lỡ tải lại trang không mất chữ |
+| Đơn thuốc | [PrescriptionTab#L195](../fe/src/pages/Veterinarian/VisitPage.js#L195) | `PUT /{id}/prescription` | Lưu **cả đơn**; FE chặn thuốc trùng dòng, thiếu liều / tần suất; backend trả **cảnh báo** kê vượt tồn (`stockWarnings`, EX-13) và trùng dị ứng (`allergyWarning`) — chỉ cảnh báo, không chặn |
+| Chốt ca | [CloseTab#L321-L352](../fe/src/pages/Veterinarian/VisitPage.js#L321-L352) | `POST /{id}/close-visit` | Kiểm trước: thiếu chẩn đoán xác định (đỏ, khóa nút — `CLIN_1307`, EX-12), thiếu sinh hiệu (đỏ), còn dịch vụ tại phòng chưa xong (vàng); xác nhận → hồ sơ khóa, ca sang chờ thanh toán; billing tự tạo hóa đơn thuốc nháp |
 
 Thứ tự tab đi đúng quy trình chuyên môn: **khám → kết quả → kết luận → kê đơn → chốt**.
 
@@ -59,13 +59,15 @@ Một component cho hai phòng, cấu hình ở [ROOM#L13-L16](../fe/src/pages/P
 | Nhập kết quả | sang `/lab/entry/:id` hoặc `/imaging/entry/:id` | – |
 | Hủy | [CancelDialog#L22-L35](../fe/src/pages/Paraclinic/QueuePage.js#L22-L35) → `POST /service-details/{id}/cancel { reason, reasonType }` | **Ai chịu lỗi quyết định tiền** (EX-08): "Khách tự hủy" → tiền đã nộp **không hoàn**; "Phòng khám không làm được" → hóa đơn **hoàn tiền** |
 
-**Huy hiệu liên phòng (EX-09)** trên hàng đợi CĐHA: "Lab đang lấy mẫu" (vàng — thú cưng đang ở phòng xét nghiệm, đừng gọi) / "Đã lấy mẫu, sẵn sàng chụp" (xanh) ([L102-L104](../fe/src/pages/Paraclinic/QueuePage.js#L102-L104), nhãn ở [labels.js#L32-L35](../fe/src/lib/labels.js#L32-L35)). Giai đoạn Lab "Đang chờ / Đang lấy mẫu / Đang phân tích" **suy ra** từ lịch sử thao tác ở backend, không có cột riêng.
+Các thao tác Gọi / Bắt đầu / Đã lấy mẫu **luôn tải lại hàng đợi, kể cả khi lỗi** ([L59-L76](../fe/src/pages/Paraclinic/QueuePage.js#L59-L76)): lỗi thường là phiếu vừa được kỹ thuật viên khác xử lý.
+
+**Huy hiệu liên phòng (EX-09)** trên hàng đợi CĐHA: "Lab đang lấy mẫu" (vàng — thú cưng đang ở phòng xét nghiệm, đừng gọi) / "Đã lấy mẫu, sẵn sàng chụp" (xanh) ([L109-L111](../fe/src/pages/Paraclinic/QueuePage.js#L109-L111), nhãn ở [labels.js#L32-L35](../fe/src/lib/labels.js#L32-L35)). Giai đoạn Lab "Đang chờ / Đang lấy mẫu / Đang phân tích" **suy ra** từ lịch sử thao tác ở backend, không có cột riêng.
 
 ## 4. Nhập kết quả — [EntryPage.js](../fe/src/pages/Paraclinic/EntryPage.js)
 
-[EntryPage#L88-L102](../fe/src/pages/Paraclinic/EntryPage.js#L88-L102): tìm dịch vụ trong hàng đợi phòng ([useQueueItem#L15-L22](../fe/src/pages/Paraclinic/EntryPage.js#L15-L22)); chưa "Bắt đầu" thì không cho nhập.
+[EntryPage#L98-L112](../fe/src/pages/Paraclinic/EntryPage.js#L98-L112): tìm dịch vụ trong hàng đợi phòng ([useQueueItem#L16-L23](../fe/src/pages/Paraclinic/EntryPage.js#L16-L23)); chưa "Bắt đầu" thì không cho nhập.
 
-### 4.1. Xét nghiệm — [LabForm#L29-L55](../fe/src/pages/Paraclinic/EntryPage.js#L29-L55)
+### 4.1. Xét nghiệm — [LabForm#L30-L56](../fe/src/pages/Paraclinic/EntryPage.js#L30-L56)
 
 ```
 GET /service-details/{id}/lab-form   ← chỉ các chỉ số thuộc gói xét nghiệm, kèm khoảng tham chiếu THEO LOÀI của thú cưng
@@ -77,15 +79,15 @@ POST /clinical/lab-results/{id}  { results: [{ labTestItemId, resultValue, notes
 → quay về hàng đợi
 ```
 
-Hiển thị kết quả (cho Bác sĩ, chủ nuôi): cao **đỏ**, thấp **vàng**, bình thường xanh ([MedicalEntry#L39-L47](../fe/src/components/shared/MedicalEntry.js#L39-L47)) — đúng thiết kế "form nhập chỉ số có bôi màu Vàng / Xanh / Đỏ" ở Tuần 10. Nhãn `LOW / NORMAL / HIGH` do **backend tính khi trả về** (không lưu CSDL).
+Hiển thị kết quả (cho Bác sĩ, chủ nuôi): cao **đỏ**, thấp **vàng**, bình thường xanh ([MedicalEntry#L62-L70](../fe/src/components/shared/MedicalEntry.js#L62-L70)) — đúng thiết kế "form nhập chỉ số có bôi màu Vàng / Xanh / Đỏ" ở Tuần 10. Nhãn `LOW / NORMAL / HIGH` do **backend tính khi trả về** (không lưu CSDL).
 
-### 4.2. Chẩn đoán hình ảnh — [ImagingForm#L57-L86](../fe/src/pages/Paraclinic/EntryPage.js#L57-L86)
+### 4.2. Chẩn đoán hình ảnh — [ImagingForm#L58-L96](../fe/src/pages/Paraclinic/EntryPage.js#L58-L96)
 
 - Chọn nhiều tệp (`<input type="file" multiple accept=".jpg,.jpeg,.png,.dcm,...">`).
-- **FE kiểm trước** ([pick#L63-L68](../fe/src/pages/Paraclinic/EntryPage.js#L63-L68)): đuôi `.jpg/.jpeg/.png/.dcm`, ≤ 20 MB mỗi tệp; mô tả bắt buộc; ít nhất một tệp.
+- **FE kiểm trước** ([pick#L64-L75](../fe/src/pages/Paraclinic/EntryPage.js#L64-L75)): đuôi `.jpg/.jpeg/.png/.dcm`, ≤ 20 MB mỗi tệp; mô tả bắt buộc; ít nhất một tệp.
 - Gửi **một request multipart** `POST /clinical/imaging-results/{id}` (`FormData`: `description`, `conclusion`, nhiều `files`) ([endpoints.js#L150-L156](../fe/src/api/endpoints.js#L150-L156)).
 - **Backend kiểm lại bằng nội dung tệp (magic bytes)**, không tin đuôi tệp: đổi `virus.exe` thành `xray.jpg` vẫn bị từ chối (`CLIN_1324`). FE kiểm chỉ để báo sớm, tiết kiệm băng thông.
-- Xem ảnh: URL ký tạm ([06 §4](06_MAN_HINH_CHU_NUOI.md)).
+- Xem ảnh: URL ký tạm ([06 §4](06_MAN_HINH_CHU_NUOI.md)); trang khám của Bác sĩ hiện ảnh ngay và tự gia hạn URL, còn bệnh án phải bấm "Xem ảnh".
 
 ## 5. Tự kiểm tra
 

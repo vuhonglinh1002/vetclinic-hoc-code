@@ -7,7 +7,7 @@
 
 - URL `/admin/visits` ([App.js:96](../../../fe/src/App.js#L96)), file **[pages/Admin/VisitsPage.js](../../../fe/src/pages/Admin/VisitsPage.js)** — nút **"Dựng lại hàng đợi"** ở `PageHead` ([dòng 38](../../../fe/src/pages/Admin/VisitsPage.js#L38)), hộp thoại xác nhận [dòng 62-69](../../../fe/src/pages/Admin/VisitsPage.js#L62-L69).
 - API: `queueTicketsApi.rebuild()` → `POST /api/v1/clinical/queue-tickets/rebuild` ([endpoints.js:138](../../../fe/src/api/endpoints.js#L138)), chỉ `ADMIN`.
-- Cùng trang (không thuộc UC-P13 nhưng nên biết): danh sách mọi đợt khám, **"Mở lại"** ca `WAITING_PAYMENT` (T14, `ReopenDialog` dòng 10-17, xem UC-09) và **"Lịch sử"** trạng thái (`HistoryDialog` dòng 19-24).
+- Cùng trang (không thuộc UC-P13 nhưng nên biết): danh sách mọi đợt khám, **"Mở lại"** ca `WAITING_PAYMENT` (T14, `ReopenDialog` dòng 10-17, xem UC-09; Bác sĩ phụ trách cũng mở lại được từ trang khám. Hộp thoại nói rõ: hóa đơn dịch vụ đã lập giữ nguyên, đơn thuốc khách đã thanh toán thì không sửa được) và **"Lịch sử"** trạng thái (`HistoryDialog` dòng 19-24).
 
 ## 2. Vì sao cần "dựng lại"? (bối cảnh kiến trúc)
 

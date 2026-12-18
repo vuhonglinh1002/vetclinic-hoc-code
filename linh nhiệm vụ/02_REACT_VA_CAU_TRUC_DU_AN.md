@@ -55,7 +55,7 @@ Lab và CĐHA **dùng chung một component** với tham số `kind="lab" | "ima
 - Gọi `load()` khi vào trang và mỗi khi `deps` đổi (ví dụ đổi tab, đổi trang, đổi từ khóa).
 - **Chống "kết quả về muộn ghi đè kết quả mới"** (race condition): mỗi lần gọi lấy một số vé `++ticket.current` ([L15](../fe/src/hooks/useAsync.js#L15)); khi kết quả về chỉ nhận nếu vé vẫn là vé mới nhất ([L19](../fe/src/hooks/useAsync.js#L19)). Ví dụ gõ tìm "Lu" rồi "Lucky": kết quả "Lu" về sau sẽ bị bỏ.
 - `reload()` hiện lại "Đang tải…"; `refresh()` tải **âm thầm**, giữ dữ liệu đang hiển thị (dùng khi có thông báo realtime để màn hình không nháy).
-- Tham số `skip` để chưa gọi khi thiếu điều kiện (ví dụ ô tìm khách < 2 ký tự: [OwnerPetPicker#L18](../fe/src/components/shared/OwnerPetPicker.js#L18)).
+- Tham số `skip` để chưa gọi khi thiếu điều kiện (ví dụ ô tìm khách < 2 ký tự: [OwnerPetPicker#L25](../fe/src/components/shared/OwnerPetPicker.js#L25)).
 
 Đi kèm component [AsyncView](../fe/src/components/ui/index.js#L20-L26): tự hiện "Đang tải dữ liệu…", hộp lỗi có nút "Thử lại", trạng thái rỗng, hoặc gọi `children(data)`.
 
@@ -91,6 +91,10 @@ Vì sao tự viết thay vì Ant Design: giao diện theo đúng thiết kế Fi
 | [format.js](../fe/src/lib/format.js) | Tiền VND (`Intl.NumberFormat('vi-VN')`), giờ **luôn theo `Asia/Ho_Chi_Minh`** (backend trả `Instant` UTC), ngày `LocalDate` tách chuỗi để khỏi lệch múi giờ, `todayIso()` theo giờ phòng khám |
 | [labels.js](../fe/src/lib/labels.js) | Nhãn tiếng Việt + màu cho mọi enum backend (trạng thái ca, lịch hẹn, dịch vụ, hóa đơn, phiếu, đánh giá xét nghiệm...) và bảng câu hướng dẫn theo mã lỗi |
 | [ids.js](../fe/src/lib/ids.js) | Id là chuỗi UUID: **không** ép sang số, so sánh bằng `sameId` (luôn so chuỗi) |
+| [search.js](../fe/src/lib/search.js) | `matchesText(từ khóa, các trường)`: lọc danh sách **đã tải sẵn** ngay trên trình duyệt, bỏ dấu tiếng Việt và hoa thường ("nguyen" khớp "Nguyễn"). Dùng ở ô tìm lịch hẹn hôm nay của trang Tiếp nhận |
+| [exportCsv.js](../fe/src/lib/exportCsv.js) | Xuất CSV mở đúng bằng Excel (UTF-8, giữ số 0 đầu SĐT) |
+| [numberToWords.js](../fe/src/lib/numberToWords.js) | Số tiền viết bằng chữ trên hóa đơn thuốc |
+| [visitValidation.js](../fe/src/lib/visitValidation.js), [reportPeriods.js](../fe/src/lib/reportPeriods.js) | Kiểm tra phần kết luận trước khi chốt ca; gom doanh thu theo tuần / tháng / quý |
 
 ## 7. Tự kiểm tra
 

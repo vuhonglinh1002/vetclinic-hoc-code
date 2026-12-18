@@ -98,7 +98,17 @@ Các chỗ dưới đây đã kiểm tra với mã nguồn backend. Không phả
 | UC-P06 | Ô "Cân nặng" trong form thú cưng **không được lưu** | Backend không có trường `weight` khi tạo / sửa; cân nặng hiển thị là số đo ở lần khám gần nhất |
 | UC-P08 | Chưa **ngừng sử dụng loài** được trên giao diện | Backend nhận `active`, FE chưa có ô này |
 | UC-P09 | Xóa trắng khoảng tham chiếu của một loài khi sửa **không xóa** khoảng cũ | Không có API xóa khoảng |
-| UC-13 | Màn tra cứu bệnh án chưa tìm theo SĐT chủ nuôi | Trang Thú cưng của Lễ tân thì có |
 | UC-08 | FE không kiểm tra tổng dung lượng 60 MB của một lần tải | Chỉ kiểm từng tệp 20 MB; backend vẫn chặn (`CLIN_1324`) |
-| UC-11 | "Thu tiền thuốc" dùng số lượng **đã lưu** | Sửa số lượng xong phải bấm Lưu trước khi thu |
 | UC-P01 | Không có "Quên mật khẩu" tự phục vụ | Ngoài phạm vi; Lễ tân / Admin đặt lại (UC-P05, UC-P07) |
+
+Đã được sửa trong mã nguồn mới nhất (bản tài liệu trước còn ghi là điểm lệch):
+
+| Use case | Trước | Bây giờ |
+|---|---|---|
+| UC-13 | Không tìm được bệnh án theo SĐT chủ nuôi | Gõ đủ 10 số là tìm theo SĐT |
+| UC-11 | Sửa số lượng chưa lưu mà vẫn bấm thu được (thu theo số cũ) | Nút "Thu tiền thuốc" khóa tới khi bấm "Lưu thay đổi" |
+| UC-10, UC-03, UC-07, UC-08 | Người khác xử lý trước thì chỉ báo lỗi, màn hình vẫn cũ | Báo lỗi và tự tải lại dữ liệu mới nhất |
+| UC-12 | Mọi đợt khám hiện hết chi tiết, ảnh tải cùng lúc | Thu gọn, bấm "Xem chi tiết" / "Xem ảnh" mới hiện |
+| UC-02 | Chọn được khách bị khóa rồi mới báo lỗi lúc tạo lịch | Có huy hiệu trạng thái, nút "Chọn" bị mờ |
+
+Các hành vi này có test tự động ở [useCaseFlows.test.js](../../fe/src/pages/useCaseFlows.test.js) và [MedicalEntry.test.js](../../fe/src/components/shared/MedicalEntry.test.js), tên test ghi sẵn mã use case.

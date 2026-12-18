@@ -10,7 +10,7 @@ Mọi liên kết đến code đều bấm được trong VS Code (đường d�
 
 ## ⚠️ Đọc trước: tài liệu ghi khác mã thật
 
-Kế hoạch và bảng tổng hợp ghi frontend dùng **Vite + TypeScript + TailwindCSS / Ant Design + Axios**. Mã thật (đã chốt, quyết định D8 trong [DANH_SACH_SUA_TAI_LIEU_V4.md](../DANH_SACH_SUA_TAI_LIEU_V4.md)) dùng:
+Kế hoạch và bảng tổng hợp ghi frontend dùng **Vite + TypeScript + TailwindCSS / Ant Design + Axios**. Mã thật (đã chốt, quyết định D8 trong [CLAUDE.md](../CLAUDE.md) mục 2) dùng:
 
 | Tài liệu ghi | Mã thật | Ở đâu |
 |---|---|---|
@@ -82,10 +82,10 @@ fe/
     ├── hooks/      useAsync, useAction, usePolling, useDebounced                 (file 02)
     ├── components/ ui/ (bộ component chung), auth/ (chặn trang), layout/ (chuông...), shared/ (dùng nhiều nơi)
     ├── constants/  accessPolicy.js (6 vai trò), navigation.js (menu theo khu vực)
-    ├── lib/        format.js (tiền, giờ VN), labels.js (nhãn + màu + mã lỗi), ids.js
+    ├── lib/        format.js (tiền, giờ VN), labels.js (nhãn + màu + mã lỗi), ids.js, search.js (lọc bỏ dấu)...
     ├── layouts/    StaffLayout (nhân viên), CustomerLayout (chủ nuôi), AuthLayout
     ├── pages/      Public, Auth, Customer, Reception, Veterinarian, Paraclinic, Admin   (file 06 → 09)
     └── styles/     *.css theo khu vực
 ```
 
-Quy mô: khoảng 7.600 dòng JS + CSS, 33 trang, 36 unit test.
+Quy mô: khoảng 7.600 dòng JS + CSS, 33 trang, 77 unit test.

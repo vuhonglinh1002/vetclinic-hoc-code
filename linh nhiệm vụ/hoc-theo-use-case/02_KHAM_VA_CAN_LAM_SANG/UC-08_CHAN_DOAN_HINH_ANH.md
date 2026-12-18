@@ -50,7 +50,7 @@ sequenceDiagram
 
 ### Bước 1–2: Hàng đợi kèm trạng thái liên phòng (EX-09)
 
-[QueuePage.js:102-104](../../../fe/src/pages/Paraclinic/QueuePage.js#L102-L104)
+[QueuePage.js:109-111](../../../fe/src/pages/Paraclinic/QueuePage.js#L109-L111)
 
 ```js
 { title: kind === 'imaging' ? 'Liên phòng' : 'Giai đoạn', render: (g) => (kind === 'imaging'
@@ -69,7 +69,7 @@ sequenceDiagram
 Huy hiệu này đổi khi KTV XN bấm "Đã lấy mẫu" (UC-07 bước 5). Trang CĐHA thấy được nhờ `usePolling` 15 giây hoặc nút "Làm mới".
 
 ### Bước 3–6: Gọi lượt, bắt đầu thực hiện
-Dùng chung `callNext` / `call` / `start` của [QueuePage.js:59-68](../../../fe/src/pages/Paraclinic/QueuePage.js#L59-L68). Khác UC-07 duy nhất ở `room.queueType = 'IMAGING'` khi "Gọi số tiếp theo". Nhiều dịch vụ CĐHA cùng ca (siêu âm + X-quang) **chung một phiếu** → `groupByTicket` gom, gọi và bắt đầu một lần. Xem giải thích chi tiết ở [UC-07 mục 5](UC-07_XET_NGHIEM.md#5-đi-từng-bước).
+Dùng chung `callNext` / `call` / `start` của [QueuePage.js:60-72](../../../fe/src/pages/Paraclinic/QueuePage.js#L60-L72). Khác UC-07 duy nhất ở `room.queueType = 'IMAGING'` khi "Gọi số tiếp theo". Nhiều dịch vụ CĐHA cùng ca (siêu âm + X-quang) **chung một phiếu** → `groupByTicket` gom, gọi và bắt đầu một lần. Xem giải thích chi tiết ở [UC-07 mục 5](UC-07_XET_NGHIEM.md#5-đi-từng-bước).
 
 ### Bước 7: Nhập mô tả, kết luận, đính kèm tệp — `ImagingForm`
 
@@ -153,30 +153,50 @@ return await fetch(buildUrl(path, query), { method, headers, body: form || (…J
 
 ### Sau UC-08: Bác sĩ xem ảnh — `ImagingResults` và `AttachmentView`
 
-[MedicalEntry.js:49-55](../../../fe/src/components/shared/MedicalEntry.js#L49-L55): mỗi kết quả hiện Mô tả / Kết luận / Thực hiện lúc + danh sách tệp, mỗi tệp một `AttachmentView`.
+[MedicalEntry.js:72-78](../../../fe/src/components/shared/MedicalEntry.js#L72-L78): mỗi kết quả hiện Mô tả / Kết luận / Thực hiện lúc + danh sách tệp, mỗi tệp một `AttachmentView`.
 
-**`AttachmentView`** [MedicalEntry.js:15-37](../../../fe/src/components/shared/MedicalEntry.js#L15-L37)
+**`AttachmentView`** [MedicalEntry.js:16-60](../../../fe/src/components/shared/MedicalEntry.js#L16-L60)
 
 ```js
 const refreshDelay = (expiresAt) => Math.max(5000, new Date(expiresAt).getTime() - Date.now() - 60000);   // dòng 9
 …
-useEffect(() => {
-  let cancelled = false; let timer;
-  const load = () => paraclinicApi.attachmentUrl(attachment.id).then((result) => {
-    if (cancelled) return;
-    setSigned(result); setFailed(false);
-    timer = setTimeout(load, refreshDelay(result.expiresAt));        // tự xin URL mới trước khi hết hạn 1 phút
-  }).catch(() => { if (!cancelled) setFailed(true); });
-  load();
-  return () => { cancelled = true; clearTimeout(timer); };           // dọn dẹp khi rời trang
-}, [attachment.id]);
+export function AttachmentView({ attachment, onDemand = false }) {
+  const [requested, setRequested] = useState(!onDemand);             // mặc định: xin URL ngay; onDemand: chờ người dùng bấm
+  const [signed, setSigned] = useState(null);                        // { url, expiresAt }
+  const [failed, setFailed] = useState(false);
+  const [expired, setExpired] = useState(false);
+  …
+  useEffect(() => {
+    if (!requested) return undefined;                                // chưa được yêu cầu thì không gọi API
+    let cancelled = false; let timer;
+    const expire = () => { setSigned(null); setRequested(false); setExpired(true); };
+    const load = () => paraclinicApi.attachmentUrl(attachment.id).then((result) => {
+      if (cancelled) return;
+      setSigned(result); setFailed(false);
+      timer = onDemand
+        ? setTimeout(expire, Math.max(5000, new Date(result.expiresAt).getTime() - Date.now()))   // hết hạn: ẩn ảnh, báo người dùng
+        : setTimeout(load, refreshDelay(result.expiresAt));          // màn hình khám: tự xin URL mới trước hạn 1 phút
+    }).catch(() => { if (cancelled) return; setFailed(true); if (onDemand) setRequested(false); });
+    load();
+    return () => { cancelled = true; clearTimeout(timer); };         // dọn dẹp khi rời trang
+  }, [attachment.id, requested, onDemand]);
 ```
+
+**Hai chế độ của cùng một component:**
+
+| | Mặc định (`onDemand = false`) | `onDemand` |
+|---|---|---|
+| Dùng ở | Màn hình khám của Bác sĩ (`VisitPage`) | Bệnh án: UC-12 (chủ nuôi), UC-13 (nhân viên), do `MedicalEntry` truyền vào |
+| Xin URL | Ngay khi hiện | Chỉ khi bấm **"Xem ảnh …"** (JPEG / PNG) hoặc **"Lấy tệp …"** (DICOM) |
+| Hết hạn 1 giờ | Tự xin lại, Bác sĩ không nhận ra | Ẩn ảnh, hiện "Liên kết xem … đã hết hạn." + nút để bấm lại |
+| Lý do | Bác sĩ cần ảnh trước mắt suốt ca khám | Bệnh án có thể có hàng chục ảnh qua nhiều lần khám: tải hết vừa chậm vừa cấp quyền xem những tệp không ai mở |
+
 Vì sao phức tạp vậy:
 - Thẻ `<img src>` **không gửi được header `Authorization`**. Nên FE gọi API (có token) để xin một **URL ký tạm** dạng `/files/imaging/...?exp=...&sig=...`, hạn 1 giờ. Gateway cho `/files/**` đi qua không cần token; chữ ký `sig` chứng minh URL do server cấp.
-- URL hết hạn sau 1 giờ → hẹn giờ xin lại **trước hạn 1 phút** (tối thiểu 5 giây để không gọi dồn dập). Bác sĩ để trang mở lâu vẫn xem được ảnh.
-- Ảnh vẫn lỗi (vd. máy tính ngủ, hẹn giờ bị trễ) → `onError={reload}` trên thẻ `img` xin URL mới.
+- URL hết hạn sau 1 giờ → ở màn hình khám, hẹn giờ xin lại **trước hạn 1 phút** (tối thiểu 5 giây để không gọi dồn dập). Bác sĩ để trang mở lâu vẫn xem được ảnh.
+- Ảnh vẫn lỗi (vd. máy tính ngủ, hẹn giờ bị trễ) → `onImageError` ([dòng 41-44](../../../fe/src/components/shared/MedicalEntry.js#L41-L44)) trên thẻ `img`: chế độ mặc định tự xin URL mới; chế độ `onDemand` báo lỗi và hiện lại nút "Xem ảnh".
 - `cancelled` + `clearTimeout` trong hàm dọn dẹp: rời trang thì dừng hẹn giờ và bỏ qua kết quả đến muộn (tránh cập nhật state của component đã gỡ).
-- `previewable` ([dòng 18](../../../fe/src/components/shared/MedicalEntry.js#L18)): chỉ JPEG/PNG hiện ảnh xem trước; **DICOM chỉ có link "Tải …"** (trình duyệt không vẽ được DICOM). Có kèm dung lượng KB.
+- `previewable` ([dòng 21](../../../fe/src/components/shared/MedicalEntry.js#L21)): chỉ JPEG/PNG hiện ảnh xem trước; **DICOM chỉ có link "Tải …"** (trình duyệt không vẽ được DICOM). Có kèm dung lượng KB.
 - URL **không lưu ở đâu cả** (không localStorage): mỗi lần mở trang xin mới.
 
 ### Luồng 2.a / 5.a
@@ -200,7 +220,7 @@ Vì sao phức tạp vậy:
 | Tên | File:dòng | Làm gì |
 |---|---|---|
 | `ROOM.imaging` | [QueuePage.js:15](../../../fe/src/pages/Paraclinic/QueuePage.js#L15) | Cấu hình phòng CĐHA |
-| cột "Liên phòng" | [QueuePage.js:102-104](../../../fe/src/pages/Paraclinic/QueuePage.js#L102-L104) | Huy hiệu `LAB_BADGE` |
+| cột "Liên phòng" | [QueuePage.js:109-111](../../../fe/src/pages/Paraclinic/QueuePage.js#L109-L111) | Huy hiệu `LAB_BADGE` |
 | `MAX_FILE`, `MAX_FILES`, `ALLOWED` | [EntryPage.js:12-14](../../../fe/src/pages/Paraclinic/EntryPage.js#L12-L14) | Giới hạn BR-14 ở FE |
 | `ImagingForm` | [EntryPage.js:58](../../../fe/src/pages/Paraclinic/EntryPage.js#L58) | Form mô tả / kết luận / tệp |
 | `pick` | [EntryPage.js:64](../../../fe/src/pages/Paraclinic/EntryPage.js#L64) | Kiểm tra tệp lúc chọn |
@@ -208,8 +228,8 @@ Vì sao phức tạp vậy:
 | `saveImagingResult` | [endpoints.js:150](../../../fe/src/api/endpoints.js#L150) | Đóng gói `FormData` |
 | `api.upload` | [client.js:98](../../../fe/src/api/client.js#L98) | POST multipart (không tự đặt Content-Type) |
 | `refreshDelay` | [MedicalEntry.js:9](../../../fe/src/components/shared/MedicalEntry.js#L9) | Tính lúc xin lại URL |
-| `AttachmentView` | [MedicalEntry.js:15](../../../fe/src/components/shared/MedicalEntry.js#L15) | Hiện ảnh bằng URL ký tạm |
-| `ImagingResults` | [MedicalEntry.js:49](../../../fe/src/components/shared/MedicalEntry.js#L49) | Danh sách kết quả CĐHA |
+| `AttachmentView` | [MedicalEntry.js:16](../../../fe/src/components/shared/MedicalEntry.js#L16) | Hiện ảnh bằng URL ký tạm (tải ngay, hoặc `onDemand`: bấm mới tải) |
+| `ImagingResults` | [MedicalEntry.js:72](../../../fe/src/components/shared/MedicalEntry.js#L72) | Danh sách kết quả CĐHA |
 
 ## 7. Thử tận tay
 
@@ -224,5 +244,5 @@ Vì sao phức tạp vậy:
 2. Thuộc tính `accept` của ô chọn tệp đã lọc định dạng, sao vẫn cần `ALLOWED`? Và sao backend vẫn phải kiểm magic-byte?
 3. Khi gửi `FormData`, vì sao `client.js` cố ý **không** đặt `Content-Type`?
 4. Vì sao không dùng thẳng `/api/v1/clinical/imaging-attachments/{id}` làm `src` cho thẻ `img`?
-5. `AttachmentView` xin lại URL lúc nào? Hàm dọn dẹp trong `useEffect` để làm gì?
+5. `AttachmentView` xin lại URL lúc nào ở màn hình khám, và lúc nào ở bệnh án (`onDemand`)? Hàm dọn dẹp trong `useEffect` để làm gì?
 6. Huy hiệu "Lab đang lấy mẫu" giúp KTV CĐHA quyết định điều gì?

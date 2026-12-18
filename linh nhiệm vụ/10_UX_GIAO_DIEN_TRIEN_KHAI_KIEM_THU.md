@@ -69,7 +69,7 @@ Chạy dev: `cd fe && npm install && npm start` (cổng 3000, `fe/.env` có `REA
 
 ## 7. Kiểm thử
 
-### 7.1. Unit test — 36 test, Jest + Testing Library (`CI=true npm test`)
+### 7.1. Unit test — 77 test, Jest + Testing Library (`CI=true npm test`)
 
 | File | Số test | Kiểm gì |
 |---|---|---|
@@ -79,6 +79,14 @@ Chạy dev: `cd fe && npm install && npm start` (cổng 3000, `fe/.env` có `REA
 | [reportPeriods.test.js](../fe/src/lib/reportPeriods.test.js) | 5 | Gom doanh thu theo tuần / tháng / quý |
 | [accessPolicy.test.js](../fe/src/constants/accessPolicy.test.js) | 3 | Kiểm vai trò |
 | [ids.test.js](../fe/src/lib/ids.test.js) | 3 | So sánh id |
+| [useCaseFlows.test.js](../fe/src/pages/useCaseFlows.test.js) | 9 | **Vẽ màn hình thật với API giả, bấm theo từng use case**: UC-02 (khách bị khóa), UC-03 (lịch đã có người xử lý), UC-04 (tìm lịch, cấp cứu), UC-05 (gỡ phân công), UC-07 / UC-08 (phiếu đã bắt đầu), UC-10 (hóa đơn đã thu), UC-11 (chưa lưu thì chưa thu) |
+| [MedicalEntry.test.js](../fe/src/components/shared/MedicalEntry.test.js) | 3 | Đợt khám thu gọn; ảnh chỉ tải khi bấm "Xem ảnh"; liên kết hết hạn bấm lại được |
+| [search.test.js](../fe/src/lib/search.test.js) | 1 | Tìm không phân biệt dấu, hoa thường |
+| [exportCsv.test.js](../fe/src/lib/exportCsv.test.js) | 7 | Xuất CSV cho Excel |
+| [visitValidation.test.js](../fe/src/lib/visitValidation.test.js) | 5 | Kiểm tra kết luận trước khi chốt ca |
+| [numberToWords.test.js](../fe/src/lib/numberToWords.test.js) | 16 | Số tiền bằng chữ |
+
+`useCaseFlows.test.js` là tài liệu học tốt: tên mỗi test ghi rõ mã use case và bước, đọc song song với file tương ứng trong [hoc-theo-use-case](hoc-theo-use-case/README.md).
 
 `npm run build` phải "Compiled successfully", không cảnh báo lint (ESLint của CRA).
 

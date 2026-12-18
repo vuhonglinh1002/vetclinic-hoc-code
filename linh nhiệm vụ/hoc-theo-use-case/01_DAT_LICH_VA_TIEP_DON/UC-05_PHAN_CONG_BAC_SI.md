@@ -17,10 +17,10 @@
 | Khối | Dữ liệu | Dòng |
 |---|---|---|
 | 6 ô thống kê (`Stats`) | chờ nộp phí, chờ phân công, tổng ca chờ (+ số cấp cứu), đang khám / chờ kết quả, chờ thanh toán, Bác sĩ rảnh | [96-101](../../../fe/src/pages/Reception/QueuePage.js#L96-L101) |
-| **Chờ nộp phí khám** | `board.awaitingPayment` (ca vừa tiếp đón, chưa có phiếu) | [103-112](../../../fe/src/pages/Reception/QueuePage.js#L103-L112) |
-| **Danh sách chờ phân công** | `board.unassigned` (đã có phiếu, chưa có Bác sĩ) | [114-122](../../../fe/src/pages/Reception/QueuePage.js#L114-L122) |
-| **Hàng đợi từng Bác sĩ** | `board.doctors[]` (tên, phòng, trạng thái Rảnh/Bận, số phiếu chờ, `visits`) | [124-138](../../../fe/src/pages/Reception/QueuePage.js#L124-L138) |
-| **Các ca đang xử lý** | đang khám / chờ kết quả / chờ thanh toán | [140-152](../../../fe/src/pages/Reception/QueuePage.js#L140-L152) |
+| **Chờ nộp phí khám** | `board.awaitingPayment` (ca vừa tiếp đón, chưa có phiếu) | [103-113](../../../fe/src/pages/Reception/QueuePage.js#L103-L113) |
+| **Danh sách chờ phân công** | `board.unassigned` (đã có phiếu, chưa có Bác sĩ) | [115-123](../../../fe/src/pages/Reception/QueuePage.js#L115-L123) |
+| **Hàng đợi từng Bác sĩ** | `board.doctors[]` (tên, phòng, trạng thái Rảnh/Bận, số phiếu chờ, `visits`) | [125-139](../../../fe/src/pages/Reception/QueuePage.js#L125-L139) |
+| **Các ca đang xử lý** | đang khám / chờ kết quả / chờ thanh toán | [141-153](../../../fe/src/pages/Reception/QueuePage.js#L141-L153) |
 
 ## 3. Sơ đồ tuần tự
 
@@ -88,7 +88,7 @@ const run = (fn, text) => action.run(fn, text).then((result) => { if (result) bo
 **Tên Bác sĩ đã bị khóa (EX-17)** [dòng 89-91](../../../fe/src/pages/Reception/QueuePage.js#L89-L91): `doctorCell` tìm tên trong danh sách Bác sĩ đang hoạt động, không có thì dùng tên chụp `row.doctorName`; `row.doctorActive === false` → huy hiệu đỏ "Đã khóa".
 
 ### Bước 3–6: "Chọn ca Chờ khám, chọn Bác sĩ, xác nhận phân công" — `AssignDialog`
-Nút mở: "Phân công (gợi ý: …)" ở chờ phân công [dòng 120](../../../fe/src/pages/Reception/QueuePage.js#L120); "Chọn bác sĩ / Đổi bác sĩ" ở chờ nộp phí [dòng 110](../../../fe/src/pages/Reception/QueuePage.js#L110); "Đổi bác sĩ" trong hàng đợi Bác sĩ [dòng 132](../../../fe/src/pages/Reception/QueuePage.js#L132).
+Nút mở: "Phân công (gợi ý: …)" ở chờ phân công [dòng 121](../../../fe/src/pages/Reception/QueuePage.js#L121); "Chọn bác sĩ / Đổi bác sĩ" ở chờ nộp phí [dòng 110](../../../fe/src/pages/Reception/QueuePage.js#L110); "Đổi bác sĩ" trong hàng đợi Bác sĩ [dòng 133](../../../fe/src/pages/Reception/QueuePage.js#L133).
 
 [AssignDialog, dòng 24-40](../../../fe/src/pages/Reception/QueuePage.js#L24-L40)
 
@@ -107,14 +107,20 @@ const submit = async () => {
 - Một hàm dùng cho cả "phân công" (bước 3) và "chuyển ca" (luồng 3.a): backend cùng một API.
 
 ### Luồng 3.b: Gỡ phân công
-[dòng 133](../../../fe/src/pages/Reception/QueuePage.js#L133)
+[dòng 134](../../../fe/src/pages/Reception/QueuePage.js#L134)
 ```js
 <Button onClick={() => run(() => visitsApi.unassignDoctor(row.id), `Đã gỡ phân công ${row.petName}; ca về danh sách chờ phân công.`)}>Gỡ</Button>
 ```
-Không mở hộp thoại (thao tác đảo ngược được: phân công lại là xong). `run` = `useAction.run` + `board.refresh()` khi thành công. Chỉ hiện với ca `WAITING` ([dòng 131](../../../fe/src/pages/Reception/QueuePage.js#L131)); ca `RESULTS_READY` **không** có nút Đổi / Gỡ (đặc tả: "không áp dụng cho ca đã có kết quả CLS" — ca đó luôn thuộc Bác sĩ khám chính).
+Nút **Gỡ** có ở hai nơi: trong hàng đợi của Bác sĩ (trên), và trong bảng "Chờ nộp phí khám" khi ca đã chọn sẵn Bác sĩ ([dòng 111](../../../fe/src/pages/Reception/QueuePage.js#L111)):
+```js
+{row.doctorId && <Button onClick={() => run(() => visitsApi.unassignDoctor(row.id), `Đã gỡ phân công ${row.petName}; ca chưa có bác sĩ, vẫn chờ nộp phí khám.`)}>Gỡ</Button>}
+```
+Cùng một API, chỉ khác câu thông báo: ca chưa nộp phí thì chưa có phiếu, nên gỡ xong vẫn nằm ở "Chờ nộp phí khám" chứ không về "chờ phân công".
+
+Không mở hộp thoại (thao tác đảo ngược được: phân công lại là xong). `run` = `useAction.run` + `board.refresh()` khi thành công. Trong hàng đợi của Bác sĩ, nút chỉ hiện với ca `WAITING` ([dòng 132](../../../fe/src/pages/Reception/QueuePage.js#L132)); ca `RESULTS_READY` **không** có nút Đổi / Gỡ (đặc tả: "không áp dụng cho ca đã có kết quả CLS" — ca đó luôn thuộc Bác sĩ khám chính).
 
 ### Thao tác phụ trên bảng
-- **Khách bỏ về** (ca `RESULTS_READY` / `WAITING_RESULTS`): `ConfirmDialog` [dòng 157-158](../../../fe/src/pages/Reception/QueuePage.js#L157-L158) → `visitsApi.abandon` → ca `COMPLETED`, hóa đơn đã làm giữ làm công nợ (BR-21). Đây là luồng 1.b của UC-09 thực hiện từ phía Lễ tân.
+- **Khách bỏ về** (ca `RESULTS_READY` / `WAITING_RESULTS`): `ConfirmDialog` [dòng 158-159](../../../fe/src/pages/Reception/QueuePage.js#L158-L159) → `visitsApi.abandon` → ca `COMPLETED`, hóa đơn đã làm giữ làm công nợ (BR-21). Đây là luồng 1.b của UC-09 thực hiện từ phía Lễ tân.
 - **Lịch sử** ca: `HistoryDialog` [dòng 55-60](../../../fe/src/pages/Reception/QueuePage.js#L55-L60) → `GET /pet-visits/{id}/history`.
 - Liên kết **Thu phí khám / Thu tiền / Thu tiền XN–CĐHA** dẫn sang UC-10.
 - Nút **Làm mới** trên `PageHead` gọi `board.reload` (có hiện "đang tải").

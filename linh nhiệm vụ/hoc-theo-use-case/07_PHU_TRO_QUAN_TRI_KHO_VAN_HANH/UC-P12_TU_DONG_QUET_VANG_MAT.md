@@ -38,7 +38,7 @@ Mọi mốc giờ dùng bean `Clock` múi `Asia/Ho_Chi_Minh` (JVM chạy UTC) �
 
 ### 3.2. Ghi tay "Vắng mặt" (Lễ tân)
 
-[Reception/AppointmentsPage.js:68](../../../fe/src/pages/Reception/AppointmentsPage.js#L68) và [dòng 102-103](../../../fe/src/pages/Reception/AppointmentsPage.js#L102-L103):
+[Reception/AppointmentsPage.js:75](../../../fe/src/pages/Reception/AppointmentsPage.js#L75) và [dòng 109-110](../../../fe/src/pages/Reception/AppointmentsPage.js#L109-L110):
 ```js
 {row.status === 'CONFIRMED' && <Button className="small" onClick={() => setDialog({ type: 'noshow', appointment: row })}>Vắng mặt</Button>}
 …
@@ -64,7 +64,7 @@ Khách tới lúc 09:31 (khung 09:00), job chạy 09:35 nhưng Lễ tân tiếp 
 | Job quét | backend `AppointmentNoShowScheduler`, `PendingAppointmentExpiryScheduler` |
 | Nhãn trạng thái | [labels.js:16](../../../fe/src/lib/labels.js#L16) |
 | Tab "Vắng mặt" của chủ nuôi | [Customer/AppointmentsPage.js:11](../../../fe/src/pages/Customer/AppointmentsPage.js#L11) |
-| Nút ghi tay | [Reception/AppointmentsPage.js:68](../../../fe/src/pages/Reception/AppointmentsPage.js#L68), [102-103](../../../fe/src/pages/Reception/AppointmentsPage.js#L102-L103) |
+| Nút ghi tay | [Reception/AppointmentsPage.js:75](../../../fe/src/pages/Reception/AppointmentsPage.js#L75), [109-110](../../../fe/src/pages/Reception/AppointmentsPage.js#L109-L110) |
 | API | `appointmentsApi.noShow` [endpoints.js:91](../../../fe/src/api/endpoints.js#L91) |
 
 ## 5. Thử tận tay
