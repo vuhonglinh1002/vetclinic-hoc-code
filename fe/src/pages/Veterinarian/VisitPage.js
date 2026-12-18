@@ -399,7 +399,8 @@ export default function VisitPage() {
             <div className="ui-actions" style={{ marginTop: 18 }}><Button variant="danger" onClick={() => setDialog('cancel-exam')}>Hủy ca / chuyển viện</Button></div>
           </>}
 
-          {v.status === 'WAITING_RESULTS' && <div className="ui-alert info"><span>Đang chờ kỹ thuật viên hoàn tất xét nghiệm / chẩn đoán hình ảnh. Bạn được giải phóng để gọi ca khác và sẽ nhận thông báo khi đủ kết quả (ca tự lên đầu hàng đợi).</span></div>}
+          {v.status === 'WAITING_RESULTS' && <Panel title="Đang chờ kết quả" subtitle="Đang chờ kỹ thuật viên hoàn tất xét nghiệm / chẩn đoán hình ảnh. Bạn được giải phóng để gọi ca khác và sẽ nhận thông báo khi đủ kết quả (ca tự lên đầu hàng đợi).">
+            {mine && <div className="ui-actions"><Button variant="danger" onClick={() => setDialog('abandon')}>Khách bỏ về — đóng ca</Button></div>}</Panel>}
 
           {mine && v.status === 'RESULTS_READY' && <Panel title="Đã có đủ kết quả" subtitle="Ca đang đứng đầu hàng đợi của bạn. Gọi số ở trang hàng đợi, thú cưng vào phòng thì bắt đầu giai đoạn 2.">
             <div className="ui-actions">
@@ -422,11 +423,11 @@ export default function VisitPage() {
           </Panel>}
 
           {dialog === 'abandon' && <ConfirmDialog title="Đóng ca — khách bỏ về" danger confirmLabel="Đóng ca" onClose={() => setDialog(null)} onConfirm={async () => { await visitsApi.abandon(v.id); backToQueue(); }}>
-            Chỉ dùng khi chủ nuôi đã bỏ về và không quay lại đọc kết quả. Kết quả cận lâm sàng được lưu vào bệnh án; hóa đơn dịch vụ đã làm giữ chờ thanh toán (công nợ), không tạo hóa đơn mới.</ConfirmDialog>}
+            Chỉ dùng khi chủ nuôi đã bỏ về và không quay lại đọc kết quả. Kết quả cận lâm sàng đã có được lưu vào bệnh án; chỉ định chưa làm bị hủy kèm hóa đơn chưa thu; hóa đơn dịch vụ đã làm mà chưa thu được giữ làm công nợ.</ConfirmDialog>}
           {dialog === 'cancel-exam' && <ReasonDialog title={`Hủy ca ${v.visitCode}`} submitLabel="Hủy ca" danger onClose={() => setDialog(null)} onSubmit={async (reason) => { await visitsApi.cancelExam(v.id, reason); backToQueue(); }}>
-            <p className="ui-confirm-text">Chỉ hủy được khi chưa có dịch vụ tại phòng nào hoàn thành. Mọi dịch vụ bị hủy kèm hóa đơn; khách không mất phí.</p></ReasonDialog>}
+            <p className="ui-confirm-text">Chỉ hủy được khi chưa có dịch vụ tại phòng nào hoàn thành. Dịch vụ chưa hoàn tất và hóa đơn chưa thu bị hủy; phí khám đã nộp không hoàn lại.</p></ReasonDialog>}
           {dialog === 'reopen' && <ReasonDialog title="Mở lại hồ sơ" submitLabel="Mở lại" onClose={() => setDialog(null)} onSubmit={async (reason) => { await visitsApi.reopen(v.id, reason); setDialog(null); visit.refresh(); }}>
-            <p className="ui-confirm-text">Ca trở lại “Đang khám”. Đơn thuốc đã có hóa đơn thuốc chưa hủy thì không sửa được. Sau khi chỉnh, chốt lại ca.</p></ReasonDialog>}
+            <p className="ui-confirm-text">Ca trở lại “Đang khám”. Đơn thuốc khách đã thanh toán thì không sửa được. Sau khi chỉnh, chốt lại ca.</p></ReasonDialog>}
         </>;
       }}
     </AsyncView>

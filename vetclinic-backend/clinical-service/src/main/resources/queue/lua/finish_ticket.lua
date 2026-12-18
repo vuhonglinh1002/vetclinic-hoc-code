@@ -1,4 +1,4 @@
--- Kết thúc / hủy phiếu (Quy chuẩn v4.0 mục 9.3, mục 3): gỡ khỏi hàng đợi (nếu còn chờ), khỏi tập phiếu của đợt khám, nhả khóa busy của
+-- Kết thúc / hủy phiếu: gỡ khỏi hàng đợi (nếu còn chờ), khỏi tập phiếu của đợt khám, nhả khóa busy của
 -- Bác sĩ nếu đúng phiếu này, xóa Hash phiếu. Gọi SAU KHI giao dịch MySQL ghi queue_ticket_histories đã commit. Chạy lại nhiều lần vẫn an toàn.
 -- KEYS[1] = ticket:{ticketId}   ARGV[1] = ticketId
 -- Trả về: 1 nếu phiếu còn tồn tại và đã xóa, 0 nếu phiếu không còn (đã xóa trước đó)

@@ -96,7 +96,7 @@ public class QueueCoordinator {
 
     /**
      * Ca cấp cứu chỉ định xét nghiệm / CĐHA (khám trước, thu sau): phiếu phòng phát ngay SAU KHI giao dịch chỉ định commit. Tên thú cưng / chủ nuôi
-     * được chụp NGAY (trong giao dịch) vì sau commit không còn tải lười được. Lỗi Redis chỉ ghi log (6.3 dựng lại).
+     * được chụp NGAY (trong giao dịch) vì sau commit không còn tải lười được. Lỗi Redis chỉ ghi log (QueueRebuildJob dựng lại).
      */
     public void issueAfterCommit(PetVisit visit, QueueType type, int priority, Instant at, List<UUID> vsdIds, String dedupeKey) {
         IssueTicketRequest request = buildIssueRequest(visit, type, null, priority, at, null, vsdIds, dedupeKey, null);
@@ -221,7 +221,7 @@ public class QueueCoordinator {
         }
         if (histories.existsByQueueTypeAndServiceDateAndTicketNo(t.queueType(), t.serviceDate(), t.ticketNo())) {
             // Redis mất bộ đếm số phiếu rồi cấp lại từ 1 (UNIQUE queue_type + service_date + ticket_no của lịch sử): lịch sử chỉ để tra cứu / thống kê, KHÔNG được
-            // làm hỏng thao tác nghiệp vụ đang chạy (chốt ca, hủy ca...) nên bỏ qua dòng này và ghi log để QueueRebuildJob / quản trị xử lý (6.3)
+            // làm hỏng thao tác nghiệp vụ đang chạy (chốt ca, hủy ca...) nên bỏ qua dòng này và ghi log để QueueRebuildJob / quản trị xử lý
             log.error("Lịch sử phiếu {} #{} ngày {} đã có số này (bộ đếm Redis bị cấp lại?): bỏ qua dòng lịch sử của phiếu {}",
                     t.queueType(), t.ticketNo(), t.serviceDate(), t.id());
             return;

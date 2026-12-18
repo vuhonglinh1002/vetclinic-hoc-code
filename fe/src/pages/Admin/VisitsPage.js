@@ -10,8 +10,8 @@ import { VISIT_STATUS } from '../../lib/labels';
 function ReopenDialog({ visit, onClose, onDone }) {
   const [reason, setReason] = useState('');
   return <FormDialog title={`Mở lại đợt khám ${visit.visitCode}`} onClose={onClose} submitLabel="Mở lại" danger
-    onSubmit={async () => { if (!reason.trim()) throw new Error('Nhập lý do mở lại.'); await visitsApi.reopen(visit.id, reason.trim()); onDone(`Đã mở lại ${visit.visitCode}: hóa đơn chờ thanh toán đã hủy, bác sĩ có thể chỉnh sửa và chốt ca lại.`); }}>
-    <p className="ui-confirm-text">Chỉ mở lại được ca <strong>chưa thu tiền</strong> và khi bác sĩ phụ trách không bận ca khác. Hóa đơn chờ thanh toán sẽ bị hủy, hồ sơ được mở khóa; khi bác sĩ chốt lại, hóa đơn được lập lại đúng mã cũ.</p>
+    onSubmit={async () => { if (!reason.trim()) throw new Error('Nhập lý do mở lại.'); await visitsApi.reopen(visit.id, reason.trim()); onDone(`Đã mở lại ${visit.visitCode}: bác sĩ có thể chỉnh sửa hồ sơ và chốt ca lại.`); }}>
+    <p className="ui-confirm-text">Chỉ mở lại được ca <strong>đang chờ thanh toán</strong> và khi bác sĩ phụ trách không bận ca khác. Hồ sơ được mở khóa để bác sĩ chỉnh sửa; hóa đơn dịch vụ đã lập giữ nguyên. Đơn thuốc khách đã thanh toán thì không sửa được.</p>
     <Field label="Lý do *"><Textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} autoFocus /></Field>
   </FormDialog>;
 }
@@ -35,7 +35,7 @@ export default function VisitsPage() {
   const done = (text) => { setDialog(null); setNotice({ type: 'success', text }); list.refresh(); };
   const reset = (setter) => (event) => { setter(event.target.value); setPage(0); };
   return <StaffLayout area="admin" title="Đợt khám">
-    <PageHead eyebrow="GIÁM SÁT" title="Đợt khám" actions={<Button onClick={() => setDialog({ type: 'rebuild' })}>Dựng lại hàng đợi</Button>}>Tra cứu mọi đợt khám. Quản trị viên là người duy nhất mở lại ca đã chốt nhưng chưa thu tiền (khi bác sĩ cần chỉnh sửa hồ sơ). Nút "Dựng lại hàng đợi" dùng khi hàng đợi trên Redis bị mất hoặc thiếu phiếu.</PageHead>
+    <PageHead eyebrow="GIÁM SÁT" title="Đợt khám" actions={<Button onClick={() => setDialog({ type: 'rebuild' })}>Dựng lại hàng đợi</Button>}>Tra cứu mọi đợt khám. Quản trị viên hoặc bác sĩ phụ trách có thể mở lại ca đang chờ thanh toán khi cần chỉnh sửa hồ sơ. Nút "Dựng lại hàng đợi" dùng khi hàng đợi trên Redis bị mất hoặc thiếu phiếu.</PageHead>
     <Notice notice={notice} onClose={() => setNotice(null)} />
     <div className="ui-toolbar">
       <Input aria-label="Mã đợt khám" placeholder="Mã đợt khám (VIS-…)" value={keyword} onChange={reset(setKeyword)} />

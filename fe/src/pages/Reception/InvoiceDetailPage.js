@@ -7,7 +7,7 @@ import { visitsApi } from '../../api/endpoints';
 import useAsync from '../../hooks/useAsync';
 import useAction from '../../hooks/useAction';
 import { formatDateTime, formatMoney } from '../../lib/format';
-import { PAYMENT_STATUS, QUEUE_TYPE, serviceCategoryLabel, TICKET_PRIORITY, VISIT_STATUS } from '../../lib/labels';
+import { errorText, PAYMENT_STATUS, QUEUE_TYPE, serviceCategoryLabel, TICKET_PRIORITY, VISIT_STATUS } from '../../lib/labels';
 
 /** Giảm giá trên TỪNG hóa đơn dịch vụ, tối đa bằng giá trị (đã gồm VAT) của chính hóa đơn đó (BILL_1402). */
 function DiscountDialog({ invoice, onClose, onDone }) {
@@ -52,6 +52,8 @@ export default function InvoiceDetailPage() {
 
   const reloadAll = () => { visit.refresh(); statement.refresh(); };
   const done = (text) => { setDialog(null); action.setNotice({ type: 'success', text }); reloadAll(); };
+  // Thu trùng / hóa đơn vừa đổi trạng thái: đóng hộp thoại, báo lỗi và tải lại bảng kê mới nhất
+  const failed = (problem) => { setDialog(null); action.setNotice({ type: 'error', text: errorText(problem) }); reloadAll(); };
 
   return <StaffLayout area="reception" title="Thu tiền">
     <AsyncView state={statement}>
@@ -103,12 +105,13 @@ export default function InvoiceDetailPage() {
 
           {dialog?.type === 'discount' && <DiscountDialog invoice={dialog.invoice} onClose={() => setDialog(null)} onDone={done} />}
           {dialog?.type === 'finish' && <ConfirmDialog title="Hoàn tất ca" confirmLabel="Hoàn tất" onClose={() => setDialog(null)} onConfirm={async () => {
-            await visitsApi.confirmServicePayment(visitId, []);
+            try { await visitsApi.confirmServicePayment(visitId, []); } catch (problem) { failed(problem); return; }
             done('Ca khám đã hoàn tất (các khoản đã thu trước, không còn hóa đơn dịch vụ chờ thu).');
           }}>Mọi hóa đơn dịch vụ của ca đã thu trước (hoặc đã hủy / hoàn tiền). Xác nhận để hoàn tất ca; tiền thuốc (nếu khách mua) thu riêng ở mục bên dưới.</ConfirmDialog>}
           {dialog?.type === 'pay' && <ConfirmDialog title="Xác nhận thu tiền" confirmLabel="Đã thu tiền" onClose={() => setDialog(null)} onConfirm={async () => {
             const before = new Set((st.tickets || []).map((ticket) => ticket.id));
-            const result = await visitsApi.confirmServicePayment(visitId, chosen);
+            let result;
+            try { result = await visitsApi.confirmServicePayment(visitId, chosen); } catch (problem) { failed(problem); return; }
             const issued = (result?.tickets || []).filter((ticket) => !before.has(ticket.id));
             // Phiếu phát sau khi thu tiền (sự kiện + Redis): chưa thấy phiếu mới thì hiển thị "Đang cấp số thứ tự…" và tải lại tới khi có
             const expectsTicket = pending.some((invoice) => chosen.includes(invoice.id) && invoice.requiresPrepayment);

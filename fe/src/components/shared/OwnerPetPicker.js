@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { petsApi, usersApi } from '../../api/endpoints';
 import useAsync from '../../hooks/useAsync';
 import useDebounced from '../../hooks/useDebounced';
-import { Button, Field, Select, SearchBox } from '../ui';
+import { Badge, Button, Field, Select, SearchBox } from '../ui';
 import CustomerFormDialog from './CustomerFormDialog';
 import PetFormDialog from './PetFormDialog';
 import { sameId } from '../../lib/ids';
+import { ACCOUNT_STATUS } from '../../lib/labels';
 
 // Hộp thoại của picker KHÔNG được nằm trong <form> của trang chứa nó (khách vãng lai, hộp thoại đặt lịch hộ): form lồng form làm nút lưu
 // của hộp thoại tải lại cả trang thay vì gọi API. Portal vào vỏ giao diện (giữ biến theme `.admin-shell`), không vào <body>.
@@ -15,8 +16,9 @@ const dialogHost = () => document.querySelector('.admin-shell') || document.body
 /**
  * Chọn chủ nuôi (tìm theo tên / SĐT) rồi chọn thú cưng của họ; có thể tạo mới ngay tại chỗ.
  * onChange({ owner, pet }) — pet là null cho tới khi chọn. `value.owner` / `value.pet` do trang cha giữ.
+ * Tài khoản bị khóa / ngừng luôn hiện nhãn; chỉ khi `activeOwnerOnly` (đặt lịch hộ, UC-02) mới không cho chọn: tiếp nhận tại quầy vẫn nhận khách.
  */
-export default function OwnerPetPicker({ value, onChange, errors = {} }) {
+export default function OwnerPetPicker({ value, onChange, errors = {}, activeOwnerOnly = false }) {
   const [keyword, setKeyword] = useState('');
   const [dialog, setDialog] = useState(null); // 'customer' | 'pet'
   const search = useDebounced(keyword);
@@ -31,6 +33,7 @@ export default function OwnerPetPicker({ value, onChange, errors = {} }) {
   }, [ownerId, petItems, value.pet, value.owner, onChange]);
 
   const found = search.trim().length >= 2 ? owners.data?.items || [] : [];
+  const inactive = (owner) => Boolean(owner.status) && owner.status !== 'ACTIVE';
   return <div className="ui-stack" style={{ gap: 14 }}>
     {!value.owner ? <>
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -39,7 +42,7 @@ export default function OwnerPetPicker({ value, onChange, errors = {} }) {
       </div>
       {owners.loading && <p className="ui-muted">Đang tìm…</p>}
       {search.trim().length >= 2 && !owners.loading && found.length === 0 && <p className="ui-muted">Không tìm thấy khách hàng. Hãy tạo khách hàng mới.</p>}
-      {found.length > 0 && <ul className="ui-list">{found.map((owner) => <li key={owner.id}><div><strong>{owner.fullName}</strong><small>{owner.phoneNumber}{owner.email ? ` · ${owner.email}` : ''}</small></div><Button className="small primary" onClick={() => onChange({ owner, pet: null })}>Chọn</Button></li>)}</ul>}
+      {found.length > 0 && <ul className="ui-list">{found.map((owner) => <li key={owner.id}><div><strong>{owner.fullName}</strong>{inactive(owner) && <> <Badge map={ACCOUNT_STATUS} value={owner.status} /></>}<small>{owner.phoneNumber}{owner.email ? ` · ${owner.email}` : ''}</small></div><Button className="small primary" disabled={activeOwnerOnly && inactive(owner)} onClick={() => onChange({ owner, pet: null })}>Chọn</Button></li>)}</ul>}
     </> : <div className="ui-list"><li style={{ listStyle: 'none', padding: '12px 16px', border: '1px solid var(--ui-border)', borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
       <div><strong>{value.owner.fullName}</strong><small style={{ display: 'block' }} className="ui-muted">{value.owner.phoneNumber}</small></div>
       <Button className="small" onClick={() => { setKeyword(''); onChange({ owner: null, pet: null }); }}>Đổi chủ nuôi</Button></li></div>}

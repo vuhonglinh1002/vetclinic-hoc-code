@@ -22,7 +22,7 @@ public class ClinicalRabbitConfig {
     // Hằng số compile-time (dùng trong @RabbitListener)
     public static final String USER_PROFILE_UPDATED_QUEUE = SERVICE_NAME + "." + EventRouting.USER_PROFILE_UPDATED;
     public static final String USER_STATUS_CHANGED_QUEUE = SERVICE_NAME + "." + EventRouting.USER_STATUS_CHANGED;
-    // Bước 6.2: clinical tự nhận sự kiện của chính mình để phát phiếu trên Redis (QueueIssuerListener)
+    // clinical tự nhận sự kiện của chính mình để phát phiếu trên Redis (QueueIssuerListener)
     public static final String INVOICE_PAID_QUEUE = SERVICE_NAME + "." + EventRouting.INVOICE_SERVICE_PAID;
     public static final String VISIT_CHECKED_IN_QUEUE = SERVICE_NAME + "." + EventRouting.VISIT_CHECKED_IN;
     public static final String RESULTS_READY_QUEUE = SERVICE_NAME + "." + EventRouting.VISIT_RESULTS_READY;

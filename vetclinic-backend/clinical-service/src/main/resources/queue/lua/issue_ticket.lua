@@ -1,4 +1,4 @@
--- Phát phiếu nguyên tử (Quy chuẩn v4.0 mục 9.3, mục 1).
+-- Phát phiếu nguyên tử.
 -- KEYS[1] = queue:{yyyyMMdd}:{queueType}:{doctorId|UNASSIGNED|ALL}   (Sorted Set hàng đợi)
 -- KEYS[2] = queue:seq:{yyyyMMdd}:{queueType}                         (INCR -> số thứ tự trên phiếu)
 -- KEYS[3] = queue:dedupe:{khóa chống trùng}                          (nhận lại sự kiện không phát phiếu thứ hai)

@@ -347,7 +347,9 @@ async function main() {
     step('7. Chủ nuôi: bệnh án + thông báo');
     await b.login(owner.phone, owner.password);
     await b.goto('/portal/medical-history');
+    await b.click('Xem chi tiết', 'button');
     check('bệnh án hiện chẩn đoán, xét nghiệm, đơn thuốc (không giá/trạng thái)', await b.hasText('Viêm dạ dày ruột cấp') && await b.hasText('Clavamox') && await b.hasText('Bạch cầu'), (await b.text()).slice(0, 500));
+    await b.click('Xem ảnh', 'button');
     check('ảnh siêu âm tải được', await b.waitFor('document.querySelector("img.ui-image") && document.querySelector("img.ui-image").naturalWidth > 0'));
     await b.goto('/portal/notifications');
     check('có thông báo từ phòng khám', await b.waitFor('document.querySelectorAll(".ui-list li").length > 0', 8000));

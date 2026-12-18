@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  * Kho phiếu xếp hàng trên Redis. Mọi thao tác phát / chuyển / gọi / bắt đầu / kết thúc phiếu chạy bằng Lua script nên
  * nguyên tử, không khóa, không còn lỗi xung đột phiên bản. Redis không truy cập được (mất kết nối, quá {@code timeout} 1 giây) thì ném
  * {@link ErrorCode#QUEUE_UNAVAILABLE} (CLIN_1318); MySQL vẫn là nguồn sự thật của trạng thái nghiệp vụ nên các giao dịch tiền không phụ thuộc lớp này.
- * Bước 6.1: chưa nối vào nghiệp vụ.
+ * Các script Lua nằm ở {@code resources/queue/lua}.
  */
 @Slf4j
 @Component

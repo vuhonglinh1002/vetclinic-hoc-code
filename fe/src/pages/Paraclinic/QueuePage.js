@@ -56,17 +56,24 @@ export default function QueuePage({ kind }) {
   usePolling(queue.refresh, 15000);
   const done = (text) => { setDialog(null); action.setNotice({ type: 'success', text }); queue.refresh(); };
 
+  // Thao tác lỗi cũng tải lại hàng đợi: thường là phiếu vừa được kỹ thuật viên khác gọi / bắt đầu / hủy
   const callNext = async () => {
     const ticket = await action.run(() => queueTicketsApi.callNext(room.queueType));
-    if (ticket && ticket !== true) { action.setNotice({ type: 'success', text: `Đã gọi số ${ticket.ticketNo} (${ticket.petName}).` }); queue.refresh(); }
+    if (ticket && ticket !== true) { action.setNotice({ type: 'success', text: `Đã gọi số ${ticket.ticketNo} (${ticket.petName}).` }); }
+    queue.refresh();
   };
   const call = async (group) => {
-    if (await action.run(() => queueTicketsApi.call(group.key), `Đã gọi số ${group.head.ticketNo} (${group.head.petName}) vào phòng.`)) queue.refresh();
+    await action.run(() => queueTicketsApi.call(group.key), `Đã gọi số ${group.head.ticketNo} (${group.head.petName}) vào phòng.`);
+    queue.refresh();
   };
   const start = async (group) => {
-    if (await action.run(() => queueTicketsApi.start(group.key), `Đã bắt đầu ${serviceNames(group.rows)} cho ${group.head.petName}.`)) queue.refresh();
+    await action.run(() => queueTicketsApi.start(group.key), `Đã bắt đầu ${serviceNames(group.rows)} cho ${group.head.petName}.`);
+    queue.refresh();
   };
-  const sample = async (item) => { if (await action.run(() => paraclinicApi.sampleCollected(item.serviceDetailId), `Đã ghi nhận lấy mẫu của ${item.petName}.`)) queue.refresh(); };
+  const sample = async (item) => {
+    await action.run(() => paraclinicApi.sampleCollected(item.serviceDetailId), `Đã ghi nhận lấy mẫu của ${item.petName}.`);
+    queue.refresh();
+  };
   const calledLabel = (group) => (group.head.lastCalledAt ? `Đã gọi lúc ${formatTimeOfInstant(group.head.lastCalledAt)}` : null);
 
   return <StaffLayout area={room.area} title={room.title}>

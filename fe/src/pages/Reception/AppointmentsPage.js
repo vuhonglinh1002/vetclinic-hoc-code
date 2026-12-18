@@ -9,7 +9,7 @@ import { useNotificationEvents } from '../../contexts/NotificationContext';
 import useAsync from '../../hooks/useAsync';
 import useDebounced from '../../hooks/useDebounced';
 import { formatDate, formatDateTime, formatTime, todayIso } from '../../lib/format';
-import { APPOINTMENT_STATUS, BOOKING_CHANNEL } from '../../lib/labels';
+import { APPOINTMENT_STATUS, BOOKING_CHANNEL, errorText, labelOf } from '../../lib/labels';
 
 function CreateDialog({ onClose, onDone }) {
   const [picked, setPicked] = useState({ owner: null, pet: null });
@@ -25,7 +25,7 @@ function CreateDialog({ onClose, onDone }) {
     onDone(`Đã tạo lịch ${created.appointmentCode} (đã xác nhận).`);
   };
   return <FormDialog title="Đặt lịch hộ khách" onClose={onClose} onSubmit={submit} submitLabel="Tạo lịch hẹn" wide>
-    <OwnerPetPicker value={picked} onChange={setPicked} />
+    <OwnerPetPicker value={picked} onChange={setPicked} activeOwnerOnly />
     <div className="ui-grid">
       <Field label="Kênh đặt"><Select value={channel} onChange={(event) => setChannel(event.target.value)}><option value="PHONE">{BOOKING_CHANNEL.PHONE}</option><option value="WALK_IN">{BOOKING_CHANNEL.WALK_IN}</option></Select></Field>
       <Field label="Lý do khám *"><Input value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000} /></Field>
@@ -57,8 +57,15 @@ export default function AppointmentsPage() {
     : { code: search.trim() || undefined, fromDate, toDate, status, page, size: 20 }), [tab, page, search, fromDate, toDate, status]);
   useNotificationEvents(() => list.refresh(), ['APPOINTMENT_BOOKED']);
   const done = (text) => { setNotice({ type: 'success', text }); setDialog(null); list.refresh(); };
+  // Lịch có thể vừa được người khác xử lý: báo trạng thái mới nhất và tải lại danh sách
+  const failed = async (appointment, problem) => {
+    const latest = await appointmentsApi.get(appointment.id).catch(() => null);
+    const changed = latest && latest.status !== appointment.status;
+    setNotice({ type: 'error', text: `${errorText(problem)}${changed ? ` (${appointment.appointmentCode} hiện là: ${labelOf(APPOINTMENT_STATUS, latest.status)})` : ''}` });
+    list.refresh();
+  };
   const confirm = async (appointment) => {
-    try { await appointmentsApi.confirm(appointment.id); done(`Đã xác nhận lịch ${appointment.appointmentCode}.`); } catch (problem) { setNotice({ type: 'error', text: problem.message }); }
+    try { await appointmentsApi.confirm(appointment.id); done(`Đã xác nhận lịch ${appointment.appointmentCode}.`); } catch (problem) { await failed(appointment, problem); }
   };
 
   const actions = (row) => <div className="ui-actions" style={{ justifyContent: 'flex-end' }}>
@@ -96,7 +103,7 @@ export default function AppointmentsPage() {
       </AsyncView>
     </Panel>
     {dialog?.type === 'create' && <CreateDialog onClose={() => setDialog(null)} onDone={done} />}
-    {dialog?.type === 'cancel' && <CancelAppointmentDialog staff appointment={dialog.appointment} onClose={() => setDialog(null)} onDone={done} />}
+    {dialog?.type === 'cancel' && <CancelAppointmentDialog staff appointment={dialog.appointment} onClose={() => setDialog(null)} onDone={done} onFailed={(problem) => failed(dialog.appointment, problem)} />}
     {dialog?.type === 'reschedule' && <RescheduleAppointmentDialog appointment={dialog.appointment} onClose={() => setDialog(null)} onDone={done} />}
     {dialog?.type === 'history' && <HistoryDialog appointment={dialog.appointment} onClose={() => setDialog(null)} />}
     {dialog?.type === 'noshow' && <ConfirmDialog title="Ghi nhận khách vắng mặt" danger confirmLabel="Ghi nhận" onClose={() => setDialog(null)} onConfirm={async () => { await appointmentsApi.noShow(dialog.appointment.id); done(`Đã ghi nhận ${dialog.appointment.appointmentCode} vắng mặt.`); }}>

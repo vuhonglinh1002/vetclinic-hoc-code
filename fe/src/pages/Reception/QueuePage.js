@@ -108,6 +108,7 @@ export default function QueuePage() {
               { title: '', align: 'right', render: (row) => <div className="ui-actions" style={{ justifyContent: 'flex-end' }}>
                 <Link className="ui-button small primary" to={`/reception/invoices/${row.id}`}>Thu phí khám</Link>
                 <Button className="small" onClick={() => setDialog({ type: 'assign', visit: row })}>{row.doctorId ? 'Đổi bác sĩ' : 'Chọn bác sĩ'}</Button>
+                {row.doctorId && <Button className="small" onClick={() => run(() => visitsApi.unassignDoctor(row.id), `Đã gỡ phân công ${row.petName}; ca chưa có bác sĩ, vẫn chờ nộp phí khám.`)}>Gỡ</Button>}
                 <Button className="small" onClick={() => setDialog({ type: 'cancel', visit: row })}>Hủy</Button></div> }]} />
           </Panel>
 

@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import StaffLayout from '../../layouts/StaffLayout';
 import OwnerPetPicker from '../../components/shared/OwnerPetPicker';
-import { AsyncView, Badge, Button, Facts, Field, Notice, PageHead, Panel, Select, Table, Tabs, Textarea } from '../../components/ui';
+import { AsyncView, Badge, Button, Facts, Field, Notice, PageHead, Panel, SearchBox, Select, Table, Tabs, Textarea } from '../../components/ui';
 import { appointmentsApi, visitsApi } from '../../api/endpoints';
 import useAction from '../../hooks/useAction';
 import useAsync from '../../hooks/useAsync';
 import { formatTime, todayIso } from '../../lib/format';
 import { idOrNull, sameId } from '../../lib/ids';
+import { matchesText } from '../../lib/search';
 
 /** Chọn bác sĩ ngay lúc tiếp nhận (tùy chọn). Hệ thống gợi ý bác sĩ ít người chờ nhất; không chọn thì ca vào danh sách chờ phân công. */
 function DoctorPick({ value, onChange }) {
@@ -24,24 +25,28 @@ function DoctorPick({ value, onChange }) {
 
 /**
  * Kết quả tiếp đón: hệ thống đã lập phí khám. Khách nộp phí khám xong mới được phát phiếu số thứ tự và vào hàng đợi
- * bác sĩ (BR-16); ca cấp cứu có phiếu ngay, thu phí sau.
+ * bác sĩ (BR-16); ca cấp cứu được phát phiếu ngay, thu phí sau. Phiếu phát qua sự kiện nên lúc vừa tiếp nhận `visit.ticket` của ca cấp cứu còn trống.
  */
 function CheckedIn({ visit, onAnother }) {
   const ticketed = Boolean(visit.ticket);
+  const payFirst = !ticketed && !visit.emergency;
   const doctor = visit.doctorId ? `bác sĩ đã chọn (phòng ${visit.assignedRoom || '?'})` : 'danh sách chờ phân công';
   return <Panel title="Đã tiếp nhận" actions={<Badge tone={visit.emergency ? 'red' : 'amber'}>{visit.emergency ? 'Cấp cứu' : 'Chờ nộp phí khám'}</Badge>}>
     <Facts items={[['Mã đợt khám', visit.visitCode], ['Thú cưng', `${visit.petName} (${visit.speciesName})`],
-      ['Hàng đợi', ticketed ? `Phiếu số ${visit.ticket.ticketNo} — đã vào ${doctor}` : `Nộp phí khám xong sẽ được phát phiếu và vào ${doctor}`],
+      ['Hàng đợi', ticketed ? `Phiếu số ${visit.ticket.ticketNo} — đã vào ${doctor}` 
+        : visit.emergency ? `Đang tự động phát phiếu ưu tiên cao nhất, vào ${doctor} (không chờ nộp phí khám)`
+          : `Nộp phí khám xong sẽ được phát phiếu và vào ${doctor}`],
       ['Thứ tự', visit.emergency ? 'Cấp cứu: đứng đầu hàng đợi, thu phí sau' : 'Theo giờ phát phiếu (sau khi nộp phí)'], ['Lý do đến khám', visit.reasonForVisit]]} />
     <div className="ui-actions" style={{ marginTop: 18 }}>
-      {!ticketed && <Link className="ui-button primary" to={`/reception/invoices/${visit.id}`}>Thu phí khám</Link>}
-      <Link className={`ui-button${ticketed ? ' primary' : ''}`} to="/reception/queue">Về bảng điều phối</Link>
+      {payFirst && <Link className="ui-button primary" to={`/reception/invoices/${visit.id}`}>Thu phí khám</Link>}
+      <Link className={`ui-button${payFirst ? '' : ' primary'}`} to="/reception/queue">Về bảng điều phối</Link>
       <Button onClick={onAnother}>Tiếp nhận khách khác</Button></div>
   </Panel>;
 }
 
 function Appointments({ onDone }) {
-  const list = useAsync(() => appointmentsApi.list({ status: 'CONFIRMED', fromDate: todayIso(), toDate: todayIso(), size: 50 }), []);
+  const list = useAsync(() => appointmentsApi.list({ status: 'CONFIRMED', fromDate: todayIso(), toDate: todayIso(), size: 100 }), []);
+  const [keyword, setKeyword] = useState('');
   const [selected, setSelected] = useState(null);
   const [emergency, setEmergency] = useState(false);
   const [symptoms, setSymptoms] = useState('');
@@ -54,10 +59,11 @@ function Appointments({ onDone }) {
   return <div className="ui-cols">
     <Panel title="Lịch hẹn đã xác nhận hôm nay" subtitle="Chọn lịch của khách vừa đến để tiếp nhận." flush>
       <AsyncView state={list} isEmpty={(data) => data.items.length === 0} empty="Không còn lịch hẹn đã xác nhận nào chưa tiếp nhận hôm nay. Lịch chờ duyệt cần được xác nhận ở mục Lịch hẹn. Khách đến trễ sau khi lịch đã bị ghi nhận vắng mặt: tiếp nhận ở tab Khách vãng lai (lịch giữ nguyên trạng thái vắng mặt).">
-        {(data) => <Table caption="Lịch hẹn hôm nay" onRowClick={setSelected} rows={data.items} columns={[
+        {(data) => <><div className="ui-toolbar"><SearchBox value={keyword} onChange={setKeyword} placeholder="Tên thú cưng, chủ nuôi, SĐT hoặc mã lịch" label="Tìm lịch hẹn hôm nay" /></div>
+          <Table caption="Lịch hẹn hôm nay" empty="Không có lịch hẹn nào khớp từ khóa." onRowClick={setSelected} rows={data.items.filter((row) => matchesText(keyword, [row.petName, row.ownerName, row.ownerPhone, row.appointmentCode]))} columns={[
           { title: 'Giờ', render: (row) => <strong>{formatTime(row.startTime)}</strong> },
           { title: 'Thú cưng / chủ nuôi', render: (row) => <>{row.petName || `#${row.petId}`}<small>{row.ownerName} · {row.ownerPhone}</small></> },
-          { title: '', align: 'right', render: (row) => <Button className={`small ${sameId(selected?.id, row.id) ? 'primary' : ''}`} onClick={() => setSelected(row)}>{sameId(selected?.id, row.id) ? 'Đã chọn' : 'Chọn'}</Button> }]} />}
+          { title: '', align: 'right', render: (row) => <Button className={`small ${sameId(selected?.id, row.id) ? 'primary' : ''}`} onClick={() => setSelected(row)}>{sameId(selected?.id, row.id) ? 'Đã chọn' : 'Chọn'}</Button> }]} /></>}
       </AsyncView>
     </Panel>
     <Panel title="Thông tin tiếp nhận">

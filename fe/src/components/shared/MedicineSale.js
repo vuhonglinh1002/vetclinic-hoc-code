@@ -8,7 +8,7 @@ import useAction from '../../hooks/useAction';
 import useAsync from '../../hooks/useAsync';
 import { formatDateTime, formatMoney } from '../../lib/format';
 import { sameId } from '../../lib/ids';
-import { PAYMENT_STATUS } from '../../lib/labels';
+import { errorText, PAYMENT_STATUS } from '../../lib/labels';
 
 const CLOSED = ['WAITING_PAYMENT', 'COMPLETED'];
 
@@ -28,7 +28,7 @@ function StockCell({ stock, minStock, quantity }) {
  * Hóa đơn thuốc (nháp tự tạo khi Bác sĩ chốt ca): sửa số lượng khi còn chờ (xử lý thiếu kho), bỏ dòng (số lượng 0), giảm giá, thu tiền + trừ kho,
  * hoặc hủy khi khách mua ngoài. Dòng thuốc được định danh theo thuốc (medicineId).
  */
-function InvoiceEditor({ invoice, visitCode, onChanged }) {
+export function InvoiceEditor({ invoice, visitCode, onChanged }) {
   const { user } = useAuth();
   const [quantities, setQuantities] = useState({});
   const [discount, setDiscount] = useState('');
@@ -47,7 +47,16 @@ function InvoiceEditor({ invoice, visitCode, onChanged }) {
     if (await action.run(() => billingApi.updateMedicineInvoiceItems(invoice.id, { items, discountAmount: Number(discount) || 0 }), 'Đã cập nhật hóa đơn thuốc.')) onChanged();
   };
 
+  // Hóa đơn có thể vừa được thu / hủy ở máy khác, hoặc kho vừa đổi: báo lỗi và tải lại dữ liệu mới nhất
+  const submit = async (request, text) => {
+    try { await request(); action.setNotice({ type: 'success', text }); } catch (problem) { action.setNotice({ type: 'error', text: errorText(problem) }); }
+    onChanged();
+  };
+
   const pending = invoice.paymentStatus === 'PENDING';
+  // Thu tiền dùng số lượng / giảm giá ĐÃ LƯU trên máy chủ, nên còn thay đổi chưa lưu thì chưa cho thu
+  const dirty = pending && (invoice.items.some((item) => quantities[item.medicineId] !== undefined && quantities[item.medicineId] !== String(item.quantity))
+    || (discount !== '' && Number(discount) !== Number(invoice.discountAmount ?? 0)));
   return <div className="ui-stack" style={{ gap: 14 }}>
     <Notice notice={action.notice} onClose={action.clear} />
     <Facts items={[['Mã hóa đơn thuốc', invoice.invoiceCode], ['Trạng thái', <Badge key="s" map={PAYMENT_STATUS} value={invoice.paymentStatus} />], ['Trước VAT', formatMoney(invoice.amountBeforeVat)], ['VAT', formatMoney(invoice.vatAmount)], ['Giảm giá', formatMoney(invoice.discountAmount)],
@@ -64,16 +73,17 @@ function InvoiceEditor({ invoice, visitCode, onChanged }) {
       <Field label="Giảm giá (VND)" hint="Không vượt quá tổng tiền thuốc của hóa đơn này."><Input type="number" min="0" step="1000" style={{ maxWidth: 200 }} value={discount} onChange={(event) => setDiscount(event.target.value)} /></Field>
       <p className="ui-muted" style={{ margin: 0 }}>Hóa đơn nháp tự tạo từ đơn thuốc khi Bác sĩ chốt ca. Số lượng bác sĩ kê chỉ để tham khảo: khách có thể mua nhiều hơn, ít hơn hoặc bằng, nhưng không quá tồn kho. Khách mua ngoài: hủy hóa đơn (và in đơn). Giá được cập nhật theo bảng giá hiện hành lúc thu tiền. Nếu kho vừa thay đổi và không đủ: sửa số lượng (0 để bỏ dòng) rồi thu lại.</p>
       <div className="ui-actions ui-no-print">
-        <Button variant="primary" onClick={() => setDialog('pay')}>Thu tiền thuốc</Button>
-        <Button busy={action.busy} onClick={save}>Lưu thay đổi</Button>
+        <Button variant={dirty ? 'secondary' : 'primary'} disabled={dirty} onClick={() => setDialog('pay')}>Thu tiền thuốc</Button>
+        <Button variant={dirty ? 'primary' : 'secondary'} busy={action.busy} onClick={save}>Lưu thay đổi</Button>
         <Button variant="danger" onClick={() => setDialog('cancel')}>Khách mua ngoài — hủy hóa đơn</Button>
-      </div></>}
+      </div>
+      {dirty && <p className="ui-muted" role="status" style={{ margin: 0 }}>Bạn vừa sửa số lượng hoặc giảm giá: bấm “Lưu thay đổi” trước khi thu tiền.</p>}</>}
     {invoice.paymentStatus === 'PAID' && <div className="ui-actions ui-no-print"><Button variant="primary" onClick={() => setDialog('print')}>In hóa đơn thuốc</Button></div>}
     {dialog === 'print' && <MedicineInvoicePrintDialog invoice={invoice} visitCode={visitCode} onClose={() => setDialog(null)} />}
     {invoice.paymentStatus === 'CANCELLED' && <p className="ui-muted">Hóa đơn đã hủy (khách mua ngoài). Hủy là kết thúc: đơn này không lập lại hóa đơn thuốc; khách mua ngoài bằng đơn in.</p>}
-    {dialog === 'pay' && <ConfirmDialog title="Thu tiền thuốc" confirmLabel="Đã thu tiền" onClose={() => setDialog(null)} onConfirm={async () => { await billingApi.confirmMedicinePayment(invoice.id); action.setNotice({ type: 'success', text: 'Đã thu tiền thuốc và trừ kho.' }); onChanged(); }}>
+    {dialog === 'pay' && <ConfirmDialog title="Thu tiền thuốc" confirmLabel="Đã thu tiền" onClose={() => setDialog(null)} onConfirm={() => submit(() => billingApi.confirmMedicinePayment(invoice.id), 'Đã thu tiền thuốc và trừ kho.')}>
       Thu <strong>{formatMoney(invoice.payableAmount)}</strong> (theo giá hiện hành lúc thu) cho hóa đơn {invoice.invoiceCode}. Kho bị trừ ngay trong cùng thao tác và không hoàn tác được.</ConfirmDialog>}
-    {dialog === 'cancel' && <ConfirmDialog title="Hủy hóa đơn thuốc" danger confirmLabel="Hủy hóa đơn" onClose={() => setDialog(null)} onConfirm={async () => { await billingApi.cancelMedicineInvoice(invoice.id); action.setNotice({ type: 'success', text: 'Đã hủy hóa đơn thuốc (kho không đổi).' }); onChanged(); }}>
+    {dialog === 'cancel' && <ConfirmDialog title="Hủy hóa đơn thuốc" danger confirmLabel="Hủy hóa đơn" onClose={() => setDialog(null)} onConfirm={() => submit(() => billingApi.cancelMedicineInvoice(invoice.id), 'Đã hủy hóa đơn thuốc (kho không đổi).')}>
       Khách mua thuốc ngoài phòng khám. Kho không thay đổi. Đơn thuốc này sẽ không lập lại được hóa đơn thuốc.</ConfirmDialog>}
   </div>;
 }

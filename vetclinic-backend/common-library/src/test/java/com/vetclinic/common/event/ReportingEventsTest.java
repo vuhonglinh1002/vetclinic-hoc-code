@@ -12,7 +12,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Bước 7.1: các sự kiện mang thêm dữ liệu cho reporting-service (tên thú cưng / loài / chủ nuôi / Bác sĩ, tên nhóm dịch vụ, các dòng thuốc).
+ * Các sự kiện mang thêm dữ liệu cho reporting-service (tên thú cưng / loài / chủ nuôi / Bác sĩ, tên nhóm dịch vụ, các dòng thuốc).
  * Các trường mới phải qua vòng JSON đầy đủ, và tin nhắn PHÁT TRƯỚC khi mở rộng (thiếu trường) vẫn đọc được với trường mới = null
  * (RabbitMQ có thể còn tin cũ trong queue lúc nâng cấp).
  */

@@ -6,12 +6,16 @@ import SlotPicker from './SlotPicker';
 import { formatDate, formatTime, todayIso } from '../../lib/format';
 
 const OWNER_REASONS = ['Bận việc đột xuất', 'Thú cưng đã khỏi', 'Đổi cơ sở khác'];
-/** Hủy lịch (chủ nuôi) hoặc từ chối/hủy (lễ tân): backend bắt buộc có lý do. */
-export function CancelAppointmentDialog({ appointment, staff = false, onClose, onDone }) {
+/** Hủy lịch (chủ nuôi) hoặc từ chối/hủy (lễ tân): backend bắt buộc có lý do. Có `onFailed` thì lỗi của máy chủ do trang cha xử lý (tải lại danh sách). */
+export function CancelAppointmentDialog({ appointment, staff = false, onClose, onDone, onFailed }) {
   const [reason, setReason] = useState('');
   const submit = async () => {
     if (!reason.trim()) throw new Error('Nhập lý do.');
-    await appointmentsApi.cancel(appointment.id, reason.trim());
+    try { await appointmentsApi.cancel(appointment.id, reason.trim()); } catch (problem) {
+      if (!onFailed) throw problem;
+      await onFailed(problem);
+      return;
+    }
     onDone(`Đã ${staff ? 'hủy' : 'hủy'} lịch ${appointment.appointmentCode}.`);
   };
   return <FormDialog title={`${staff ? 'Từ chối / hủy' : 'Hủy'} lịch ${appointment.appointmentCode}`} onClose={onClose} onSubmit={submit} submitLabel="Xác nhận hủy" danger>

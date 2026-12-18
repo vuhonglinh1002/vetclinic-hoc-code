@@ -1,4 +1,4 @@
--- Bắt đầu phục vụ phiếu (Quy chuẩn v4.0 mục 9.3, mục 2): WAITING -> IN_SERVICE, rời hàng đợi chờ.
+-- Bắt đầu phục vụ phiếu: WAITING -> IN_SERVICE, rời hàng đợi chờ.
 -- Phiếu DOCTOR: một Bác sĩ chỉ phục vụ một phiếu một lúc (khóa queue:busy:{doctorId}, BR-12).
 -- Nhiều yêu cầu "Bắt đầu" đồng thời trên cùng một phiếu: Redis chạy tuần tự từng script nên đúng MỘT yêu cầu nhận OK, còn lại NOT_WAITING.
 -- KEYS[1] = ticket:{ticketId}   ARGV[1] = ticketId  ARGV[2] = thời điểm bắt đầu (epoch millis)  ARGV[3] = TTL khóa busy (giây)

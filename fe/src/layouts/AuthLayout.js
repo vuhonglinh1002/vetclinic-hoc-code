@@ -11,7 +11,6 @@ export default function AuthLayout({ children, mode }) {
           <div className="auth-showcase-copy">
             <span className="auth-kicker">🐾 Đồng hành cùng thú cưng</span>
             <h1>{isLogin ? 'Chào mừng bạn trở lại!' : 'Bắt đầu hành trình chăm sóc'}</h1>
-            <p>Quản lý lịch khám, hồ sơ sức khoẻ và nhắc lịch vaccine của các bé tại một nơi.</p>
           </div>
           <div className="auth-pet-card">
             <img src="/images/landing/hero-dog.jpg" alt="Chú chó vui vẻ tại PawCare" />

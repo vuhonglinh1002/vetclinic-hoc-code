@@ -3,6 +3,7 @@
 > Bối cảnh: Bác sĩ đã chỉ định XN (ca sang `WAITING_RESULTS`), khách đã nộp tiền, và `QueueIssuerListener` **[Hiển]** đã phát **phiếu phòng LABORATORY** (gộp mọi dịch vụ XN của ca vào một phiếu).
 > Mục tiêu: KTV `ktv_lab_minh` (phòng P201) làm hết vòng đời một chỉ định XN. Khi **mọi** dịch vụ cận lâm sàng của ca đã xong / hủy, hệ thống tự chuyển ca sang `RESULTS_READY` và phát phiếu ưu tiên 1 cho Bác sĩ khám chính.
 > Phân công: luồng API, kiểm tra, khóa, ghi kết quả **[Khởi]**; Redis Lua (`call_ticket`, `start_ticket`, `finish_ticket`) và phiếu ưu tiên **[Hiển]**.
+> Bản đọc chi tiết từng file / từng method (kèm số dòng, lỗi, test, câu hỏi tự kiểm tra): [01_CHI_TIET_TUNG_FILE_VA_METHOD.md](01_CHI_TIET_TUNG_FILE_VA_METHOD.md).
 
 ## 1. Các lời gọi từ FE (theo thứ tự thao tác)
 

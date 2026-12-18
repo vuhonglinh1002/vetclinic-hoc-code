@@ -13,7 +13,7 @@ import lombok.Setter;
 import java.io.Serializable;
 import java.util.UUID;
 
-/** Dịch vụ xét nghiệm gồm chỉ số nào (câu hỏi mở #2). Dịch vụ không có dòng nào thì được coi là gồm mọi chỉ số. */
+/** Dịch vụ xét nghiệm gồm chỉ số nào. Dịch vụ không có dòng nào thì được coi là gồm mọi chỉ số. */
 @Entity
 @Table(name = "service_lab_test_items")
 @IdClass(ServiceLabTestItem.Key.class)
